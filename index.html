@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261219005118"></script>
-  <script src="./gas-shim.js?v=20261219005118"></script>
+  <script src="./config.js?v=20261219011538"></script>
+  <script src="./gas-shim.js?v=20261219011538"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -3955,6 +3955,15 @@
             <div class="icon-wrapper shadow-sm" style="background:#fce7f3; color:#d63384;"><i class="fas fa-heartbeat"></i></div>
             <h6 class="fw-bold mb-1" style="color:#d63384;">SITASYA</h6>
             <p class="text-muted mb-0" style="font-size:0.75rem;">Posyandu Digital: Kader, Kegiatan Angkrek I–VI, Remaja &amp; Kunjungan Rumah.</p>
+          </div>
+        </div>
+
+        <!-- 9B. SIDAK (SISTEM DATA PKK) -->
+        <div class="col" data-module-access="sidak-module">
+          <div class="menu-card menu-card-compact border-success border-opacity-25" style="--hover-color: #0d9488;" onclick="bukaHalamanLain('sidak-module')">
+            <div class="icon-wrapper shadow-sm" style="background:#ccfbf1; color:#0d9488;"><i class="fas fa-female"></i></div>
+            <h6 class="fw-bold mb-1" style="color:#0d9488;">SIDAK (PKK)</h6>
+            <p class="text-muted mb-0" style="font-size:0.75rem;">Sistem Data PKK: Buku Pokja I–IV, Agenda Surat, TP. PKK, Kas PKK &amp; Posyandu.</p>
           </div>
         </div>
 
@@ -10778,6 +10787,482 @@
         </div>
       </div>
     </div>
+
+    <!-- ========================================================================= -->
+<!-- MODUL SIDAK (SISTEM DATA PKK) — PERANGKAT DESA & TP-PKK                   -->
+<!-- ========================================================================= -->
+<div id="sidak-module" class="module-container d-none">
+  <div class="container-fluid py-3 px-3 px-md-4">
+
+    <!-- Header Modul SIDAK -->
+    <div class="card border-0 shadow-sm rounded-4 mb-3 overflow-hidden" style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 55%, #115e59 100%);">
+      <div class="card-body p-3 p-md-4 text-white">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <button type="button" class="btn btn-light btn-sm rounded-pill px-3 fw-bold text-teal-800 shadow-sm" onclick="showModule('dashboard-page')">
+              <i class="fas fa-arrow-left me-1"></i> Menu Utama
+            </button>
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h4 class="fw-bold mb-0"><i class="fas fa-female me-2"></i>SIDAK — Sistem Data PKK</h4>
+                <span class="badge bg-white text-dark rounded-pill px-2 py-1" style="font-size:11px;">Perangkat Desa &amp; TP-PKK</span>
+              </div>
+              <div class="small opacity-90 mt-1">Buku Kegiatan Pokja I–IV, Agenda Surat, Kegiatan TP. PKK, Keuangan Kas PKK, Keanggotaan &amp; Pantau Posyandu</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-semibold" onclick="muatBundleSidakUI_(true)">
+              <i class="fas fa-sync-alt me-1"></i> Muat Ulang Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigasi Utama SIDAK -->
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+      <div class="card-body p-2">
+        <ul class="nav nav-pills flex-wrap gap-1" id="sidakMainTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill fw-semibold small" id="tabBtnSidakBukuPokja" data-bs-toggle="pill" data-bs-target="#tab-sidak-buku-pokja" type="button" role="tab">
+              <i class="fas fa-book-open me-1"></i> 1. Buku Kegiatan Pokja
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-semibold small" id="tabBtnSidakPokja" data-bs-toggle="pill" data-bs-target="#tab-sidak-pokja" type="button" role="tab">
+              <i class="fas fa-layer-group me-1"></i> 2. Kegiatan Pokja (I–IV)
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-semibold small" id="tabBtnSidakSurat" data-bs-toggle="pill" data-bs-target="#tab-sidak-surat" type="button" role="tab">
+              <i class="fas fa-envelope-open-text me-1"></i> 3. Agenda Surat Masuk &amp; Keluar
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-semibold small" id="tabBtnSidakTpPkk" data-bs-toggle="pill" data-bs-target="#tab-sidak-tppkk" type="button" role="tab">
+              <i class="fas fa-user-tie me-1"></i> 4. Kegiatan TP. PKK (KSB)
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-semibold small" id="tabBtnSidakKas" data-bs-toggle="pill" data-bs-target="#tab-sidak-kas" type="button" role="tab">
+              <i class="fas fa-wallet me-1"></i> 5. Keuangan Kas PKK
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-semibold small" id="tabBtnSidakAnggota" data-bs-toggle="pill" data-bs-target="#tab-sidak-anggota" type="button" role="tab">
+              <i class="fas fa-users me-1"></i> 6. Data Keanggotaan PKK
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-semibold small" id="tabBtnSidakPosyandu" data-bs-toggle="pill" data-bs-target="#tab-sidak-posyandu" type="button" role="tab">
+              <i class="fas fa-heartbeat me-1 text-danger"></i> 7. Data Posyandu &amp; Kader (Lihat)
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Konten Tab SIDAK -->
+    <div class="tab-content" id="sidakTabContent">
+
+      <!-- 1. BUKU KEGIATAN POKJA (SUBMENU POKJA I, II, III, IV) -->
+      <div class="tab-pane fade show active" id="tab-sidak-buku-pokja" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-bottom py-3 px-3 px-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-book text-success me-2"></i>Buku Kegiatan Pokja I – IV</h6>
+              <small class="text-muted">Catat kegiatan per Pokja (Nama &amp; Jabatan sinkron Data Lembaga, Hari otomatis, TTD, &amp; Dokumentasi)</small>
+            </div>
+            <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="bukaModalKegiatanSidak_(getActiveBukuPokjaKategori_())">
+              <i class="fas fa-plus me-1"></i> Tambah Kegiatan <span id="lblBtnTambahPokja">Pokja I</span>
+            </button>
+          </div>
+          <div class="card-body p-3 p-md-4">
+            <ul class="nav nav-tabs mb-3" id="sidakBukuPokjaSubTabs" role="tablist">
+              <li class="nav-item"><button class="nav-link active fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-buku-pokja-1" type="button" onclick="onSelectBukuPokjaSub_('POKJA I')">Buku Kegiatan Pokja I</button></li>
+              <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-buku-pokja-2" type="button" onclick="onSelectBukuPokjaSub_('POKJA II')">Buku Kegiatan Pokja II</button></li>
+              <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-buku-pokja-3" type="button" onclick="onSelectBukuPokjaSub_('POKJA III')">Buku Kegiatan Pokja III</button></li>
+              <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-buku-pokja-4" type="button" onclick="onSelectBukuPokjaSub_('POKJA IV')">Buku Kegiatan Pokja IV</button></li>
+            </ul>
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="sub-buku-pokja-1"><div id="wrapTabelSidakPokja1"></div></div>
+              <div class="tab-pane fade" id="sub-buku-pokja-2"><div id="wrapTabelSidakPokja2"></div></div>
+              <div class="tab-pane fade" id="sub-buku-pokja-3"><div id="wrapTabelSidakPokja3"></div></div>
+              <div class="tab-pane fade" id="sub-buku-pokja-4"><div id="wrapTabelSidakPokja4"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. MENU KEGIATAN POKJA I - IV (SUBMENU KOSONG DULU) -->
+      <div class="tab-pane fade" id="tab-sidak-pokja" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-bottom py-3 px-3 px-md-4">
+            <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-layer-group text-primary me-2"></i>Kegiatan Pokja I – IV</h6>
+            <small class="text-muted">Submenu kegiatan khusus Pokja I sampai IV (disiapkan kosong terlebih dahulu)</small>
+          </div>
+          <div class="card-body p-3 p-md-4">
+            <ul class="nav nav-tabs mb-3" role="tablist">
+              <li class="nav-item"><button class="nav-link active fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-keg-pokja-1" type="button">Kegiatan Pokja I</button></li>
+              <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-keg-pokja-2" type="button">Kegiatan Pokja II</button></li>
+              <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-keg-pokja-3" type="button">Kegiatan Pokja III</button></li>
+              <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-keg-pokja-4" type="button">Kegiatan Pokja IV</button></li>
+            </ul>
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="sub-keg-pokja-1">
+                <div class="text-center py-5 bg-light rounded-4 border border-dashed">
+                  <i class="fas fa-folder-open fa-2x text-muted mb-2"></i>
+                  <h6 class="fw-bold text-secondary mb-1">Submenu Kegiatan Pokja I</h6>
+                  <p class="small text-muted mb-0">Submenu ini masih dikosongkan dan siap diisi modul/program Pokja I berikutnya.</p>
+                </div>
+              </div>
+              <div class="tab-pane fade" id="sub-keg-pokja-2">
+                <div class="text-center py-5 bg-light rounded-4 border border-dashed">
+                  <i class="fas fa-folder-open fa-2x text-muted mb-2"></i>
+                  <h6 class="fw-bold text-secondary mb-1">Submenu Kegiatan Pokja II</h6>
+                  <p class="small text-muted mb-0">Submenu ini masih dikosongkan dan siap diisi modul/program Pokja II berikutnya.</p>
+                </div>
+              </div>
+              <div class="tab-pane fade" id="sub-keg-pokja-3">
+                <div class="text-center py-5 bg-light rounded-4 border border-dashed">
+                  <i class="fas fa-folder-open fa-2x text-muted mb-2"></i>
+                  <h6 class="fw-bold text-secondary mb-1">Submenu Kegiatan Pokja III</h6>
+                  <p class="small text-muted mb-0">Submenu ini masih dikosongkan dan siap diisi modul/program Pokja III berikutnya.</p>
+                </div>
+              </div>
+              <div class="tab-pane fade" id="sub-keg-pokja-4">
+                <div class="text-center py-5 bg-light rounded-4 border border-dashed">
+                  <i class="fas fa-folder-open fa-2x text-muted mb-2"></i>
+                  <h6 class="fw-bold text-secondary mb-1">Submenu Kegiatan Pokja IV</h6>
+                  <p class="small text-muted mb-0">Submenu ini masih dikosongkan dan siap diisi modul/program Pokja IV berikutnya.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. AGENDA SURAT MASUK DAN KELUAR -->
+      <div class="tab-pane fade" id="tab-sidak-surat" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-bottom py-3 px-3 px-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-envelope-open-text text-info me-2"></i>Agenda Surat Masuk &amp; Keluar TP-PKK</h6>
+              <small class="text-muted">Pencatatan agenda surat masuk dan keluar beserta arsip file PDF / gambar</small>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <select id="filterSidakJenisSurat" class="form-select form-select-sm" style="width:auto;" onchange="renderTabelAgendaSuratSidak_()">
+                <option value="">Semua Jenis Surat</option>
+                <option value="Surat Masuk">Surat Masuk</option>
+                <option value="Surat Keluar">Surat Keluar</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" onclick="bukaModalAgendaSuratSidak_()">
+                <i class="fas fa-plus me-1"></i> Tambah Agenda Surat
+              </button>
+            </div>
+          </div>
+          <div class="card-body p-3 p-md-4">
+            <div id="wrapTabelSidakAgendaSurat"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. KEGIATAN TP. PKK (KETUA, SEKRETARIS DAN BENDAHARA) -->
+      <div class="tab-pane fade" id="tab-sidak-tppkk" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-bottom py-3 px-3 px-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-user-tie text-warning me-2"></i>Kegiatan TP. PKK (Ketua, Sekretaris &amp; Bendahara)</h6>
+              <small class="text-muted">Input kegiatan KSB TP. PKK (Nama &amp; Jabatan sinkron Data Lembaga, Hari otomatis, TTD, &amp; Dokumentasi)</small>
+            </div>
+            <button type="button" class="btn btn-warning btn-sm rounded-pill px-3 fw-bold text-dark" onclick="bukaModalKegiatanSidak_('TP PKK')">
+              <i class="fas fa-plus me-1"></i> Tambah Kegiatan TP. PKK
+            </button>
+          </div>
+          <div class="card-body p-3 p-md-4">
+            <div id="wrapTabelSidakTpPkk"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. KEUANGAN KAS PKK -->
+      <div class="tab-pane fade" id="tab-sidak-kas" role="tabpanel">
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-success-subtle">
+              <div class="card-body p-3">
+                <div class="small fw-semibold text-success-emphasis">Total Pemasukan Kas PKK</div>
+                <h4 class="fw-bold text-success mb-0" id="sidakKasTotalMasuk">Rp 0</h4>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-danger-subtle">
+              <div class="card-body p-3">
+                <div class="small fw-semibold text-danger-emphasis">Total Pengeluaran Kas PKK</div>
+                <h4 class="fw-bold text-danger mb-0" id="sidakKasTotalKeluar">Rp 0</h4>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary-subtle">
+              <div class="card-body p-3">
+                <div class="small fw-semibold text-primary-emphasis">Saldo Akhir Kas PKK</div>
+                <h4 class="fw-bold text-primary mb-0" id="sidakKasSaldoAkhir">Rp 0</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-bottom py-3 px-3 px-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-wallet text-success me-2"></i>Buku Keuangan Kas PKK</h6>
+              <small class="text-muted">Catatan pemasukan, pengeluaran, bukti transaksi, dan saldo kas TP-PKK</small>
+            </div>
+            <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="bukaModalKasSidak_()">
+              <i class="fas fa-plus me-1"></i> Catat Transaksi Kas
+            </button>
+          </div>
+          <div class="card-body p-3 p-md-4">
+            <div id="wrapTabelSidakKas"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. DATA KEANGGOTAAN PKK (SINKRON DATA LEMBAGA) -->
+      <div class="tab-pane fade" id="tab-sidak-anggota" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-bottom py-3 px-3 px-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-users text-primary me-2"></i>Data Keanggotaan TP-PKK</h6>
+              <small class="text-muted">Tersinkronisasi langsung dengan Database Lembaga Desa (TP-PKK)</small>
+            </div>
+            <input type="text" id="searchSidakAnggotaPkk" class="form-control form-control-sm" style="max-width:260px;" placeholder="Cari nama / jabatan / NIK..." oninput="renderTabelAnggotaPkkSidak_()">
+          </div>
+          <div class="card-body p-3 p-md-4">
+            <div id="wrapTabelSidakAnggota"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. DATA POSYANDU (SITASYA) & KADER (READ-ONLY) -->
+      <div class="tab-pane fade" id="tab-sidak-posyandu" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-bottom py-3 px-3 px-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-heartbeat text-danger me-2"></i>Data Posyandu (SITASYA) &amp; Data Kader</h6>
+              <small class="text-muted">Akses khusus melihat (Read-Only) kegiatan Posyandu SITASYA dan daftar Kader Posyandu</small>
+            </div>
+            <span class="badge bg-secondary-subtle text-dark border rounded-pill px-3 py-2"><i class="fas fa-eye me-1"></i> Mode Lihat Saja (Read-Only)</span>
+          </div>
+          <div class="card-body p-3 p-md-4">
+            <ul class="nav nav-tabs mb-3" role="tablist">
+              <li class="nav-item"><button class="nav-link active fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-sidak-pos-kegiatan" type="button">Kegiatan Posyandu (SITASYA)</button></li>
+              <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#sub-sidak-pos-kader" type="button">Data Kader Posyandu</button></li>
+            </ul>
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="sub-sidak-pos-kegiatan"><div id="wrapTabelSidakPosyanduKegiatan"></div></div>
+              <div class="tab-pane fade" id="sub-sidak-pos-kader"><div id="wrapTabelSidakPosyanduKader"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INPUT / EDIT KEGIATAN POKJA & TP. PKK -->
+<div class="modal fade" id="modalSidakKegiatan" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header bg-success text-white rounded-top-4">
+        <h5 class="modal-title fw-bold mb-0" id="titleModalSidakKegiatan"><i class="fas fa-book-open me-2"></i>Input Kegiatan PKK</h5>
+        <button type="button" class="btn-close btn-close-white" onclick="closeModalSafe('modalSidakKegiatan')"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="sdk_keg_id">
+        <input type="hidden" id="sdk_keg_kategori">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="small fw-bold text-secondary">Nama Pengurus / Petugas (Sinkron Data Lembaga) *</label>
+            <select id="sdk_keg_nama_select" class="form-select" onchange="onSelectNamaPengurusSidak_()">
+              <option value="">-- Pilih dari Data Keanggotaan PKK --</option>
+            </select>
+            <input type="text" id="sdk_keg_nama" class="form-control mt-2" placeholder="Atau ketik nama manual jika belum ada di lembaga">
+          </div>
+          <div class="col-md-6">
+            <label class="small fw-bold text-secondary">Jabatan (Otomatis dari Data Lembaga)</label>
+            <input type="text" id="sdk_keg_jabatan" class="form-control" placeholder="Jabatan di PKK / Pokja">
+          </div>
+          <div class="col-md-4">
+            <label class="small fw-bold text-secondary">Tanggal Kegiatan *</label>
+            <input type="date" id="sdk_keg_tanggal" class="form-control" onchange="onChangeTanggalSidak_()">
+          </div>
+          <div class="col-md-4">
+            <label class="small fw-bold text-secondary">Hari Kegiatan (Otomatis)</label>
+            <input type="text" id="sdk_keg_hari" class="form-control bg-light fw-bold" readonly placeholder="Otomatis dari tanggal">
+          </div>
+          <div class="col-md-4">
+            <label class="small fw-bold text-secondary">Tempat Kegiatan *</label>
+            <input type="text" id="sdk_keg_tempat" class="form-control" placeholder="Contoh: Balai Desa / Posyandu">
+          </div>
+          <div class="col-12">
+            <label class="small fw-bold text-secondary">Uraian Kegiatan *</label>
+            <textarea id="sdk_keg_uraian" class="form-control" rows="3" placeholder="Jelaskan rincian kegiatan yang dilaksanakan..."></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="small fw-bold text-secondary">Tanda Tangan (Gambar langsung atau unggah)</label>
+            <div class="border rounded-3 p-2 bg-light text-center">
+              <canvas id="sdk_ttd_canvas" width="320" height="130" style="background:#fff;border:1px dashed #cbd5e1;border-radius:8px;touch-action:none;max-width:100%;cursor:crosshair;"></canvas>
+              <div class="d-flex justify-content-between align-items-center mt-2 gap-2 flex-wrap">
+                <button type="button" class="btn btn-outline-secondary btn-xs rounded-pill px-2" onclick="clearCanvasTtdSidak_()">
+                  <i class="fas fa-eraser me-1"></i> Bersihkan TTD
+                </button>
+                <label class="btn btn-outline-primary btn-xs rounded-pill px-2 mb-0" style="cursor:pointer;">
+                  <i class="fas fa-upload me-1"></i> Unggah TTD
+                  <input type="file" accept="image/*" class="d-none" onchange="uploadTtdGambarSidak_(this)">
+                </label>
+              </div>
+              <input type="hidden" id="sdk_keg_ttd_url">
+              <div id="sdk_keg_ttd_preview_wrap" class="mt-2 d-none">
+                <small class="text-muted d-block">TTD Tersimpan:</small>
+                <img id="sdk_keg_ttd_preview" src="" alt="TTD" style="max-height:70px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;">
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="small fw-bold text-secondary">Dokumentasi Kegiatan (Sesuai Jumlah Foto)</label>
+            <div class="border rounded-3 p-2 bg-light">
+              <input type="file" id="sdk_keg_dok_files" accept="image/*" multiple class="form-control form-control-sm" onchange="tambahFotoDokumentasiSidak_(this)">
+              <small class="text-muted d-block mt-1">Pilih satu atau beberapa foto sekaligus (bisa tambah lagi berulang kali).</small>
+              <div id="sdk_keg_dok_preview" class="d-flex flex-wrap gap-2 mt-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer bg-light rounded-bottom-4">
+        <button type="button" class="btn btn-secondary rounded-pill px-4" onclick="closeModalSafe('modalSidakKegiatan')">Batal</button>
+        <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" onclick="simpanKegiatanSidakUI_()">
+          <i class="fas fa-save me-1"></i> Simpan Kegiatan
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AGENDA SURAT MASUK / KELUAR -->
+<div class="modal fade" id="modalSidakAgendaSurat" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header bg-primary text-white rounded-top-4">
+        <h5 class="modal-title fw-bold mb-0" id="titleModalSidakSurat"><i class="fas fa-envelope-open-text me-2"></i>Agenda Surat PKK</h5>
+        <button type="button" class="btn-close btn-close-white" onclick="closeModalSafe('modalSidakAgendaSurat')"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="sdk_srt_id">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="small fw-bold text-secondary">Jenis Surat *</label>
+            <select id="sdk_srt_jenis" class="form-select">
+              <option value="Surat Masuk">Surat Masuk</option>
+              <option value="Surat Keluar">Surat Keluar</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="small fw-bold text-secondary">Nomor Agenda</label>
+            <input type="text" id="sdk_srt_no_agenda" class="form-control" placeholder="Contoh: 001/PKK/2026">
+          </div>
+          <div class="col-md-4">
+            <label class="small fw-bold text-secondary">Tanggal Surat *</label>
+            <input type="date" id="sdk_srt_tgl" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="small fw-bold text-secondary">Nomor Surat *</label>
+            <input type="text" id="sdk_srt_no_surat" class="form-control" placeholder="Nomor surat resmi">
+          </div>
+          <div class="col-md-6">
+            <label class="small fw-bold text-secondary">Asal / Tujuan Surat *</label>
+            <input type="text" id="sdk_srt_asal_tujuan" class="form-control" placeholder="Pengirim (Masuk) / Penerima (Keluar)">
+          </div>
+          <div class="col-12">
+            <label class="small fw-bold text-secondary">Perihal *</label>
+            <input type="text" id="sdk_srt_perihal" class="form-control" placeholder="Ringkasan perihal surat">
+          </div>
+          <div class="col-12">
+            <label class="small fw-bold text-secondary">Keterangan</label>
+            <textarea id="sdk_srt_keterangan" class="form-control" rows="2" placeholder="Catatan tambahan (opsional)"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="small fw-bold text-secondary">Upload File Surat (PDF / Gambar)</label>
+            <input type="file" id="sdk_srt_file" accept="application/pdf,.pdf,image/*" class="form-control" onchange="handleUploadFileSidakSurat_(this)">
+            <input type="hidden" id="sdk_srt_file_url">
+            <input type="hidden" id="sdk_srt_file_name">
+            <div id="sdk_srt_file_info" class="small text-muted mt-1">Format PDF atau Gambar (maks. 8MB).</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer bg-light rounded-bottom-4">
+        <button type="button" class="btn btn-secondary rounded-pill px-4" onclick="closeModalSafe('modalSidakAgendaSurat')">Batal</button>
+        <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" onclick="simpanAgendaSuratSidakUI_()">
+          <i class="fas fa-save me-1"></i> Simpan Agenda Surat
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KEUANGAN KAS PKK -->
+<div class="modal fade" id="modalSidakKas" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header bg-success text-white rounded-top-4">
+        <h5 class="modal-title fw-bold mb-0" id="titleModalSidakKas"><i class="fas fa-wallet me-2"></i>Transaksi Kas PKK</h5>
+        <button type="button" class="btn-close btn-close-white" onclick="closeModalSafe('modalSidakKas')"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="sdk_kas_id">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="small fw-bold text-secondary">Tanggal *</label>
+            <input type="date" id="sdk_kas_tgl" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="small fw-bold text-secondary">Jenis Transaksi *</label>
+            <select id="sdk_kas_jenis" class="form-select">
+              <option value="Pemasukan">Pemasukan</option>
+              <option value="Pengeluaran">Pengeluaran</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="small fw-bold text-secondary">Kategori / Sumber Dana</label>
+            <input type="text" id="sdk_kas_kategori" class="form-control" placeholder="Contoh: Iuran Anggota / Bantuan Desa / Operasional Pokja">
+          </div>
+          <div class="col-12">
+            <label class="small fw-bold text-secondary">Uraian Transaksi *</label>
+            <textarea id="sdk_kas_uraian" class="form-control" rows="2" placeholder="Keterangan transaksi kas PKK"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="small fw-bold text-secondary">Jumlah (Rp) *</label>
+            <input type="number" id="sdk_kas_jumlah" class="form-control" min="0" placeholder="Contoh: 250000">
+          </div>
+          <div class="col-12">
+            <label class="small fw-bold text-secondary">Bukti / Nota (Opsional)</label>
+            <input type="file" id="sdk_kas_bukti_file" accept="image/*,application/pdf,.pdf" class="form-control form-control-sm" onchange="handleUploadBuktiKasSidak_(this)">
+            <input type="hidden" id="sdk_kas_bukti_url">
+            <div id="sdk_kas_bukti_info" class="small text-muted mt-1">Opsional: Foto nota / kuitansi.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer bg-light rounded-bottom-4">
+        <button type="button" class="btn btn-secondary rounded-pill px-4" onclick="closeModalSafe('modalSidakKas')">Batal</button>
+        <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" onclick="simpanKasSidakUI_()">
+          <i class="fas fa-save me-1"></i> Simpan Transaksi
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
         <!-- ===================================================================== -->
     <!-- MODUL MANAJEMEN & VERIFIKASI USER (PERANGKAT DESA & SEKRETARIS DESA)  -->
@@ -29403,6 +29888,16 @@
       return false;
     }
 
+    function cekBolehAksesSidak_(userData) {
+      if (!userData) return false;
+      var ov = cekPrivRoleClient_(userData, 'sidak');
+      if (ov !== null) return ov;
+      var roleStr = String(userData.role || '') + ' ' + String(userData.jenisAkun || '') + ' ' + String(userData.lembaga || '');
+      if (userData.isAdmin || /perangkat|admin|sekdes|sekretaris|kades|kepala/i.test(roleStr)) return true;
+      if (/\bpkk\b|tim\s*penggerak\s*pkk/i.test(roleStr)) return true;
+      return false;
+    }
+
     function cekBolehVerifikasiUser_(userData) {
       if (!userData) return false;
       var ov = cekPrivRoleClient_(userData, 'verifikator');
@@ -29657,12 +30152,16 @@
           if (moduleId === 'peta-desa-module' && Number(ra.cfgVersion || 0) < 3 && ra.allowedModules.indexOf('pemerintahan-module') !== -1) {
             return true;
           }
+          if (moduleId === 'sidak-module' && cekBolehAksesSidak_(userData)) {
+            return true;
+          }
           return false;
         }
       }
       if (moduleId === 'manajemen-user-module') return cekBolehVerifikasiUser_(userData);
       if (moduleId === 'setting-module') return cekBolehAksesSettingAdmin_(userData);
       if (moduleId === 'sitasya-module') return cekBolehAksesSitasya_(userData);
+      if (moduleId === 'sidak-module') return cekBolehAksesSidak_(userData);
       if (moduleId === 'aset-sipades-module') return cekBolehAksesSipades_(userData);
       if (moduleId === 'pasar-module') return cekBolehAksesPasar_(userData);
       if (moduleId === 'absensi-module') return cekBolehAksesAbsensi_(userData);
@@ -30583,6 +31082,7 @@
           'hukum-module': 'PageProdukHukum.html',
           'aspirasi-module': 'PageAspirasi.html',
           'sitasya-module': 'PageSitasya.html',
+          'sidak-module': 'PageSidak.html',
           'manajemen-user-module': 'PageManajemenUser.html',
           'profil-user-module': 'PageProfilUser.html',
           'layanan-adminduk-module': 'PageWarga.html',
@@ -30893,6 +31393,12 @@
         } else {
           if (typeof muatSemuaDataSitasya === 'function') muatSemuaDataSitasya();
           showTabSafe('tab-sit-kader');
+        }
+      } else if (moduleId === 'sidak-module') {
+        if (typeof inisialisasiSidakUI_ === 'function') {
+          inisialisasiSidakUI_(opts);
+        } else if (typeof muatBundleSidakUI_ === 'function') {
+          muatBundleSidakUI_(false);
         }
       } else if (moduleId === 'manajemen-user-module') {
         if (typeof muatDaftarUserAdmin === 'function') muatDaftarUserAdmin();
@@ -78283,6 +78789,849 @@
     window.kirimAspirasiSitasyaPortal = kirimAspirasiSitasyaPortal;
     window.lihatFotoKaderSitasya_ = lihatFotoKaderSitasya_;
 //# sourceURL=JsSitasya.html
+</script>
+
+  <script>window.__RSM_CURRENT_INC__='JsSidak';</script>
+  <script>
+// ============================================================================
+// CLIENT MODULE: SIDAK (SISTEM DATA PKK) — PERANGKAT DESA & TP-PKK
+// ============================================================================
+(function () {
+  'use strict';
+
+  window.__SIDAK_STATE__ = window.__SIDAK_STATE__ || {
+    loaded: false,
+    activeBukuPokja: 'POKJA I',
+    kegiatanList: [],
+    agendaSuratList: [],
+    kasList: [],
+    anggotaPkkList: [],
+    kaderPosyanduList: [],
+    posyanduKegiatanList: [],
+    dokItems: [],
+    ttdDirty: false,
+    ttdUploadedBase64: ''
+  };
+
+  function stSidak() {
+    return window.__SIDAK_STATE__;
+  }
+
+  function escSidak_(v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatRupiahSidak_(num) {
+    var n = Number(num || 0) || 0;
+    return 'Rp ' + n.toLocaleString('id-ID');
+  }
+
+  function hitungHariIndoClient_(isoDate) {
+    var m = String(isoDate || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (isNaN(dt.getTime())) return '';
+    return ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][dt.getDay()] || '';
+  }
+
+  function getSidakRunner_() {
+    if (typeof window.rsmRpcRun_ === 'function') {
+      var r = window.rsmRpcRun_();
+      if (r) return r;
+    }
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      return google.script.run;
+    }
+    return null;
+  }
+
+  function resolveFotoSidak_(u) {
+    var s = String(u || '').trim();
+    if (!s) return '';
+    if (typeof window.getDirectImageUrl === 'function') return window.getDirectImageUrl(s);
+    return s;
+  }
+
+  // --------------------------------------------------------------------------
+  // INISIALISASI & LOAD DATA
+  // --------------------------------------------------------------------------
+  window.inisialisasiSidakUI_ = function (opts) {
+    initCanvasTtdSidak_();
+    if (!stSidak().loaded || (opts && opts.force)) {
+      muatBundleSidakUI_(false);
+    } else {
+      renderSemuaSidak_();
+    }
+  };
+
+  window.muatBundleSidakUI_ = function (showToast) {
+    var runner = getSidakRunner_();
+    if (!runner || typeof runner.ambilBundleSidak !== 'function') {
+      renderSemuaSidak_();
+      return;
+    }
+    var loader = document.getElementById('loader-overlay');
+    if (loader) loader.style.display = 'flex';
+    runner
+      .withSuccessHandler(function (res) {
+        if (loader) loader.style.display = 'none';
+        if (res && res.success) {
+          var st = stSidak();
+          st.loaded = true;
+          st.kegiatanList = Array.isArray(res.kegiatanList) ? res.kegiatanList : [];
+          st.agendaSuratList = Array.isArray(res.agendaSuratList) ? res.agendaSuratList : [];
+          st.kasList = Array.isArray(res.kasList) ? res.kasList : [];
+          st.anggotaPkkList = Array.isArray(res.anggotaPkkList) ? res.anggotaPkkList : [];
+          st.kaderPosyanduList = Array.isArray(res.kaderPosyanduList) ? res.kaderPosyanduList : [];
+          st.posyanduKegiatanList = Array.isArray(res.posyanduKegiatanList) ? res.posyanduKegiatanList : [];
+          renderSemuaSidak_();
+          if (showToast && typeof Swal !== 'undefined') {
+            Swal.fire({ icon: 'success', title: 'Data SIDAK Dimuat', timer: 1100, showConfirmButton: false });
+          }
+        } else {
+          if (typeof Swal !== 'undefined') {
+            Swal.fire('Gagal Memuat SIDAK', (res && res.message) || 'Tidak dapat memuat data SIDAK.', 'error');
+          }
+        }
+      })
+      .withFailureHandler(function (err) {
+        if (loader) loader.style.display = 'none';
+        if (typeof Swal !== 'undefined') {
+          Swal.fire('Error', err && err.message ? err.message : String(err), 'error');
+        }
+      })
+      .ambilBundleSidak();
+  };
+
+  function renderSemuaSidak_() {
+    renderTabelKegiatanKategori_('POKJA I', 'wrapTabelSidakPokja1');
+    renderTabelKegiatanKategori_('POKJA II', 'wrapTabelSidakPokja2');
+    renderTabelKegiatanKategori_('POKJA III', 'wrapTabelSidakPokja3');
+    renderTabelKegiatanKategori_('POKJA IV', 'wrapTabelSidakPokja4');
+    renderTabelKegiatanKategori_('TP PKK', 'wrapTabelSidakTpPkk');
+    renderTabelAgendaSuratSidak_();
+    renderTabelKasSidak_();
+    renderTabelAnggotaPkkSidak_();
+    renderTabelPosyanduSidak_();
+  }
+
+  // --------------------------------------------------------------------------
+  // BUKU KEGIATAN POKJA I-IV & KEGIATAN TP. PKK
+  // --------------------------------------------------------------------------
+  window.getActiveBukuPokjaKategori_ = function () {
+    return stSidak().activeBukuPokja || 'POKJA I';
+  };
+
+  window.onSelectBukuPokjaSub_ = function (kat) {
+    stSidak().activeBukuPokja = kat;
+    var lbl = document.getElementById('lblBtnTambahPokja');
+    if (lbl) lbl.textContent = kat.replace('POKJA ', 'Pokja ');
+  };
+
+  function renderTabelKegiatanKategori_(kategori, containerId) {
+    var host = document.getElementById(containerId);
+    if (!host) return;
+    var list = (stSidak().kegiatanList || []).filter(function (x) {
+      return String(x.kategori || '').toUpperCase() === kategori;
+    });
+    if (list.length === 0) {
+      host.innerHTML = '<div class="text-center py-4 text-muted small border rounded-4 bg-light">Belum ada catatan kegiatan untuk <b>' + escSidak_(kategori) + '</b>.</div>';
+      return;
+    }
+    var rowsHtml = list.map(function (item, idx) {
+      var dokList = Array.isArray(item.dokumentasi) ? item.dokumentasi : [];
+      var dokHtml = dokList.length
+        ? dokList.map(function (u, di) {
+            var imgSrc = resolveFotoSidak_(u);
+            return '<a href="' + escSidak_(u) + '" target="_blank" rel="noopener noreferrer" class="d-inline-block me-1 mb-1">' +
+              '<img src="' + escSidak_(imgSrc) + '" alt="Dok ' + (di + 1) + '" style="width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;">' +
+              '</a>';
+          }).join('') + '<div class="small text-muted">' + dokList.length + ' foto</div>'
+        : '<span class="text-muted small">-</span>';
+      var ttdHtml = item.ttdUrl
+        ? '<a href="' + escSidak_(item.ttdUrl) + '" target="_blank" rel="noopener noreferrer"><img src="' + escSidak_(resolveFotoSidak_(item.ttdUrl)) + '" alt="TTD" style="max-height:38px;border:1px solid #e2e8f0;border-radius:4px;background:#fff;"></a>'
+        : '<span class="text-muted small">-</span>';
+      return '<tr>' +
+        '<td class="text-center">' + (idx + 1) + '</td>' +
+        '<td><div class="fw-bold text-dark">' + escSidak_(item.nama) + '</div><span class="badge bg-info-subtle text-dark border">' + escSidak_(item.jabatan || '-') + '</span></td>' +
+        '<td class="text-nowrap"><div class="fw-semibold">' + escSidak_(item.hari || '-') + '</div><small class="text-muted">' + escSidak_(item.tanggal) + '</small></td>' +
+        '<td>' + escSidak_(item.tempat || '-') + '</td>' +
+        '<td style="min-width:200px;">' + escSidak_(item.uraian || '-') + '</td>' +
+        '<td class="text-center">' + ttdHtml + '</td>' +
+        '<td>' + dokHtml + '</td>' +
+        '<td class="text-center text-nowrap">' +
+          '<button type="button" class="btn btn-outline-primary btn-sm rounded-circle p-0 me-1" style="width:28px;height:28px;" onclick="bukaModalKegiatanSidak_(\'' + escSidak_(kategori) + '\', \'' + escSidak_(item.id) + '\')" title="Edit"><i class="fas fa-pen fa-xs"></i></button>' +
+          '<button type="button" class="btn btn-outline-danger btn-sm rounded-circle p-0" style="width:28px;height:28px;" onclick="hapusKegiatanSidakUI_(\'' + escSidak_(item.id) + '\')" title="Hapus"><i class="fas fa-trash fa-xs"></i></button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+
+    host.innerHTML = '<div class="table-responsive"><table class="table table-hover align-middle table-bordered small mb-0">' +
+      '<thead class="table-light"><tr>' +
+        '<th class="text-center" style="width:45px;">No</th>' +
+        '<th>Nama &amp; Jabatan</th>' +
+        '<th>Hari &amp; Tanggal</th>' +
+        '<th>Tempat</th>' +
+        '<th>Uraian Kegiatan</th>' +
+        '<th class="text-center">Tanda Tangan</th>' +
+        '<th>Dokumentasi</th>' +
+        '<th class="text-center" style="width:85px;">Aksi</th>' +
+      '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+  }
+
+  function isiDropdownPengurusPkk_(selectedNama) {
+    var sel = document.getElementById('sdk_keg_nama_select');
+    if (!sel) return;
+    var list = stSidak().anggotaPkkList || [];
+    var opts = '<option value="">-- Pilih dari Data Keanggotaan PKK (' + list.length + ') --</option>';
+    list.forEach(function (a, i) {
+      var lbl = a.nama + (a.jabatan ? (' — ' + a.jabatan) : '');
+      opts += '<option value="' + i + '">' + escSidak_(lbl) + '</option>';
+    });
+    sel.innerHTML = opts;
+    if (selectedNama) {
+      var idx = list.findIndex(function (a) { return String(a.nama).toLowerCase() === String(selectedNama).toLowerCase(); });
+      if (idx >= 0) sel.value = String(idx);
+    }
+  }
+
+  window.onSelectNamaPengurusSidak_ = function () {
+    var sel = document.getElementById('sdk_keg_nama_select');
+    if (!sel || sel.value === '') return;
+    var item = (stSidak().anggotaPkkList || [])[Number(sel.value)];
+    if (!item) return;
+    var inpNama = document.getElementById('sdk_keg_nama');
+    var inpJab = document.getElementById('sdk_keg_jabatan');
+    if (inpNama) inpNama.value = item.nama || '';
+    if (inpJab) inpJab.value = item.jabatan || '';
+  };
+
+  window.onChangeTanggalSidak_ = function () {
+    var tgl = document.getElementById('sdk_keg_tanggal')?.value || '';
+    var hariEl = document.getElementById('sdk_keg_hari');
+    if (hariEl) hariEl.value = hitungHariIndoClient_(tgl);
+  };
+
+  window.bukaModalKegiatanSidak_ = function (kategori, idEdit) {
+    var kat = String(kategori || 'POKJA I').toUpperCase();
+    var st = stSidak();
+    st.dokItems = [];
+    st.ttdDirty = false;
+    st.ttdUploadedBase64 = '';
+
+    document.getElementById('sdk_keg_id').value = '';
+    document.getElementById('sdk_keg_kategori').value = kat;
+    document.getElementById('sdk_keg_nama').value = '';
+    document.getElementById('sdk_keg_jabatan').value = '';
+    document.getElementById('sdk_keg_tanggal').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('sdk_keg_hari').value = hitungHariIndoClient_(document.getElementById('sdk_keg_tanggal').value);
+    document.getElementById('sdk_keg_tempat').value = '';
+    document.getElementById('sdk_keg_uraian').value = '';
+    document.getElementById('sdk_keg_ttd_url').value = '';
+    document.getElementById('sdk_keg_dok_files').value = '';
+    document.getElementById('sdk_keg_ttd_preview_wrap').classList.add('d-none');
+    clearCanvasTtdSidak_();
+
+    var titleEl = document.getElementById('titleModalSidakKegiatan');
+    if (titleEl) {
+      titleEl.innerHTML = '<i class="fas fa-book-open me-2"></i>' + (idEdit ? 'Edit ' : 'Input ') + (kat === 'TP PKK' ? 'Kegiatan TP. PKK (KSB)' : ('Buku Kegiatan ' + kat));
+    }
+
+    isiDropdownPengurusPkk_('');
+
+    if (idEdit) {
+      var found = (st.kegiatanList || []).find(function (x) { return String(x.id) === String(idEdit); });
+      if (found) {
+        document.getElementById('sdk_keg_id').value = found.id || '';
+        document.getElementById('sdk_keg_nama').value = found.nama || '';
+        document.getElementById('sdk_keg_jabatan').value = found.jabatan || '';
+        document.getElementById('sdk_keg_tanggal').value = found.tanggal || '';
+        document.getElementById('sdk_keg_hari').value = found.hari || hitungHariIndoClient_(found.tanggal);
+        document.getElementById('sdk_keg_tempat').value = found.tempat || '';
+        document.getElementById('sdk_keg_uraian').value = found.uraian || '';
+        document.getElementById('sdk_keg_ttd_url').value = found.ttdUrl || '';
+        isiDropdownPengurusPkk_(found.nama || '');
+        if (found.ttdUrl) {
+          document.getElementById('sdk_keg_ttd_preview').src = resolveFotoSidak_(found.ttdUrl);
+          document.getElementById('sdk_keg_ttd_preview_wrap').classList.remove('d-none');
+        }
+        st.dokItems = Array.isArray(found.dokumentasi) ? found.dokumentasi.slice() : [];
+      }
+    }
+    renderPreviewDokSidak_();
+    openModalSafe('modalSidakKegiatan');
+  };
+
+  // Signature Pad
+  function initCanvasTtdSidak_() {
+    var canvas = document.getElementById('sdk_ttd_canvas');
+    if (!canvas || canvas.__sidakBound) return;
+    canvas.__sidakBound = true;
+    var ctx = canvas.getContext('2d');
+    var drawing = false;
+
+    function getPos(ev) {
+      var rect = canvas.getBoundingClientRect();
+      var clientX = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
+      var clientY = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function start(ev) {
+      drawing = true;
+      stSidak().ttdDirty = true;
+      stSidak().ttdUploadedBase64 = '';
+      var p = getPos(ev);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      if (ev.cancelable) ev.preventDefault();
+    }
+    function move(ev) {
+      if (!drawing) return;
+      var p = getPos(ev);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      if (ev.cancelable) ev.preventDefault();
+    }
+    function stop() { drawing = false; }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', stop);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', stop);
+  }
+
+  window.clearCanvasTtdSidak_ = function () {
+    var canvas = document.getElementById('sdk_ttd_canvas');
+    if (canvas) {
+      var ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    stSidak().ttdDirty = false;
+    stSidak().ttdUploadedBase64 = '';
+  };
+
+  window.uploadTtdGambarSidak_ = function (inputEl) {
+    var file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      stSidak().ttdUploadedBase64 = ev.target.result;
+      stSidak().ttdDirty = false;
+      document.getElementById('sdk_keg_ttd_preview').src = ev.target.result;
+      document.getElementById('sdk_keg_ttd_preview_wrap').classList.remove('d-none');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  function compressImageToDataUrlSidak_(file, maxDim, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(c.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = function () { cb(ev.target.result); };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  window.tambahFotoDokumentasiSidak_ = function (inputEl) {
+    var files = inputEl && inputEl.files ? Array.prototype.slice.call(inputEl.files) : [];
+    if (!files.length) return;
+    var done = 0;
+    files.forEach(function (f) {
+      compressImageToDataUrlSidak_(f, 1280, function (dataUrl) {
+        stSidak().dokItems.push(dataUrl);
+        done++;
+        if (done === files.length) {
+          inputEl.value = '';
+          renderPreviewDokSidak_();
+        }
+      });
+    });
+  };
+
+  window.hapusFotoDokSidakItem_ = function (idx) {
+    stSidak().dokItems.splice(idx, 1);
+    renderPreviewDokSidak_();
+  };
+
+  function renderPreviewDokSidak_() {
+    var wrap = document.getElementById('sdk_keg_dok_preview');
+    if (!wrap) return;
+    var items = stSidak().dokItems || [];
+    if (!items.length) {
+      wrap.innerHTML = '<span class="small text-muted">Belum ada foto dokumentasi dipilih.</span>';
+      return;
+    }
+    wrap.innerHTML = items.map(function (src, i) {
+      var viewSrc = src.indexOf('data:') === 0 ? src : resolveFotoSidak_(src);
+      return '<div class="position-relative" style="width:68px;height:68px;">' +
+        '<img src="' + escSidak_(viewSrc) + '" style="width:68px;height:68px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;">' +
+        '<button type="button" class="btn btn-danger btn-xs position-absolute top-0 end-0 rounded-circle p-0" style="width:20px;height:20px;line-height:1;" onclick="hapusFotoDokSidakItem_(' + i + ')" title="Hapus">&times;</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  window.simpanKegiatanSidakUI_ = function () {
+    var st = stSidak();
+    var nama = (document.getElementById('sdk_keg_nama')?.value || '').trim();
+    var tanggal = (document.getElementById('sdk_keg_tanggal')?.value || '').trim();
+    var tempat = (document.getElementById('sdk_keg_tempat')?.value || '').trim();
+    var uraian = (document.getElementById('sdk_keg_uraian')?.value || '').trim();
+    if (!nama || !tanggal || !tempat || !uraian) {
+      Swal.fire('Perhatian', 'Nama, Tanggal, Tempat, dan Uraian Kegiatan wajib diisi.', 'warning');
+      return;
+    }
+    var ttdOut = st.ttdUploadedBase64 || '';
+    if (!ttdOut && st.ttdDirty) {
+      var canvas = document.getElementById('sdk_ttd_canvas');
+      if (canvas) ttdOut = canvas.toDataURL('image/png');
+    }
+    var payload = {
+      id: (document.getElementById('sdk_keg_id')?.value || '').trim(),
+      kategori: (document.getElementById('sdk_keg_kategori')?.value || 'POKJA I').trim(),
+      nama: nama,
+      jabatan: (document.getElementById('sdk_keg_jabatan')?.value || '').trim(),
+      tanggal: tanggal,
+      hari: (document.getElementById('sdk_keg_hari')?.value || '').trim() || hitungHariIndoClient_(tanggal),
+      tempat: tempat,
+      uraian: uraian,
+      ttdUrl: (document.getElementById('sdk_keg_ttd_url')?.value || '').trim(),
+      ttdBase64: ttdOut,
+      dokumentasi: st.dokItems.slice()
+    };
+    var runner = getSidakRunner_();
+    if (!runner || typeof runner.simpanKegiatanSidak !== 'function') return;
+    var loader = document.getElementById('loader-overlay');
+    if (loader) loader.style.display = 'flex';
+    runner
+      .withSuccessHandler(function (res) {
+        if (loader) loader.style.display = 'none';
+        if (res && res.success) {
+          closeModalSafe('modalSidakKegiatan');
+          Swal.fire('Tersimpan', res.message || 'Kegiatan berhasil disimpan!', 'success');
+          muatBundleSidakUI_(false);
+        } else {
+          Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan kegiatan.', 'error');
+        }
+      })
+      .withFailureHandler(function (err) {
+        if (loader) loader.style.display = 'none';
+        Swal.fire('Error', err && err.message ? err.message : String(err), 'error');
+      })
+      .simpanKegiatanSidak(payload);
+  };
+
+  window.hapusKegiatanSidakUI_ = function (id) {
+    Swal.fire({
+      title: 'Hapus Data Kegiatan?',
+      text: 'Data kegiatan ini akan dihapus permanen.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal'
+    }).then(function (r) {
+      if (!r.isConfirmed) return;
+      var runner = getSidakRunner_();
+      if (!runner) return;
+      runner.withSuccessHandler(function (res) {
+        if (res && res.success) {
+          Swal.fire('Terhapus', res.message, 'success');
+          muatBundleSidakUI_(false);
+        } else {
+          Swal.fire('Gagal', (res && res.message) || 'Gagal menghapus.', 'error');
+        }
+      }).hapusKegiatanSidak(id);
+    });
+  };
+
+  // --------------------------------------------------------------------------
+  // AGENDA SURAT MASUK & KELUAR
+  // --------------------------------------------------------------------------
+  window.renderTabelAgendaSuratSidak_ = function () {
+    var host = document.getElementById('wrapTabelSidakAgendaSurat');
+    if (!host) return;
+    var fJenis = (document.getElementById('filterSidakJenisSurat')?.value || '').trim();
+    var list = (stSidak().agendaSuratList || []).filter(function (s) {
+      return !fJenis || s.jenisSurat === fJenis;
+    });
+    if (!list.length) {
+      host.innerHTML = '<div class="text-center py-4 text-muted small border rounded-4 bg-light">Belum ada data Agenda Surat Masuk / Keluar PKK.</div>';
+      return;
+    }
+    var rows = list.map(function (s, i) {
+      var badge = s.jenisSurat === 'Surat Masuk'
+        ? '<span class="badge bg-success-subtle text-success border border-success-subtle">Surat Masuk</span>'
+        : '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">Surat Keluar</span>';
+      var fileBtn = s.fileUrl
+        ? '<a href="' + escSidak_(s.fileUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger btn-xs rounded-pill px-2"><i class="fas fa-file-alt me-1"></i>Lihat File</a>'
+        : '<span class="text-muted small">-</span>';
+      return '<tr>' +
+        '<td class="text-center">' + (i + 1) + '</td>' +
+        '<td>' + badge + '<div class="small text-muted mt-1">Agenda: ' + escSidak_(s.nomorAgenda || '-') + '</div></td>' +
+        '<td class="text-nowrap">' + escSidak_(s.tanggalSurat || '-') + '</td>' +
+        '<td><div class="fw-semibold">' + escSidak_(s.nomorSurat || '-') + '</div><small class="text-muted">' + escSidak_(s.asalTujuan || '-') + '</small></td>' +
+        '<td><div class="fw-bold">' + escSidak_(s.perihal || '-') + '</div><small class="text-muted">' + escSidak_(s.keterangan || '') + '</small></td>' +
+        '<td class="text-center">' + fileBtn + '</td>' +
+        '<td class="text-center text-nowrap">' +
+          '<button type="button" class="btn btn-outline-primary btn-sm rounded-circle p-0 me-1" style="width:28px;height:28px;" onclick="bukaModalAgendaSuratSidak_(\'' + escSidak_(s.id) + '\')" title="Edit"><i class="fas fa-pen fa-xs"></i></button>' +
+          '<button type="button" class="btn btn-outline-danger btn-sm rounded-circle p-0" style="width:28px;height:28px;" onclick="hapusAgendaSuratSidakUI_(\'' + escSidak_(s.id) + '\')" title="Hapus"><i class="fas fa-trash fa-xs"></i></button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+    host.innerHTML = '<div class="table-responsive"><table class="table table-hover align-middle table-bordered small mb-0">' +
+      '<thead class="table-light"><tr><th class="text-center" style="width:45px;">No</th><th>Jenis &amp; No. Agenda</th><th>Tanggal</th><th>No. Surat &amp; Asal/Tujuan</th><th>Perihal</th><th class="text-center">File</th><th class="text-center" style="width:85px;">Aksi</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>';
+  };
+
+  window.bukaModalAgendaSuratSidak_ = function (idEdit) {
+    document.getElementById('sdk_srt_id').value = '';
+    document.getElementById('sdk_srt_jenis').value = 'Surat Masuk';
+    document.getElementById('sdk_srt_no_agenda').value = '';
+    document.getElementById('sdk_srt_tgl').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('sdk_srt_no_surat').value = '';
+    document.getElementById('sdk_srt_asal_tujuan').value = '';
+    document.getElementById('sdk_srt_perihal').value = '';
+    document.getElementById('sdk_srt_keterangan').value = '';
+    document.getElementById('sdk_srt_file').value = '';
+    document.getElementById('sdk_srt_file_url').value = '';
+    document.getElementById('sdk_srt_file_name').value = '';
+    document.getElementById('sdk_srt_file_info').textContent = 'Format PDF atau Gambar (maks. 8MB).';
+
+    if (idEdit) {
+      var s = (stSidak().agendaSuratList || []).find(function (x) { return x.id === idEdit; });
+      if (s) {
+        document.getElementById('sdk_srt_id').value = s.id || '';
+        document.getElementById('sdk_srt_jenis').value = s.jenisSurat || 'Surat Masuk';
+        document.getElementById('sdk_srt_no_agenda').value = s.nomorAgenda || '';
+        document.getElementById('sdk_srt_tgl').value = s.tanggalSurat || '';
+        document.getElementById('sdk_srt_no_surat').value = s.nomorSurat || '';
+        document.getElementById('sdk_srt_asal_tujuan').value = s.asalTujuan || '';
+        document.getElementById('sdk_srt_perihal').value = s.perihal || '';
+        document.getElementById('sdk_srt_keterangan').value = s.keterangan || '';
+        document.getElementById('sdk_srt_file_url').value = s.fileUrl || '';
+        document.getElementById('sdk_srt_file_name').value = s.fileName || '';
+        if (s.fileUrl) {
+          document.getElementById('sdk_srt_file_info').innerHTML = '<a href="' + escSidak_(s.fileUrl) + '" target="_blank" class="badge bg-danger text-decoration-none">File tersimpan: ' + escSidak_(s.fileName || 'Lihat') + '</a>';
+        }
+      }
+    }
+    openModalSafe('modalSidakAgendaSurat');
+  };
+
+  window.handleUploadFileSidakSurat_ = function (inputEl) {
+    var f = inputEl && inputEl.files && inputEl.files[0];
+    if (!f) return;
+    if (f.size > 8 * 1024 * 1024) {
+      Swal.fire('File Terlalu Besar', 'Maksimal ukuran file 8 MB.', 'warning');
+      inputEl.value = '';
+      return;
+    }
+    var r = new FileReader();
+    r.onload = function (ev) {
+      document.getElementById('sdk_srt_file_url').value = ev.target.result;
+      document.getElementById('sdk_srt_file_name').value = f.name;
+      document.getElementById('sdk_srt_file_info').textContent = 'Siap diunggah: ' + f.name;
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.simpanAgendaSuratSidakUI_ = function () {
+    var fVal = (document.getElementById('sdk_srt_file_url')?.value || '').trim();
+    var payload = {
+      id: (document.getElementById('sdk_srt_id')?.value || '').trim(),
+      jenisSurat: document.getElementById('sdk_srt_jenis')?.value || 'Surat Masuk',
+      nomorAgenda: (document.getElementById('sdk_srt_no_agenda')?.value || '').trim(),
+      tanggalSurat: (document.getElementById('sdk_srt_tgl')?.value || '').trim(),
+      nomorSurat: (document.getElementById('sdk_srt_no_surat')?.value || '').trim(),
+      asalTujuan: (document.getElementById('sdk_srt_asal_tujuan')?.value || '').trim(),
+      perihal: (document.getElementById('sdk_srt_perihal')?.value || '').trim(),
+      keterangan: (document.getElementById('sdk_srt_keterangan')?.value || '').trim(),
+      fileUrl: fVal,
+      fileBase64: fVal.indexOf('data:') === 0 ? fVal : '',
+      fileName: (document.getElementById('sdk_srt_file_name')?.value || '').trim()
+    };
+    if (!payload.tanggalSurat || !payload.nomorSurat || !payload.perihal) {
+      Swal.fire('Perhatian', 'Tanggal Surat, Nomor Surat, dan Perihal wajib diisi.', 'warning');
+      return;
+    }
+    var runner = getSidakRunner_();
+    if (!runner) return;
+    var loader = document.getElementById('loader-overlay');
+    if (loader) loader.style.display = 'flex';
+    runner.withSuccessHandler(function (res) {
+      if (loader) loader.style.display = 'none';
+      if (res && res.success) {
+        closeModalSafe('modalSidakAgendaSurat');
+        Swal.fire('Tersimpan', res.message, 'success');
+        muatBundleSidakUI_(false);
+      } else {
+        Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan surat.', 'error');
+      }
+    }).simpanAgendaSuratSidak(payload);
+  };
+
+  window.hapusAgendaSuratSidakUI_ = function (id) {
+    Swal.fire({ title: 'Hapus Agenda Surat?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' }).then(function (r) {
+      if (!r.isConfirmed) return;
+      var runner = getSidakRunner_();
+      if (!runner) return;
+      runner.withSuccessHandler(function (res) {
+        if (res && res.success) { Swal.fire('Terhapus', res.message, 'success'); muatBundleSidakUI_(false); }
+        else Swal.fire('Gagal', (res && res.message) || 'Gagal menghapus.', 'error');
+      }).hapusAgendaSuratSidak(id);
+    });
+  };
+
+  // --------------------------------------------------------------------------
+  // KEUANGAN KAS PKK
+  // --------------------------------------------------------------------------
+  function renderTabelKasSidak_() {
+    var host = document.getElementById('wrapTabelSidakKas');
+    var list = stSidak().kasList || [];
+    var totMasuk = 0, totKeluar = 0;
+    list.forEach(function (k) {
+      if (k.jenisTransaksi === 'Pengeluaran') totKeluar += Number(k.jumlah || 0);
+      else totMasuk += Number(k.jumlah || 0);
+    });
+    var elM = document.getElementById('sidakKasTotalMasuk');
+    var elK = document.getElementById('sidakKasTotalKeluar');
+    var elS = document.getElementById('sidakKasSaldoAkhir');
+    if (elM) elM.textContent = formatRupiahSidak_(totMasuk);
+    if (elK) elK.textContent = formatRupiahSidak_(totKeluar);
+    if (elS) elS.textContent = formatRupiahSidak_(totMasuk - totKeluar);
+
+    if (!host) return;
+    if (!list.length) {
+      host.innerHTML = '<div class="text-center py-4 text-muted small border rounded-4 bg-light">Belum ada catatan transaksi Keuangan Kas PKK.</div>';
+      return;
+    }
+    var rows = list.map(function (k, i) {
+      var isOut = k.jenisTransaksi === 'Pengeluaran';
+      var bdg = isOut
+        ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Pengeluaran</span>'
+        : '<span class="badge bg-success-subtle text-success border border-success-subtle">Pemasukan</span>';
+      var buktiBtn = k.buktiUrl
+        ? '<a href="' + escSidak_(k.buktiUrl) + '" target="_blank" rel="noopener noreferrer" class="badge bg-secondary text-decoration-none"><i class="fas fa-receipt me-1"></i>Bukti</a>'
+        : '-';
+      return '<tr>' +
+        '<td class="text-center">' + (i + 1) + '</td>' +
+        '<td class="text-nowrap">' + escSidak_(k.tanggal || '-') + '</td>' +
+        '<td>' + bdg + '<div class="small text-muted mt-1">' + escSidak_(k.kategori || '-') + '</div></td>' +
+        '<td>' + escSidak_(k.uraian || '-') + '</td>' +
+        '<td class="text-end fw-bold ' + (isOut ? 'text-danger' : 'text-success') + '">' + (isOut ? '- ' : '+ ') + formatRupiahSidak_(k.jumlah) + '</td>' +
+        '<td class="text-center">' + buktiBtn + '</td>' +
+        '<td class="text-center text-nowrap">' +
+          '<button type="button" class="btn btn-outline-primary btn-sm rounded-circle p-0 me-1" style="width:28px;height:28px;" onclick="bukaModalKasSidak_(\'' + escSidak_(k.id) + '\')" title="Edit"><i class="fas fa-pen fa-xs"></i></button>' +
+          '<button type="button" class="btn btn-outline-danger btn-sm rounded-circle p-0" style="width:28px;height:28px;" onclick="hapusKasSidakUI_(\'' + escSidak_(k.id) + '\')" title="Hapus"><i class="fas fa-trash fa-xs"></i></button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+    host.innerHTML = '<div class="table-responsive"><table class="table table-hover align-middle table-bordered small mb-0">' +
+      '<thead class="table-light"><tr><th class="text-center" style="width:45px;">No</th><th>Tanggal</th><th>Jenis &amp; Kategori</th><th>Uraian</th><th class="text-end">Jumlah</th><th class="text-center">Bukti</th><th class="text-center" style="width:85px;">Aksi</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>';
+  }
+
+  window.bukaModalKasSidak_ = function (idEdit) {
+    document.getElementById('sdk_kas_id').value = '';
+    document.getElementById('sdk_kas_tgl').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('sdk_kas_jenis').value = 'Pemasukan';
+    document.getElementById('sdk_kas_kategori').value = '';
+    document.getElementById('sdk_kas_uraian').value = '';
+    document.getElementById('sdk_kas_jumlah').value = '';
+    document.getElementById('sdk_kas_bukti_file').value = '';
+    document.getElementById('sdk_kas_bukti_url').value = '';
+    document.getElementById('sdk_kas_bukti_info').textContent = 'Opsional: Foto nota / kuitansi.';
+    if (idEdit) {
+      var k = (stSidak().kasList || []).find(function (x) { return x.id === idEdit; });
+      if (k) {
+        document.getElementById('sdk_kas_id').value = k.id || '';
+        document.getElementById('sdk_kas_tgl').value = k.tanggal || '';
+        document.getElementById('sdk_kas_jenis').value = k.jenisTransaksi || 'Pemasukan';
+        document.getElementById('sdk_kas_kategori').value = k.kategori || '';
+        document.getElementById('sdk_kas_uraian').value = k.uraian || '';
+        document.getElementById('sdk_kas_jumlah').value = k.jumlah || 0;
+        document.getElementById('sdk_kas_bukti_url').value = k.buktiUrl || '';
+        if (k.buktiUrl) document.getElementById('sdk_kas_bukti_info').innerHTML = '<a href="' + escSidak_(k.buktiUrl) + '" target="_blank">Bukti tersimpan</a>';
+      }
+    }
+    openModalSafe('modalSidakKas');
+  };
+
+  window.handleUploadBuktiKasSidak_ = function (inputEl) {
+    var f = inputEl && inputEl.files && inputEl.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+      document.getElementById('sdk_kas_bukti_url').value = ev.target.result;
+      document.getElementById('sdk_kas_bukti_info').textContent = 'Siap diunggah: ' + f.name;
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.simpanKasSidakUI_ = function () {
+    var bVal = (document.getElementById('sdk_kas_bukti_url')?.value || '').trim();
+    var payload = {
+      id: (document.getElementById('sdk_kas_id')?.value || '').trim(),
+      tanggal: (document.getElementById('sdk_kas_tgl')?.value || '').trim(),
+      jenisTransaksi: document.getElementById('sdk_kas_jenis')?.value || 'Pemasukan',
+      kategori: (document.getElementById('sdk_kas_kategori')?.value || '').trim(),
+      uraian: (document.getElementById('sdk_kas_uraian')?.value || '').trim(),
+      jumlah: Number(document.getElementById('sdk_kas_jumlah')?.value || 0),
+      buktiUrl: bVal,
+      buktiBase64: bVal.indexOf('data:') === 0 ? bVal : ''
+    };
+    if (!payload.tanggal || !payload.uraian || payload.jumlah <= 0) {
+      Swal.fire('Perhatian', 'Tanggal, Uraian, dan Jumlah (lebih dari 0) wajib diisi.', 'warning');
+      return;
+    }
+    var runner = getSidakRunner_();
+    if (!runner) return;
+    var loader = document.getElementById('loader-overlay');
+    if (loader) loader.style.display = 'flex';
+    runner.withSuccessHandler(function (res) {
+      if (loader) loader.style.display = 'none';
+      if (res && res.success) {
+        closeModalSafe('modalSidakKas');
+        Swal.fire('Tersimpan', res.message, 'success');
+        muatBundleSidakUI_(false);
+      } else {
+        Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan kas.', 'error');
+      }
+    }).simpanKasSidak(payload);
+  };
+
+  window.hapusKasSidakUI_ = function (id) {
+    Swal.fire({ title: 'Hapus Transaksi Kas?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' }).then(function (r) {
+      if (!r.isConfirmed) return;
+      var runner = getSidakRunner_();
+      if (!runner) return;
+      runner.withSuccessHandler(function (res) {
+        if (res && res.success) { Swal.fire('Terhapus', res.message, 'success'); muatBundleSidakUI_(false); }
+        else Swal.fire('Gagal', (res && res.message) || 'Gagal menghapus.', 'error');
+      }).hapusKasSidak(id);
+    });
+  };
+
+  // --------------------------------------------------------------------------
+  // DATA KEANGGOTAAN PKK (SINKRON DATA LEMBAGA)
+  // --------------------------------------------------------------------------
+  window.renderTabelAnggotaPkkSidak_ = function () {
+    var host = document.getElementById('wrapTabelSidakAnggota');
+    if (!host) return;
+    var kw = (document.getElementById('searchSidakAnggotaPkk')?.value || '').toLowerCase().trim();
+    var list = (stSidak().anggotaPkkList || []).filter(function (a) {
+      if (!kw) return true;
+      return (a.nama + ' ' + a.jabatan + ' ' + a.nik + ' ' + a.namaUnit).toLowerCase().indexOf(kw) !== -1;
+    });
+    if (!list.length) {
+      host.innerHTML = '<div class="text-center py-4 text-muted small border rounded-4 bg-light">Belum ada data anggota TP-PKK pada Database Lembaga Desa.</div>';
+      return;
+    }
+    var rows = list.map(function (a, i) {
+      var foto = a.fotoUrl
+        ? '<img src="' + escSidak_(resolveFotoSidak_(a.fotoUrl)) + '" style="width:36px;height:36px;object-fit:cover;border-radius:50%;border:1px solid #cbd5e1;">'
+        : '<div class="rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="fas fa-user text-muted"></i></div>';
+      return '<tr>' +
+        '<td class="text-center">' + (i + 1) + '</td>' +
+        '<td class="text-center">' + foto + '</td>' +
+        '<td><div class="fw-bold">' + escSidak_(a.nama) + '</div><small class="text-muted font-monospace">NIK: ' + escSidak_(a.nik || '-') + '</small></td>' +
+        '<td><span class="badge bg-warning-subtle text-dark border border-warning-subtle">' + escSidak_(a.jabatan || '-') + '</span><div class="small text-muted">' + escSidak_(a.namaUnit || '') + '</div></td>' +
+        '<td>' + escSidak_(a.alamat || '-') + ' <small class="text-muted">RT ' + escSidak_(a.rt || '-') + '/RW ' + escSidak_(a.rw || '-') + '</small></td>' +
+        '<td><div class="small fw-semibold">' + escSidak_(a.noSk || '-') + '</div><small class="text-muted">s.d. ' + escSidak_(a.masaBerakhir || '-') + '</small></td>' +
+        '<td class="font-monospace small">' + escSidak_(a.noHp || '-') + '</td>' +
+        '<td class="text-center"><span class="badge ' + (/aktif/i.test(a.status) ? 'bg-success' : 'bg-secondary') + '">' + escSidak_(a.status || 'Aktif') + '</span></td>' +
+      '</tr>';
+    }).join('');
+    host.innerHTML = '<div class="table-responsive"><table class="table table-hover align-middle table-bordered small mb-0">' +
+      '<thead class="table-light"><tr><th class="text-center" style="width:45px;">No</th><th class="text-center">Foto</th><th>Nama &amp; NIK</th><th>Jabatan</th><th>Alamat</th><th>SK &amp; Masa Bakti</th><th>No. HP</th><th class="text-center">Status</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>';
+  };
+
+  // --------------------------------------------------------------------------
+  // DATA POSYANDU (SITASYA) & KADER — READ ONLY
+  // --------------------------------------------------------------------------
+  function renderTabelPosyanduSidak_() {
+    var hostKeg = document.getElementById('wrapTabelSidakPosyanduKegiatan');
+    var hostKdr = document.getElementById('wrapTabelSidakPosyanduKader');
+    var kegList = stSidak().posyanduKegiatanList || [];
+    var kdrList = stSidak().kaderPosyanduList || [];
+
+    if (hostKeg) {
+      if (!kegList.length) {
+        hostKeg.innerHTML = '<div class="text-center py-4 text-muted small border rounded-4 bg-light">Belum ada data kegiatan Posyandu (SITASYA).</div>';
+      } else {
+        var rKeg = kegList.map(function (k, i) {
+          var foto = k.fotoUrl
+            ? '<a href="' + escSidak_(k.fotoUrl) + '" target="_blank"><img src="' + escSidak_(resolveFotoSidak_(k.fotoUrl)) + '" style="width:42px;height:42px;object-fit:cover;border-radius:6px;"></a>'
+            : '-';
+          return '<tr>' +
+            '<td class="text-center">' + (i + 1) + '</td>' +
+            '<td class="text-nowrap">' + escSidak_(k.tanggal || '-') + '</td>' +
+            '<td class="fw-bold">' + escSidak_(k.namaPosyandu || '-') + '</td>' +
+            '<td><div class="fw-semibold">' + escSidak_(k.jenisKegiatan || '-') + '</div><small class="text-muted">' + escSidak_(k.uraian || '') + '</small></td>' +
+            '<td class="text-center">' + escSidak_(k.balita || '0') + '</td>' +
+            '<td class="text-center">' + escSidak_(k.ibuHamil || '0') + '</td>' +
+            '<td class="text-center">' + escSidak_(k.lansia || '0') + '</td>' +
+            '<td class="text-center">' + escSidak_(k.kaderHadir || '0') + '</td>' +
+            '<td class="text-center">' + foto + '</td>' +
+          '</tr>';
+        }).join('');
+        hostKeg.innerHTML = '<div class="table-responsive"><table class="table table-hover align-middle table-bordered small mb-0">' +
+          '<thead class="table-light"><tr><th class="text-center" style="width:45px;">No</th><th>Tanggal</th><th>Posyandu</th><th>Kegiatan</th><th class="text-center">Balita</th><th class="text-center">Ibu Hamil</th><th class="text-center">Lansia</th><th class="text-center">Kader Hadir</th><th class="text-center">Foto</th></tr></thead>' +
+          '<tbody>' + rKeg + '</tbody></table></div>';
+      }
+    }
+
+    if (hostKdr) {
+      if (!kdrList.length) {
+        hostKdr.innerHTML = '<div class="text-center py-4 text-muted small border rounded-4 bg-light">Belum ada data Kader Posyandu terdaftar.</div>';
+      } else {
+        var rKdr = kdrList.map(function (k, i) {
+          var foto = k.fotoUrl
+            ? '<img src="' + escSidak_(resolveFotoSidak_(k.fotoUrl)) + '" style="width:36px;height:36px;object-fit:cover;border-radius:50%;border:1px solid #cbd5e1;">'
+            : '<div class="rounded-circle bg-light border d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="fas fa-user-nurse text-muted"></i></div>';
+          return '<tr>' +
+            '<td class="text-center">' + (i + 1) + '</td>' +
+            '<td class="text-center">' + foto + '</td>' +
+            '<td><div class="fw-bold">' + escSidak_(k.nama) + '</div><small class="text-muted">' + escSidak_(k.jenisLembaga) + (k.namaUnit ? (' - ' + escSidak_(k.namaUnit)) : '') + '</small></td>' +
+            '<td><span class="badge bg-danger-subtle text-danger border border-danger-subtle">' + escSidak_(k.jabatan || '-') + '</span></td>' +
+            '<td>' + escSidak_(k.alamat || '-') + ' <small class="text-muted">RT ' + escSidak_(k.rt || '-') + '/RW ' + escSidak_(k.rw || '-') + '</small></td>' +
+            '<td><small class="d-block">Pendidikan: ' + escSidak_(k.pendidikan || '-') + '</small><small class="text-muted">JKN: ' + escSidak_(k.jkn || '-') + '</small></td>' +
+            '<td class="font-monospace small">' + escSidak_(k.noHp || '-') + '</td>' +
+          '</tr>';
+        }).join('');
+        hostKdr.innerHTML = '<div class="table-responsive"><table class="table table-hover align-middle table-bordered small mb-0">' +
+          '<thead class="table-light"><tr><th class="text-center" style="width:45px;">No</th><th class="text-center">Foto</th><th>Nama Kader &amp; Posyandu</th><th>Jabatan</th><th>Alamat</th><th>Pendidikan &amp; JKN</th><th>No. HP</th></tr></thead>' +
+          '<tbody>' + rKdr + '</tbody></table></div>';
+      }
+    }
+  }
+})();
 </script>
 
   <script>window.__RSM_CURRENT_INC__='JsManajemenUser';</script>
