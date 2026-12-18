@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261218112800"></script>
-  <script src="./gas-shim.js?v=20261218112800"></script>
+  <script src="./config.js?v=20261219005118"></script>
+  <script src="./gas-shim.js?v=20261219005118"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -22890,7 +22890,7 @@
               <div id="lmb_kader_posyandu_section" class="col-12 d-none">
                 <div class="p-3 rounded-3 border border-danger-subtle bg-danger-subtle bg-opacity-10">
                   <div class="small fw-bold text-danger mb-2">
-                    <i class="fas fa-user-nurse me-1"></i>Data Tambahan Khusus Kader Posyandu (SK Pemberhentian, TMT, Nama Ibu Kandung &amp; Email)
+                    <i class="fas fa-user-nurse me-1"></i>Data Tambahan Khusus Kader Posyandu (SK Pemberhentian, TMT, Nama Ibu Kandung, Email, JKN &amp; Pendidikan)
                   </div>
                   <div class="row g-2">
                     <div class="col-md-4">
@@ -22904,6 +22904,32 @@
                     <div class="col-md-4">
                       <label class="small fw-bold text-secondary">Email</label>
                       <input type="email" id="lmb_email" class="form-control form-control-sm" placeholder="contoh@email.com">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="small fw-bold text-secondary">Kepemilikan JKN</label>
+                      <select id="lmb_jkn" class="form-select form-select-sm">
+                        <option value="">-- Pilih Kepemilikan JKN --</option>
+                        <option value="Memiliki JKN / BPJS Kesehatan (PBI/Pemerintah)">Memiliki JKN / BPJS Kesehatan (PBI/Pemerintah)</option>
+                        <option value="Memiliki JKN / BPJS Kesehatan (Mandiri/Non-PBI)">Memiliki JKN / BPJS Kesehatan (Mandiri/Non-PBI)</option>
+                        <option value="Memiliki Asuransi Kesehatan Lain">Memiliki Asuransi Kesehatan Lain</option>
+                        <option value="Belum Memiliki JKN">Belum Memiliki JKN</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="small fw-bold text-secondary">Pendidikan Terakhir</label>
+                      <select id="lmb_pendidikan" class="form-select form-select-sm">
+                        <option value="">-- Pilih Pendidikan --</option>
+                        <option value="TIDAK / BELUM SEKOLAH">TIDAK / BELUM SEKOLAH</option>
+                        <option value="BELUM TAMAT SD / SEDERAJAT">BELUM TAMAT SD / SEDERAJAT</option>
+                        <option value="TAMAT SD / SEDERAJAT">TAMAT SD / SEDERAJAT</option>
+                        <option value="SLTP / SEDERAJAT">SLTP / SEDERAJAT</option>
+                        <option value="SLTA / SEDERAJAT">SLTA / SEDERAJAT</option>
+                        <option value="DIPLOMA I / II">DIPLOMA I / II</option>
+                        <option value="AKADEMI / DIPLOMA III / S.MUDA">AKADEMI / DIPLOMA III / S.MUDA</option>
+                        <option value="DIPLOMA IV / STRATA I">DIPLOMA IV / STRATA I</option>
+                        <option value="STRATA II">STRATA II</option>
+                        <option value="STRATA III">STRATA III</option>
+                      </select>
                     </div>
                     <div class="col-md-4">
                       <label class="small fw-bold text-secondary">Nomor SK Pemberhentian</label>
@@ -74691,7 +74717,9 @@
         const tmtLmb = String(r[29] || '').trim();
         const namaIbuLmb = String(r[30] || '').trim();
         const emailLmb = String(r[31] || '').trim();
-        const isKaderPosRow = isLembagaKaderPosyandu_(r[1]) || !!(noSkPemberhentian || tglSkPemberhentian || fileSkPemberhentian || tmtLmb || namaIbuLmb || emailLmb);
+        const jknLmb = String(r[32] || '').trim();
+        const pendidikanLmb = String(r[33] || '').trim();
+        const isKaderPosRow = isLembagaKaderPosyandu_(r[1]) || !!(noSkPemberhentian || tglSkPemberhentian || fileSkPemberhentian || tmtLmb || namaIbuLmb || emailLmb || jknLmb || pendidikanLmb);
         const escCell = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const isBidanRow = isLembagaBidanDesa_(r[1]);
         const durasiRow = getDurasiTahunLembagaClient_(r[1]);
@@ -74734,6 +74762,9 @@
         const ibuHtml = (isKaderPosRow && namaIbuLmb)
           ? `<small class="text-muted d-block">Ibu Kandung: ${escCell(namaIbuLmb)}</small>`
           : '';
+        const jknPendHtml = (isKaderPosRow && (jknLmb || pendidikanLmb))
+          ? `<small class="text-muted d-block">${[pendidikanLmb ? ('Pendidikan: ' + escCell(pendidikanLmb)) : '', jknLmb ? ('JKN: ' + escCell(jknLmb)) : ''].filter(Boolean).join(' &bull; ')}</small>`
+          : '';
         const emailHtml = (isKaderPosRow && emailLmb)
           ? `<small class="text-primary d-block text-break">${escCell(emailLmb)}</small>`
           : '';
@@ -74748,6 +74779,7 @@
               <small class="text-muted font-monospace d-block">NIK: ${String(r[3] || '-').replace(/^'/, '')}</small>
               <small class="text-secondary d-block">TTL: ${ttl}</small>
               ${ibuHtml}
+              ${jknPendHtml}
             </td>
             <td><span class="badge bg-warning-subtle text-dark border border-warning-subtle">${r[6] || '-'}</span></td>
             <td><div>${r[7] || '-'}</div><small class="text-muted">RT ${rtStr} / RW ${rwStr}</small>${poktanHtml}</td>
@@ -74765,7 +74797,7 @@
     function bukaModalLembagaBNBA(idEdit) {
       const form = document.getElementById('formLembagaBNBA');
       if (form) form.reset();
-      ['lmb_id', 'lmb_cari_nik', 'lmb_pdf_sk_url', 'lmb_pdf_sk_name', 'lmb_foto_url', 'lmb_foto_name', 'lmb_masa_berakhir', 'lmb_tgl_pindah', 'lmb_blok_sawah', 'lmb_luas_sawah', 'lmb_hasil_panen_kw', 'lmb_periode_panen', 'lmb_tmt', 'lmb_nama_ibu', 'lmb_email', 'lmb_no_sk_pemberhentian', 'lmb_tgl_sk_pemberhentian', 'lmb_file_sk_pemberhentian_url', 'lmb_file_sk_pemberhentian_name'].forEach(fid => {
+      ['lmb_id', 'lmb_cari_nik', 'lmb_pdf_sk_url', 'lmb_pdf_sk_name', 'lmb_foto_url', 'lmb_foto_name', 'lmb_masa_berakhir', 'lmb_tgl_pindah', 'lmb_blok_sawah', 'lmb_luas_sawah', 'lmb_hasil_panen_kw', 'lmb_periode_panen', 'lmb_tmt', 'lmb_nama_ibu', 'lmb_email', 'lmb_jkn', 'lmb_pendidikan', 'lmb_no_sk_pemberhentian', 'lmb_tgl_sk_pemberhentian', 'lmb_file_sk_pemberhentian_url', 'lmb_file_sk_pemberhentian_name'].forEach(fid => {
         const el = document.getElementById(fid);
         if (el) el.value = '';
       });
@@ -74821,6 +74853,8 @@
           setV('lmb_tmt', row[29]);
           setV('lmb_nama_ibu', row[30]);
           setV('lmb_email', row[31]);
+          setV('lmb_jkn', row[32]);
+          setV('lmb_pendidikan', row[33]);
           if (row[19] && fPrev) {
             fPrev.src = (typeof getDirectImageUrl === 'function') ? getDirectImageUrl(row[19]) : row[19];
             fPrev.classList.remove('d-none');
@@ -74870,6 +74904,9 @@
         }
         if (document.getElementById('lmb_email') && d.email) {
           document.getElementById('lmb_email').value = d.email;
+        }
+        if (document.getElementById('lmb_pendidikan') && d.pendidikan) {
+          document.getElementById('lmb_pendidikan').value = String(d.pendidikan).toUpperCase().trim();
         }
       };
 
@@ -74947,7 +74984,9 @@
         fileSkPemberhentianName: g('lmb_file_sk_pemberhentian_name') || 'SK_Pemberhentian_Kader.pdf',
         tmt: g('lmb_tmt'),
         namaIbuKandung: g('lmb_nama_ibu'),
-        email: g('lmb_email')
+        email: g('lmb_email'),
+        kepemilikanJkn: g('lmb_jkn'),
+        pendidikan: g('lmb_pendidikan')
       };
       if (!payload.nama) {
         Swal.fire('Perhatian', 'Nama Lengkap wajib diisi.', 'warning');
@@ -74967,7 +75006,7 @@
           payload.masaBerakhir, finalFotoUrl, payload.pdfSkName,
           payload.blokSawahGarapan, payload.luasSawahGarapan, payload.perkiraanHasilPanenKw, payload.periodePanen,
           payload.tglPindah, payload.noSkPemberhentian, payload.tglSkPemberhentian, finalFileSkPembUrl,
-          payload.tmt, payload.namaIbuKandung, payload.email
+          payload.tmt, payload.namaIbuKandung, payload.email, payload.kepemilikanJkn, payload.pendidikan
         ];
         const idx = dataLembagaBNBAList.findIndex(r => r[0] === newId);
         if (idx >= 0) dataLembagaBNBAList[idx] = row;
@@ -75135,7 +75174,7 @@
         'Tempat Lahir', 'Tanggal Lahir', 'Jabatan', 'Alamat / Dusun', 'RT', 'RW',
         'No. SK Kepala Desa', 'Tanggal SK', 'TMT', 'Masa Berakhir Jabatan (BPD/PKK 8 Thn, KPM 1 Thn, Lainnya 5 Thn)', 'Tanggal Pindah (Bidan)', 'Link PDF SK',
         'No. SK Pemberhentian', 'Tanggal SK Pemberhentian', 'Link File SK Pemberhentian',
-        'No. HP', 'Email', 'Status',
+        'No. HP', 'Email', 'Kepemilikan JKN', 'Pendidikan', 'Status',
         'Blok Sawah Garapan', 'Luas Sawah Garapan', 'Perkiraan Hasil Panen (kw)', 'Periode Panen'
       ];
       const aoa = [headers];
@@ -75154,7 +75193,7 @@
           r[14] || '', r[15] || '', r[6] || '', r[7] || '', String(r[8] || '').replace(/^'/, ''), String(r[9] || '').replace(/^'/, ''),
           r[11] || '', tglSk, r[29] || '', masa, tglPindahXls, r[17] || '',
           r[26] || '', r[27] || '', r[28] || '',
-          String(r[10] || '').replace(/^'/, ''), r[31] || '', normalisasiStatusAktif_(r[12]),
+          String(r[10] || '').replace(/^'/, ''), r[31] || '', r[32] || '', r[33] || '', normalisasiStatusAktif_(r[12]),
           r[21] || '', r[22] || '', r[23] || '', r[24] || ''
         ]);
       });
