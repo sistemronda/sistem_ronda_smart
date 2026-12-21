@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261221235741"></script>
-  <script src="./gas-shim.js?v=20261221235741"></script>
+  <script src="./config.js?v=20261222005920"></script>
+  <script src="./gas-shim.js?v=20261222005920"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -7042,7 +7042,7 @@
                         <th width="18%">Nama, NIK &amp; NIPD</th>
                         <th width="14%">Jabatan &amp; Hierarki</th>
                         <th width="15%">TTL &amp; Alamat RT/RW</th>
-                        <th width="14%">SK Pengangkatan / Pemberhentian</th>
+                        <th width="14%">SK, Berkas (e-KTP/KK) &amp; Rekening</th>
                         <th width="11%">Masa Berakhir (Kades 8 Thn / 60 Thn)</th>
                         <th width="9%">No. HP</th>
                         <th class="text-center" width="6%">Status</th>
@@ -7280,7 +7280,7 @@
                         <th class="text-center" width="4%">No</th>
                         <th class="text-center" width="6%">Foto</th>
                         <th width="13%">Lembaga &amp; Unit</th>
-                        <th width="18%">Identitas (Nama, NIK, TTL)</th>
+                        <th width="18%">Identitas, e-KTP &amp; Ibu/JKN/Pendidikan</th>
                         <th width="11%">Jabatan</th>
                         <th width="15%">Alamat (By Address)</th>
                         <th width="14%">SK &amp; Masa Berakhir (BPD/PKK 8 Thn, KPM 1 Thn, Lainnya 5 Thn)</th>
@@ -22873,8 +22873,9 @@
                     </optgroup>
                     <optgroup label="C. Naskah Dinas Korespondensi Ekstern (Keamanan / No Urut / Klasifikasi / Tahun)">
                       <option value="Surat Biasa" data-group="EKSTERN">Surat Biasa</option>
-                      <option value="Surat Izin" data-group="EKSTERN">Surat Izin</option>
                       <option value="Surat Undangan" data-group="EKSTERN">Surat Undangan</option>
+                      <option value="Surat Permohonan" data-group="EKSTERN">Surat Permohonan</option>
+                      <option value="Surat Izin" data-group="EKSTERN">Surat Izin</option>
                       <option value="Surat Panggilan" data-group="EKSTERN">Surat Panggilan</option>
                     </optgroup>
                   </select>
@@ -22931,11 +22932,16 @@
                 </div>
 
                 <div class="col-md-5">
-                  <label class="small fw-bold">Ditujukan Kepada <span class="text-danger">*</span></label>
-                  <input type="text" id="bsk_tujuan" class="form-control form-control-sm fw-semibold" required placeholder="Cth: Camat Situraja / Ketua BPD / Seluruh Ketua RT/RW">
+                  <label class="small fw-bold">Ditujukan Kepada (Yth.) <span class="text-danger">*</span></label>
+                  <input type="text" id="bsk_tujuan" class="form-control form-control-sm fw-semibold" required placeholder="Cth: Daftar Terlampir / Kepala UPTD Puskesmas / Ketua RT">
                 </div>
 
-                <div class="col-md-7">
+                <div class="col-md-3">
+                  <label class="small fw-bold">Di / Tempat Tujuan</label>
+                  <input type="text" id="bsk_tempat_tujuan" class="form-control form-control-sm" value="Tempat" placeholder="Cth: SITURAJA / Tempat">
+                </div>
+
+                <div class="col-md-4">
                   <label class="small fw-bold">Upload Arsip Surat (.PDF atau .JPG)</label>
                   <div class="input-group input-group-sm">
                     <input type="file" id="bsk_file" class="form-control" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" onchange="handleFileBukuSuratKeluar_(event)">
@@ -22944,38 +22950,57 @@
                 </div>
 
                 <div class="col-md-9">
-                  <label class="small fw-bold">Isi Surat / Perihal Ringkas <span class="text-danger">*</span></label>
-                  <textarea id="bsk_isi_surat" class="form-control form-control-sm" rows="2" required placeholder="Tuliskan ringkasan perihal / isi pokok surat keluar..."></textarea>
+                  <label class="small fw-bold">Hal / Perihal Surat (Tampil di Baris "Hal :")</label>
+                  <input type="text" id="bsk_perihal" class="form-control form-control-sm fw-semibold" placeholder="Cth: Undangan Penyuluhan Kesehatan Masyarakat (kosong = ambil ringkas Isi Surat)">
+                </div>
+
+                <div class="col-md-3">
+                  <label class="small fw-bold">Lampiran</label>
+                  <input type="text" id="bsk_lampiran" class="form-control form-control-sm" value="-" placeholder="Cth: - / 1 Berkas">
+                </div>
+
+                <div class="col-md-9">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center mb-1">
+                    <label class="small fw-bold mb-0">Isi Pokok / Paragraf Surat Keluar <span class="text-danger">*</span></label>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-bold" onclick="terapkanContohDrafSuratKeluar_()">
+                      <i class="fas fa-magic me-1"></i>Isi Contoh Draf (Biasa / Undangan / Permohonan)
+                    </button>
+                  </div>
+                  <textarea id="bsk_isi_surat" class="form-control form-control-sm" rows="3" required placeholder="Tuliskan paragraf isi surat lengkap atau pokok maksud surat keluar..."></textarea>
                 </div>
 
                 <div class="col-md-3 d-flex flex-column justify-content-end gap-1">
-                  <button type="button" class="btn btn-outline-info btn-sm fw-bold" onclick="bukaModalTemplateSuratKeluarDariForm()"><i class="fas fa-file-alt me-1"></i> Template &amp; Cetak (A4)</button>
+                  <button type="button" class="btn btn-outline-info btn-sm fw-bold" onclick="bukaModalTemplateSuratKeluarDariForm()"><i class="fas fa-file-alt me-1"></i> Format &amp; Cetak (A4)</button>
                   <div class="d-flex gap-1">
                     <button type="submit" class="btn btn-primary btn-sm fw-bold shadow-sm flex-grow-1"><i class="fas fa-save me-1"></i> Simpan</button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetFormBukuSuratKeluar_()">Reset</button>
                   </div>
                 </div>
 
-                <!-- Rincian Tambahan Template Tata Naskah Dinas Permendagri 1/2023 -->
+                <!-- Rincian Tambahan Template Surat Resmi A4 -->
                 <div class="col-md-12 mt-2">
                   <div class="bg-light border rounded-3 p-2">
                     <button type="button" class="btn btn-link btn-sm text-decoration-none fw-bold text-dark p-0 d-flex align-items-center justify-content-between w-100" data-bs-toggle="collapse" data-bs-target="#collapseTemplateTataNaskahSk" aria-expanded="false">
-                      <span><i class="fas fa-scroll text-primary me-1"></i> Rincian Template Tata Naskah Dinas Permendagri No. 1/2023 (Lampiran, Alamat Tujuan, Penandatangan, Tembusan)</span>
+                      <span><i class="fas fa-scroll text-primary me-1"></i> Rincian Jadwal Acara, Penutup, Penandatangan, Tembusan &amp; Daftar Terlampir</span>
                       <i class="fas fa-chevron-down small text-muted"></i>
                     </button>
                     <div class="collapse mt-2" id="collapseTemplateTataNaskahSk">
                       <div class="row g-2">
-                        <div class="col-md-3">
-                          <label class="small fw-bold">Lampiran</label>
-                          <input type="text" id="bsk_lampiran" class="form-control form-control-sm" value="-" placeholder="Cth: 1 (satu) berkas">
+                        <div class="col-md-4">
+                          <label class="small fw-bold">Hari/ Tanggal (Jika Ada Jadwal)</label>
+                          <input type="text" id="bsk_acara_hari_tgl" class="form-control form-control-sm" placeholder="Cth: Rabu, 23 Desember 2026">
+                        </div>
+                        <div class="col-md-4">
+                          <label class="small fw-bold">Waktu</label>
+                          <input type="text" id="bsk_acara_waktu" class="form-control form-control-sm" placeholder="Cth: 09.00 WIB – 12.00 WIB">
+                        </div>
+                        <div class="col-md-4">
+                          <label class="small fw-bold">Tempat Kegiatan</label>
+                          <input type="text" id="bsk_acara_tempat" class="form-control form-control-sm" data-desa-placeholder="kantor-desa" data-desa-ph-prefix="Cth: Ruang Rapat " placeholder="Cth: Ruang Rapat Desa">
                         </div>
                         <div class="col-md-3">
-                          <label class="small fw-bold">Tempat Tujuan ("di ...")</label>
-                          <input type="text" id="bsk_tempat_tujuan" class="form-control form-control-sm" value="Tempat" placeholder="Cth: Situraja / Tempat">
-                        </div>
-                        <div class="col-md-3">
-                          <label class="small fw-bold">Kota/Tempat Penetapan</label>
-                          <input type="text" id="bsk_tempat_surat" class="form-control form-control-sm" placeholder="Otomatis nama desa">
+                          <label class="small fw-bold">Kota/Tempat Tanggal Surat</label>
+                          <input type="text" id="bsk_tempat_surat" class="form-control form-control-sm" placeholder="Otomatis Kabupaten/Desa">
                         </div>
                         <div class="col-md-3">
                           <label class="small fw-bold">Penandatangan</label>
@@ -22985,33 +23010,29 @@
                             <option value="KUSTOM">Jabatan &amp; Nama Kustom</option>
                           </select>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                           <label class="small fw-bold">Jabatan Penandatangan</label>
                           <input type="text" id="bsk_jabatan_ttd" class="form-control form-control-sm" data-desa-placeholder="kades-title" placeholder="Kepala Desa">
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                           <label class="small fw-bold">Nama Penandatangan</label>
                           <input type="text" id="bsk_nama_ttd" class="form-control form-control-sm fw-bold" placeholder="Otomatis Kepala Desa aktif">
                         </div>
                         <div class="col-md-4">
                           <label class="small fw-bold">NIP / NIAP / NRPD (Opsional)</label>
-                          <input type="text" id="bsk_nip_ttd" class="form-control form-control-sm" placeholder="Contoh: NIP/NIAP ... (opsional)">
+                          <input type="text" id="bsk_nip_ttd" class="form-control form-control-sm" placeholder="Opsional (kosong sesuai contoh)">
                         </div>
-                        <div class="col-md-4">
-                          <label class="small fw-bold">Hari/Tgl Acara (Khusus Undangan/Tugas)</label>
-                          <input type="text" id="bsk_acara_hari_tgl" class="form-control form-control-sm" placeholder="Cth: Senin, 14 Desember 2026">
+                        <div class="col-md-8">
+                          <label class="small fw-bold">Kalimat Penutup Khusus (Opsional — kosong = otomatis sesuai jenis surat)</label>
+                          <input type="text" id="bsk_penutup" class="form-control form-control-sm" placeholder="Otomatis disesuaikan untuk Surat Biasa / Undangan / Permohonan">
                         </div>
-                        <div class="col-md-4">
-                          <label class="small fw-bold">Waktu / Pukul</label>
-                          <input type="text" id="bsk_acara_waktu" class="form-control form-control-sm" placeholder="Cth: 09.00 WIB s.d. selesai">
-                        </div>
-                        <div class="col-md-4">
-                          <label class="small fw-bold">Tempat Kegiatan</label>
-                          <input type="text" id="bsk_acara_tempat" class="form-control form-control-sm" data-desa-placeholder="kantor-desa" data-desa-ph-prefix="Cth: Aula " placeholder="Cth: Aula Kantor Desa">
-                        </div>
-                        <div class="col-md-12">
-                          <label class="small fw-bold">Tembusan (Pisahkan per baris; sesuai Permendagri 1/2023 tanpa "Kepada Yth." / "Arsip")</label>
+                        <div class="col-md-6">
+                          <label class="small fw-bold">Tembusan (Pisahkan per baris)</label>
                           <textarea id="bsk_tembusan" class="form-control form-control-sm" rows="2" placeholder="Contoh:&#10;Camat&#10;Ketua BPD"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="small fw-bold">Daftar Terlampir / Halaman Lampiran 2 (Opsional, 1 nama per baris)</label>
+                          <textarea id="bsk_daftar_lampiran" class="form-control form-control-sm" rows="2" placeholder="Kosongkan jika tidak ada daftar terlampir"></textarea>
                         </div>
                       </div>
                     </div>
@@ -24046,22 +24067,22 @@
                 </div>
               </div>
 
-              <!-- Data Khusus Lembaga Kader Posyandu -->
+              <!-- Data Tambahan Biodata, JKN, Pendidikan, Email & SK Pemberhentian (RT, RW, Karang Taruna, Poktan, LPM, KPM, PKK, LINMAS, BPD, Kader Posyandu) -->
               <div id="lmb_kader_posyandu_section" class="col-12 d-none">
                 <div class="p-3 rounded-3 border border-danger-subtle bg-danger-subtle bg-opacity-10">
-                  <div class="small fw-bold text-danger mb-2">
-                    <i class="fas fa-user-nurse me-1"></i>Data Tambahan Khusus Kader Posyandu (SK Pemberhentian, TMT, Nama Ibu Kandung, Email, JKN &amp; Pendidikan)
+                  <div class="small fw-bold text-danger mb-2" id="lmb_kader_section_title">
+                    <i class="fas fa-id-badge me-1"></i>Biodata Tambahan, JKN, Pendidikan, Email &amp; SK Pemberhentian
                   </div>
                   <div class="row g-2">
-                    <div class="col-md-4">
+                    <div class="col-md-4" id="lmb_wrap_tmt">
                       <label class="small fw-bold text-secondary">TMT (Terhitung Mulai Tanggal)</label>
                       <input type="date" id="lmb_tmt" class="form-control form-control-sm">
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4" id="lmb_wrap_nama_ibu">
                       <label class="small fw-bold text-secondary">Nama Ibu Kandung</label>
                       <input type="text" id="lmb_nama_ibu" class="form-control form-control-sm" placeholder="Nama lengkap ibu kandung">
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4" id="lmb_wrap_email">
                       <label class="small fw-bold text-secondary">Email</label>
                       <input type="email" id="lmb_email" class="form-control form-control-sm" placeholder="contoh@email.com">
                     </div>
@@ -24100,11 +24121,11 @@
                       <input type="date" id="lmb_tgl_sk_pemberhentian" class="form-control form-control-sm">
                     </div>
                     <div class="col-md-4">
-                      <label class="small fw-bold text-secondary"><i class="fas fa-file-upload text-danger me-1"></i>File SK Pemberhentian (PDF / Foto)</label>
-                      <input type="file" id="lmb_file_sk_pemberhentian_file" accept="application/pdf,.pdf,image/*" class="form-control form-control-sm" onchange="handleUploadFileGeneric(this, 'lmb_file_sk_pemberhentian_url', 'lmb_file_sk_pemberhentian_name', '', 'lmb_file_sk_pemberhentian_info', 'SK_Lembaga_Desa')">
+                      <label class="small fw-bold text-secondary"><i class="fas fa-file-pdf text-danger me-1"></i>File PDF SK Pemberhentian</label>
+                      <input type="file" id="lmb_file_sk_pemberhentian_file" accept="application/pdf,.pdf,image/*" class="form-control form-control-sm" onchange="handleUploadPdfAutoConvertGeneric_(this, 'lmb_file_sk_pemberhentian_url', 'lmb_file_sk_pemberhentian_name', 'lmb_file_sk_pemberhentian_info', 'SK_Lembaga_Desa', 'SK_Pemberhentian')">
                       <input type="hidden" id="lmb_file_sk_pemberhentian_url">
                       <input type="hidden" id="lmb_file_sk_pemberhentian_name">
-                      <div id="lmb_file_sk_pemberhentian_info" class="small text-muted mt-1">Format PDF / Gambar (maks. 8MB).</div>
+                      <div id="lmb_file_sk_pemberhentian_info" class="small text-muted mt-1">Format PDF (atau gambar otomatis konversi ke PDF, maks. 8MB).</div>
                     </div>
                   </div>
                 </div>
@@ -24150,7 +24171,69 @@
                   <input type="hidden" id="lmb_foto_name">
                 </div>
               </div>
+
+              <!-- Foto e-KTP & Kepemilikan Rekening Bank / E-Wallet (Seluruh Lembaga) -->
+              <div class="col-12 mt-2"><hr class="my-1"><small class="fw-bold text-primary"><i class="fas fa-address-card me-1"></i>Foto e-KTP &amp; Data Rekening Bank / E-Wallet (Seluruh Lembaga)</small></div>
+              <div class="col-md-6">
+                <label class="small fw-bold text-secondary"><i class="fas fa-id-card text-info me-1"></i>Upload Foto e-KTP (JPG/PNG)</label>
+                <div class="d-flex align-items-center gap-2 p-2 bg-white rounded-3 border">
+                  <img id="lmb_foto_ektp_preview" src="" alt="Foto e-KTP" referrerpolicy="no-referrer" class="rounded border shadow-sm d-none" style="width:68px;height:44px;object-fit:cover;">
+                  <div class="flex-grow-1">
+                    <input type="file" id="lmb_foto_ektp_file" accept="image/*" class="form-control form-control-sm" onchange="handleUploadFileGeneric(this, 'lmb_foto_ektp_url', 'lmb_foto_ektp_name', 'lmb_foto_ektp_preview', 'lmb_foto_ektp_info', 'Foto_eKTP_Lembaga')">
+                    <div id="lmb_foto_ektp_info" class="small text-muted mt-1">Upload foto e-KTP pengurus/anggota lembaga (JPG/PNG).</div>
+                  </div>
+                  <input type="hidden" id="lmb_foto_ektp_url">
+                  <input type="hidden" id="lmb_foto_ektp_name">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="small fw-bold text-secondary"><i class="fas fa-university text-success me-1"></i>Kepemilikan Rekening Bank</label>
+                <select id="lmb_kepemilikan_rekening" class="form-select form-select-sm fw-semibold" onchange="onKepemilikanRekeningLembagaChange_()">
+                  <option value="">-- Pilih Kepemilikan Rekening --</option>
+                  <option value="Memiliki">Memiliki</option>
+                  <option value="Tidak Memiliki">Tidak Memiliki</option>
+                </select>
+                <small class="text-muted" style="font-size:11px;">Pilih "Memiliki" untuk mengisi Nama Bank / E-Wallet, Nama Pemilik &amp; Nomor Rekening.</small>
+              </div>
+              <div id="lmb_rekening_detail_wrap" class="col-12 d-none">
+                <div class="p-3 rounded-3 border border-success-subtle bg-white">
+                  <div class="row g-2">
+                    <div class="col-md-4">
+                      <label class="small fw-bold text-secondary">Nama Bank / E-Wallet</label>
+                      <input type="text" id="lmb_nama_bank" list="daftarBankEwalletDesa" class="form-control form-control-sm" placeholder="Cth: BRI / BNI / Bank BJB / DANA / GoPay">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="small fw-bold text-secondary">Nama Pemilik Rekening</label>
+                      <input type="text" id="lmb_nama_pemilik_rekening" class="form-control form-control-sm" placeholder="Sesuai buku tabungan / e-wallet">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="small fw-bold text-secondary">Nomor Rekening</label>
+                      <input type="text" id="lmb_nomor_rekening" class="form-control form-control-sm font-monospace" placeholder="Masukkan nomor rekening / e-wallet">
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <datalist id="daftarBankEwalletDesa">
+              <option value="BRI">
+              <option value="BNI">
+              <option value="Mandiri">
+              <option value="Bank BJB">
+              <option value="Bank BJB Syariah">
+              <option value="BSI (Bank Syariah Indonesia)">
+              <option value="BTN">
+              <option value="BCA">
+              <option value="CIMB Niaga">
+              <option value="Danamon">
+              <option value="SeaBank">
+              <option value="Bank Jago">
+              <option value="DANA">
+              <option value="OVO">
+              <option value="GoPay">
+              <option value="ShopeePay">
+              <option value="LinkAja">
+            </datalist>
 
             <div class="text-end mt-4 border-top pt-3">
               <button type="button" class="btn btn-secondary rounded-pill px-4 me-2" onclick="closeModalSafe('modalLembagaBNBA')">Batal</button>
@@ -24300,7 +24383,7 @@
 
             <!-- 3. Foto Perangkat Desa -->
             <h6 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-camera me-2"></i>3. Foto Perangkat Desa (Tampil di Bagan Organigram)</h6>
-            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded-3 border">
+            <div class="d-flex align-items-center gap-3 p-3 bg-white rounded-3 border mb-3">
               <img id="org_foto_preview" src="" alt="Foto Perangkat" referrerpolicy="no-referrer" class="rounded-circle border shadow-sm d-none" style="width:68px;height:68px;object-fit:cover;">
               <div class="flex-grow-1">
                 <input type="file" id="org_foto_file" accept="image/*" class="form-control form-control-sm" onchange="handleUploadFileGeneric(this, 'org_foto_url', 'org_foto_name', 'org_foto_preview', 'org_foto_info', 'Organigram')">
@@ -24308,6 +24391,54 @@
               </div>
               <input type="hidden" id="org_foto_url">
               <input type="hidden" id="org_foto_name">
+            </div>
+
+            <!-- 4. Berkas Identitas Perangkat Desa (e-KTP PDF/Image Auto-Convert & KK PDF) -->
+            <h6 class="fw-bold text-info border-bottom pb-2 mb-3"><i class="fas fa-id-card me-2"></i>4. Upload e-KTP (PDF / Gambar Otomatis Konversi PDF) &amp; Kartu Keluarga (PDF)</h6>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="small fw-bold text-secondary"><i class="fas fa-file-pdf text-danger me-1"></i>Upload e-KTP (PDF atau Foto/Gambar Otomatis Konversi ke PDF)</label>
+                <input type="file" id="org_ektp_file" accept="application/pdf,.pdf,image/*" class="form-control form-control-sm" onchange="handleUploadEktpPerangkatPdf_(this)">
+                <input type="hidden" id="org_ektp_url">
+                <input type="hidden" id="org_ektp_name">
+                <div id="org_ektp_info" class="small text-muted mt-1">Format PDF atau Gambar (JPG/PNG/WEBP otomatis dikonversi menjadi PDF, maks. 8MB).</div>
+              </div>
+              <div class="col-md-6">
+                <label class="small fw-bold text-secondary"><i class="fas fa-file-pdf text-danger me-1"></i>Upload Kartu Keluarga (PDF)</label>
+                <input type="file" id="org_kk_file" accept="application/pdf,.pdf" class="form-control form-control-sm" onchange="handleUploadKkPerangkatPdf_(this)">
+                <input type="hidden" id="org_kk_url">
+                <input type="hidden" id="org_kk_name">
+                <div id="org_kk_info" class="small text-muted mt-1">Wajib berformat PDF (maks. 8MB).</div>
+              </div>
+            </div>
+
+            <!-- 5. Kepemilikan Rekening Bank / E-Wallet Perangkat Desa -->
+            <h6 class="fw-bold text-success border-bottom pb-2 mb-3"><i class="fas fa-university me-2"></i>5. Data Rekening Bank / E-Wallet</h6>
+            <div class="row g-3 mb-2">
+              <div class="col-md-4">
+                <label class="small fw-bold text-secondary">Kepemilikan Rekening Bank</label>
+                <select id="org_kepemilikan_rekening" class="form-select form-select-sm fw-semibold" onchange="onKepemilikanRekeningPerangkatChange_()">
+                  <option value="">-- Pilih Kepemilikan Rekening --</option>
+                  <option value="Memiliki">Memiliki</option>
+                  <option value="Tidak Memiliki">Tidak Memiliki</option>
+                </select>
+              </div>
+              <div id="org_rekening_detail_wrap" class="col-md-8 d-none">
+                <div class="row g-2 p-2 rounded-3 border border-success-subtle bg-white">
+                  <div class="col-md-4">
+                    <label class="small fw-bold text-secondary">Nama Bank / E-Wallet</label>
+                    <input type="text" id="org_nama_bank" list="daftarBankEwalletDesa" class="form-control form-control-sm" placeholder="BRI / BJB / DANA...">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="small fw-bold text-secondary">Nama Pemilik Rekening</label>
+                    <input type="text" id="org_nama_pemilik_rekening" class="form-control form-control-sm" placeholder="Nama pemilik rekening">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="small fw-bold text-secondary">Nomor Rekening</label>
+                    <input type="text" id="org_nomor_rekening" class="form-control form-control-sm font-monospace" placeholder="Nomor rekening">
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div class="text-end mt-4 border-top pt-3">
@@ -39857,7 +39988,7 @@
           const img = new Image();
           img.onload = function() {
             const subLow = String(subfolder || '').toLowerCase();
-            const isDocRes = (subLow.indexOf('adminduk') !== -1);
+            const isDocRes = /(adminduk|ektp|ktp|kk|berkas_perangkat|rekening)/i.test(subLow);
             const isSppdRes = (subLow.indexOf('sppd') !== -1);
             const maxDim = isDocRes ? 1400 : (isSppdRes ? 340 : 380);
             const jpgQ = isDocRes ? 0.82 : (isSppdRes ? 0.42 : 0.45);
@@ -39889,6 +40020,227 @@
         }
       };
       reader.readAsDataURL(file);
+    }
+
+    /**
+     * Membuat file PDF 1 halaman (format A4 fit) secara deterministik dari JPEG DataURL (/DCTDecode)
+     * sehingga konversi gambar -> PDF bekerja 100% baik dengan jsPDF maupun offline/sandbox.
+     */
+    function buildSingleImagePdfDataUrlFromJpeg_(jpegDataUrl, imgW, imgH) {
+      const s = String(jpegDataUrl || '').trim();
+      const idxB64 = s.indexOf('base64,');
+      if (idxB64 === -1) throw new Error('JPEG DataURL tidak valid untuk konversi PDF.');
+      const b64 = s.slice(idxB64 + 7);
+      const binStr = atob(b64);
+      const jpegBytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) jpegBytes[i] = binStr.charCodeAt(i) & 0xff;
+
+      const wPx = Math.max(1, parseInt(imgW, 10) || 800);
+      const hPx = Math.max(1, parseInt(imgH, 10) || 600);
+      const isLand = wPx > hPx;
+      const pageW = isLand ? 841.89 : 595.28;
+      const pageH = isLand ? 595.28 : 841.89;
+      const margin = 36;
+      const scale = Math.min((pageW - margin * 2) / wPx, (pageH - margin * 2) / hPx);
+      const drawW = (wPx * scale).toFixed(2);
+      const drawH = (hPx * scale).toFixed(2);
+      const posX = ((pageW - Number(drawW)) / 2).toFixed(2);
+      const posY = ((pageH - Number(drawH)) / 2).toFixed(2);
+
+      const asciiBytes = str => {
+        const out = new Uint8Array(str.length);
+        for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
+        return out;
+      };
+
+      const chunks = [];
+      let totalLen = 0;
+      const pushBytes = arr => { chunks.push(arr); totalLen += arr.length; };
+      const pushStr = str => pushBytes(asciiBytes(str));
+
+      pushStr('%PDF-1.4\n');
+      const offsets = [0];
+      offsets.push(totalLen);
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+      offsets.push(totalLen);
+      pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+      offsets.push(totalLen);
+      pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW.toFixed(2) + ' ' + pageH.toFixed(2) + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+      offsets.push(totalLen);
+      pushStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + wPx + ' /Height ' + hPx + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegBytes.length + ' >>\nstream\n');
+      pushBytes(jpegBytes);
+      pushStr('\nendstream\nendobj\n');
+      const contentStream = 'q ' + drawW + ' 0 0 ' + drawH + ' ' + posX + ' ' + posY + ' cm /Im0 Do Q\n';
+      offsets.push(totalLen);
+      pushStr('5 0 obj\n<< /Length ' + contentStream.length + ' >>\nstream\n' + contentStream + 'endstream\nendobj\n');
+
+      const xrefOffset = totalLen;
+      let xref = 'xref\n0 6\n0000000000 65535 f \n';
+      for (let objIdx = 1; objIdx <= 5; objIdx++) {
+        xref += String(offsets[objIdx]).padStart(10, '0') + ' 00000 n \n';
+      }
+      xref += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefOffset + '\n%%EOF';
+      pushStr(xref);
+
+      const merged = new Uint8Array(totalLen);
+      let pos = 0;
+      for (let c = 0; c < chunks.length; c++) {
+        merged.set(chunks[c], pos);
+        pos += chunks[c].length;
+      }
+      let binOut = '';
+      const CHUNK_SZ = 0x8000;
+      for (let p = 0; p < merged.length; p += CHUNK_SZ) {
+        binOut += String.fromCharCode.apply(null, merged.subarray(p, p + CHUNK_SZ));
+      }
+      return 'data:application/pdf;base64,' + btoa(binOut);
+    }
+
+    /**
+     * Mengonversi File gambar (JPG/PNG/WEBP/BMP) menjadi PDF DataURL secara otomatis di browser.
+     */
+    function konversiGambarFileKePdfDataUrl_(file) {
+      return new Promise(function(resolve, reject) {
+        if (!file) { reject(new Error('File kosong')); return; }
+        const reader = new FileReader();
+        reader.onerror = function() { reject(new Error('Gagal membaca file gambar.')); };
+        reader.onload = function(ev) {
+          const rawImg = ev && ev.target ? ev.target.result : '';
+          if (!rawImg) { reject(new Error('Isi gambar kosong.')); return; }
+          const img = new Image();
+          img.onerror = function() { reject(new Error('File gambar tidak dapat diproses untuk konversi PDF.')); };
+          img.onload = function() {
+            try {
+              const maxDim = 1600;
+              let w = img.naturalWidth || img.width || 800;
+              let h = img.naturalHeight || img.height || 600;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              w = Math.max(1, w);
+              h = Math.max(1, h);
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const jpegUrl = canvas.toDataURL('image/jpeg', 0.85);
+              let pdfDataUrl = '';
+              if (typeof window !== 'undefined' && window.jspdf && typeof window.jspdf.jsPDF === 'function') {
+                try {
+                  const isLand = w > h;
+                  const doc = new window.jspdf.jsPDF({ orientation: isLand ? 'l' : 'p', unit: 'mm', format: 'a4' });
+                  const pageW = doc.internal.pageSize.getWidth();
+                  const pageH = doc.internal.pageSize.getHeight();
+                  const marginMm = 12;
+                  const scale = Math.min((pageW - marginMm * 2) / w, (pageH - marginMm * 2) / h);
+                  const drawW = w * scale;
+                  const drawH = h * scale;
+                  doc.addImage(jpegUrl, 'JPEG', (pageW - drawW) / 2, (pageH - drawH) / 2, drawW, drawH);
+                  const uri = doc.output('datauristring');
+                  const b64Part = String(uri || '').split('base64,')[1];
+                  if (b64Part) pdfDataUrl = 'data:application/pdf;base64,' + b64Part;
+                } catch (eJspdf) {
+                  pdfDataUrl = '';
+                }
+              }
+              if (!pdfDataUrl) {
+                pdfDataUrl = buildSingleImagePdfDataUrlFromJpeg_(jpegUrl, w, h);
+              }
+              resolve(pdfDataUrl);
+            } catch (errConv) {
+              reject(errConv);
+            }
+          };
+          img.src = rawImg;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * Handler bersama upload PDF (wajib PDF, atau dukung gambar otomatis dikonversi menjadi PDF).
+     */
+    function handleUploadPdfAutoConvertGeneric_(inputEl, hiddenUrlId, hiddenNameId, infoId, subfolder, defaultBaseName, opts) {
+      const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+      if (!file) return;
+      const cfg = opts || {};
+      const allowImageConvert = cfg.allowImageAutoConvert !== false;
+      if (file.size > 8 * 1024 * 1024) {
+        if (typeof Swal !== 'undefined') Swal.fire('Ukuran Terlalu Besar', 'Ukuran file maksimal adalah 8MB.', 'warning');
+        inputEl.value = '';
+        return;
+      }
+      const fType = String(file.type || '').toLowerCase();
+      const fName = String(file.name || (defaultBaseName || 'Dokumen') + '.pdf');
+      const isPdfFile = fType === 'application/pdf' || /\.pdf$/i.test(fName);
+      const isImgFile = !isPdfFile && (fType.startsWith('image/') || /\.(jpe?g|png|webp|bmp|gif)$/i.test(fName));
+
+      if (!isPdfFile && (!allowImageConvert || !isImgFile)) {
+        const msg = allowImageConvert
+          ? 'Format file harus PDF (.pdf) atau Gambar (JPG/PNG/WEBP untuk konversi otomatis ke PDF).'
+          : 'Berkas ini wajib berformat PDF (.pdf).';
+        if (typeof Swal !== 'undefined') Swal.fire('Format Tidak Sesuai', msg, 'warning');
+        inputEl.value = '';
+        return;
+      }
+
+      const infoEl = infoId ? document.getElementById(infoId) : null;
+      const hUrl = document.getElementById(hiddenUrlId);
+      const hName = document.getElementById(hiddenNameId);
+      const pdfFileName = isPdfFile
+        ? fName
+        : (fName.replace(/\.[^.]+$/, '') || defaultBaseName || 'Dokumen') + '.pdf';
+
+      const applyPdfPayload = (pdfDataUrl, wasConverted) => {
+        if (hUrl) hUrl.value = pdfDataUrl;
+        if (hName) hName.value = pdfFileName;
+        if (infoEl) {
+          const badgeTxt = wasConverted
+            ? '<span class="badge bg-success"><i class="fas fa-magic me-1"></i> Gambar otomatis dikonversi ke PDF: ' + pdfFileName + '</span>'
+            : '<span class="badge bg-success"><i class="fas fa-file-pdf me-1"></i> ' + pdfFileName + '</span> (' + (file.size / 1024).toFixed(1) + ' KB)';
+          infoEl.innerHTML = badgeTxt;
+        }
+        if (typeof google !== 'undefined' && google.script && google.script.run && google.script.run.uploadBerkasDrive) {
+          google.script.run
+            .withSuccessHandler(res => {
+              if (res && res.success && (res.driveViewUrl || res.fileUrl || res.directUrl)) {
+                const finalUrl = res.driveViewUrl || res.fileUrl || res.directUrl;
+                if (hUrl) hUrl.value = finalUrl;
+                if (infoEl) {
+                  infoEl.innerHTML = '<a href="' + finalUrl + '" target="_blank" rel="noopener noreferrer" class="badge bg-primary text-decoration-none"><i class="fas fa-file-pdf me-1"></i> Drive PDF: ' + pdfFileName + '</a>';
+                }
+              }
+            })
+            .uploadBerkasDrive(pdfDataUrl, pdfFileName, 'application/pdf', subfolder || 'Berkas_Desa');
+        }
+      };
+
+      if (isPdfFile) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          applyPdfPayload(ev && ev.target ? ev.target.result : '', false);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        if (infoEl) infoEl.innerHTML = '<span class="text-primary"><i class="fas fa-spinner fa-spin me-1"></i> Mengonversi gambar menjadi PDF...</span>';
+        konversiGambarFileKePdfDataUrl_(file)
+          .then(function(pdfDataUrl) { applyPdfPayload(pdfDataUrl, true); })
+          .catch(function(err) {
+            if (infoEl) infoEl.innerHTML = '<span class="text-danger">Gagal konversi gambar ke PDF: ' + ((err && err.message) || err) + '</span>';
+            if (typeof Swal !== 'undefined') Swal.fire('Gagal Konversi PDF', 'Tidak dapat mengonversi gambar ke PDF: ' + ((err && err.message) || err), 'error');
+            inputEl.value = '';
+          });
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.buildSingleImagePdfDataUrlFromJpeg_ = buildSingleImagePdfDataUrlFromJpeg_;
+      window.konversiGambarFileKePdfDataUrl_ = konversiGambarFileKePdfDataUrl_;
+      window.handleUploadPdfAutoConvertGeneric_ = handleUploadPdfAutoConvertGeneric_;
     }
 
     window.mapPicker = window.mapPicker || null;
@@ -64448,7 +64800,7 @@
       'SR': { label: 'Sangat Rahasia',  tinta: 'Tinta Merah', warna: '#b02a37', badge: 'bg-danger', akses: 'Sangat ketat; membahayakan kedaulatan dan keselamatan negara jika bocor' }
     };
 
-    var BSK_EKSTERN_LIST = ['Surat Biasa', 'Surat Izin', 'Surat Undangan', 'Surat Panggilan'];
+    var BSK_EKSTERN_LIST = ['Surat Biasa', 'Surat Undangan', 'Surat Permohonan', 'Surat Izin', 'Surat Panggilan'];
 
     function getModulDesaRpcRunner_() {
       if (typeof window.rsmRpcRun_ === 'function') {
@@ -64498,10 +64850,13 @@
       if (document.getElementById('bsk_file_status')) document.getElementById('bsk_file_status').innerText = 'Opsional';
       if (document.getElementById('bsk_no_urut')) document.getElementById('bsk_no_urut').readOnly = true;
       const ws = (typeof window !== 'undefined' && window.WEBSITE_SETTING) ? window.WEBSITE_SETTING : {};
-      const idnBsk = (typeof getIdentitasDesaAktifClient_ === 'function') ? getIdentitasDesaAktifClient_() : { desaPlain: 'Desa' };
-      if (document.getElementById('bsk_tempat_surat')) document.getElementById('bsk_tempat_surat').value = idnBsk.desaPlain || ws.nama_desa_title || ws.nama_desa || 'Desa';
+      const idnBsk = (typeof getIdentitasDesaAktifClient_ === 'function') ? getIdentitasDesaAktifClient_() : { desaPlain: 'Desa', kabPlain: 'Sumedang' };
+      if (document.getElementById('bsk_tempat_surat')) document.getElementById('bsk_tempat_surat').value = idnBsk.kabPlain || idnBsk.desaPlain || ws.nama_desa_title || 'Desa';
       if (document.getElementById('bsk_lampiran')) document.getElementById('bsk_lampiran').value = '-';
       if (document.getElementById('bsk_tempat_tujuan')) document.getElementById('bsk_tempat_tujuan').value = 'Tempat';
+      if (document.getElementById('bsk_perihal')) document.getElementById('bsk_perihal').value = '';
+      if (document.getElementById('bsk_penutup')) document.getElementById('bsk_penutup').value = '';
+      if (document.getElementById('bsk_daftar_lampiran')) document.getElementById('bsk_daftar_lampiran').value = '';
       if (document.getElementById('bsk_mode_ttd')) document.getElementById('bsk_mode_ttd').value = 'KADES';
       onModeTtdSuratKeluarChange_();
       onJenisSuratKeluarChange_();
@@ -64591,12 +64946,55 @@
         'Rekomendasi': '400', 'Radiogram': '045',
         'Sertifikat': '002', 'Persetujuan Bersama': '180',
         'Surat Biasa': '005', 'Surat Izin': '503',
-        'Surat Undangan': '005', 'Surat Panggilan': '005'
+        'Surat Undangan': '005', 'Surat Permohonan': '400', 'Surat Panggilan': '005'
       };
       if (kodeEl && defaultKodeMap[jenis]) {
         kodeEl.value = defaultKodeMap[jenis];
       }
+      if (['Surat Undangan', 'Surat Permohonan'].includes(jenis)) {
+        const colEl = document.getElementById('collapseTemplateTataNaskahSk');
+        if (colEl && !colEl.classList.contains('show')) colEl.classList.add('show');
+      }
       updateNomorSuratKeluarVisual_();
+    }
+
+    function terapkanContohDrafSuratKeluar_() {
+      const jenis = document.getElementById('bsk_jenis_surat')?.value || 'Surat Biasa';
+      const cfg = resolveSettingSuratKeluar_();
+      const thn = (document.getElementById('bsk_tanggal')?.value || String(new Date().getFullYear())).slice(0, 4);
+      const tglStr = formatTglIndoBsk_(document.getElementById('bsk_tanggal')?.value || new Date().toISOString().slice(0, 10));
+      const setF = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+
+      if (jenis === 'Surat Permohonan') {
+        setF('bsk_perihal', 'Permohonan Narasumber Kegiatan');
+        setF('bsk_lampiran', '1 Berkas');
+        setF('bsk_tujuan', 'Kepala UPTD Puskesmas ' + (cfg.namaKecPlain || 'Situraja'));
+        setF('bsk_tempat_tujuan', (cfg.namaKecPlain || 'SITURAJA').toUpperCase());
+        setF('bsk_isi_surat', 'Sehubungan dengan akan diadakannya kegiatan Penyuluhan Kesehatan Masyarakat Tahun Anggaran ' + thn + ' di ' + cfg.namaDesaFull + ' yang bersumber dari Anggaran Dana Desa, dengan ini kami mohon kepada Bapak/Ibu untuk menugaskan 2 (dua) orang sebagai Narasumber pada kegiatan tersebut di atas dengan membawa materi terkait kegiatan dimaksud. Adapun waktu dan tempat sebagai berikut :');
+        if (!document.getElementById('bsk_acara_hari_tgl')?.value) setF('bsk_acara_hari_tgl', 'Rabu, ' + tglStr);
+        if (!document.getElementById('bsk_acara_waktu')?.value) setF('bsk_acara_waktu', '09.00 WIB – 12.00 WIB');
+        if (!document.getElementById('bsk_acara_tempat')?.value) setF('bsk_acara_tempat', 'Ruang Rapat ' + cfg.namaDesaFull);
+      } else if (jenis === 'Surat Undangan') {
+        setF('bsk_perihal', 'Undangan Rapat / Kegiatan Desa');
+        setF('bsk_lampiran', '1 Berkas');
+        setF('bsk_tujuan', 'Daftar Terlampir');
+        setF('bsk_tempat_tujuan', (cfg.namaKecPlain || 'SITURAJA').toUpperCase());
+        setF('bsk_isi_surat', 'Sehubungan dengan akan diadakannya kegiatan musyawarah / koordinasi penyelenggaraan pemerintahan di ' + cfg.namaDesaFull + ' Tahun Anggaran ' + thn + ', dengan ini kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada kegiatan dimaksud. Adapun waktu dan tempat sebagai berikut :');
+        if (!document.getElementById('bsk_acara_hari_tgl')?.value) setF('bsk_acara_hari_tgl', 'Rabu, ' + tglStr);
+        if (!document.getElementById('bsk_acara_waktu')?.value) setF('bsk_acara_waktu', '09.00 WIB – 12.00 WIB');
+        if (!document.getElementById('bsk_acara_tempat')?.value) setF('bsk_acara_tempat', 'Ruang Rapat ' + cfg.namaDesaFull);
+      } else {
+        setF('bsk_perihal', 'Pemberitahuan / Koordinasi Administrasi Desa');
+        setF('bsk_lampiran', '-');
+        if (!document.getElementById('bsk_tujuan')?.value) setF('bsk_tujuan', 'Camat ' + (cfg.namaKecPlain || 'Situraja'));
+        setF('bsk_tempat_tujuan', 'Tempat');
+        setF('bsk_isi_surat', 'Sehubungan dengan pelaksanaan program kerja Pemerintah ' + cfg.namaDesaFull + ' Tahun Anggaran ' + thn + ', bersama ini kami sampaikan pemberitahuan dan rincian informasi pelaksanaan kegiatan agar dapat ditindaklanjuti sesuai ketentuan yang berlaku.');
+      }
+      const colEl = document.getElementById('collapseTemplateTataNaskahSk');
+      if (colEl && !colEl.classList.contains('show')) colEl.classList.add('show');
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Contoh draf ' + jenis + ' diterapkan', timer: 1600, showConfirmButton: false });
+      }
     }
 
     function updateNomorSuratKeluarVisual_() {
@@ -64722,9 +65120,10 @@
             </td>
             <td><div class="fw-semibold">${escBsk_(r[4] || '-')}</div><small class="text-muted">${escBsk_(r[11] || '-')}</small></td>
             <td class="fw-semibold">${escBsk_(r[12] || '-')}</td>
-            <td style="max-width:220px;"><div class="small">${escBsk_(r[13] || '-')}</div></td>
+            <td style="max-width:220px;"><div class="small fw-semibold">${escBsk_((() => { try { var m = JSON.parse(r[18] || '{}'); return m.perihal || r[13] || '-'; } catch (e) { return r[13] || '-'; } })())}</div></td>
             <td class="text-center">${fileBtn}</td>
-            <td class="text-center">
+            <td class="text-center text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-warning text-dark py-0 px-2 me-1" onclick="editBukuSuratKeluarDariBaris('${safeId}')" title="Edit ke Form"><i class="fas fa-edit"></i></button>
               <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 me-1" onclick="bukaModalTemplateSuratKeluarDariBaris('${safeId}')" title="Template &amp; Cetak Naskah Dinas (A4)"><i class="fas fa-print"></i></button>
               <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="hapusBukuSuratKeluarUI('${safeId}')" title="Hapus"><i class="fas fa-trash"></i></button>
             </td>
@@ -64740,6 +65139,7 @@
       const isEkstern = BSK_EKSTERN_LIST.includes(jenis);
       const tgl = document.getElementById('bsk_tanggal')?.value || new Date().toISOString().slice(0, 10);
 
+      const metaTpl = kumpulkanDataTemplateSuratKeluarDariForm_();
       const payload = {
         id: document.getElementById('bsk_id')?.value || '',
         noUrut: document.getElementById('bsk_no_urut')?.value || '',
@@ -64759,6 +65159,7 @@
         fileName: pendingFileBukuSuratKeluar.name || '',
         fileMime: pendingFileBukuSuratKeluar.mime || '',
         fileUrl: pendingFileBukuSuratKeluar.url || '',
+        metaTemplate: metaTpl,
         petugasInput: typeof getPetugasPencatatAktif === 'function' ? getPetugasPencatatAktif() : 'PERANGKAT DESA',
         sessionToken: getModulDesaSessionToken_()
       };
@@ -64788,12 +65189,16 @@
           })
           .simpanBukuSuratKeluar(payload);
       } else {
-        dataBukuSuratKeluarList.push([
-          'SKL-DEMO-' + Date.now(), payload.noUrut, payload.tahun, payload.kelompokSurat, payload.jenisSurat,
+        const metaStr = JSON.stringify(metaTpl);
+        const existingIdx = payload.id ? dataBukuSuratKeluarList.findIndex(x => String(x[0]) === String(payload.id)) : -1;
+        const rowDemo = [
+          payload.id || ('SKL-DEMO-' + Date.now()), payload.noUrut, payload.tahun, payload.kelompokSurat, payload.jenisSurat,
           payload.kodeKeamanan, payload.tintaKeamanan, payload.sifatAkses, payload.kodeKlasifikasi,
           payload.formatPenomoran, payload.nomorSurat, payload.tanggalSurat, payload.ditujukanKepada,
-          payload.isiSurat, payload.fileUrl, payload.fileName, payload.petugasInput, ''
-        ]);
+          payload.isiSurat, payload.fileUrl, payload.fileName, payload.petugasInput, '', metaStr
+        ];
+        if (existingIdx !== -1) dataBukuSuratKeluarList[existingIdx] = rowDemo;
+        else dataBukuSuratKeluarList.push(rowDemo);
         resetFormBukuSuratKeluar_();
         renderTabelBukuSuratKeluar_();
         if (typeof Swal !== 'undefined') Swal.fire({ icon: 'success', title: 'Berhasil!', text: 'Surat Keluar dicatat!', timer: 1400, showConfirmButton: false });
@@ -64871,42 +65276,52 @@
       }
       const idnSk = (typeof getIdentitasDesaAktifClient_ === 'function') ? getIdentitasDesaAktifClient_(ws) : null;
       const namaDesaRaw = String((idnSk && idnSk.desaPlain) || ws.nama_desa_title || ws.nama_desa || 'Desa').trim();
+      const namaDesaFull = String((idnSk && idnSk.desaTitle) || ('Desa ' + namaDesaRaw)).trim();
       const namaKecRaw = String((idnSk && idnSk.kecPlain) || ws.kecamatan || 'Kecamatan').trim();
       const namaKabRaw = String((idnSk && idnSk.kabPlain) || ws.kabupaten || 'Kabupaten').trim();
-      const defAlamatSk = (idnSk && idnSk.alamatKantor) ? ('Alamat : ' + idnSk.alamatKantor) : 'Alamat : -';
-      const defKontakSk = 'Website : ' + ((idnSk && idnSk.website) || '-') + ' | Email : ' + ((idnSk && idnSk.email) || '-');
+      const rawAlamat = String(ws.alamat_kantor || ws.alamat_desa || (idnSk && idnSk.alamatKantor) || '-').trim();
+      const kodePos = String(ws.kode_pos || (idnSk && idnSk.kodePos) || '').trim();
+      const alamatNoPos = rawAlamat.replace(/,\s*\d{5}$/, '').trim();
+      const defAlamatSk = /^alamat\s*:/i.test(alamatNoPos) ? alamatNoPos : ('Alamat : ' + alamatNoPos);
+      const webStr = String(ws.website || (idnSk && idnSk.website) || '-').trim();
+      const emailStr = String(ws.email || (idnSk && idnSk.email) || '-').trim();
       return {
         logoUrl: logo,
         kopPemkab: String(ws.kop_pemkab || (idnSk && idnSk.pemkabUpper) || ('PEMERINTAH KABUPATEN ' + namaKabRaw.toUpperCase())).trim(),
         kopKec: String(ws.kop_kecamatan || (idnSk && idnSk.kecUpper) || ('KECAMATAN ' + namaKecRaw.toUpperCase())).trim(),
-        kopDesa: String(ws.kop_desa || (idnSk && idnSk.desaUpper) || ('PEMERINTAH DESA ' + namaDesaRaw.toUpperCase())).trim(),
-        kopAlamat: String(ws.alamat_kantor || ws.alamat_desa || ws.kop_alamat || defAlamatSk).trim(),
-        kopKontak: String(ws.kop_kontak || defKontakSk).trim(),
+        kopDesa: String(ws.kop_desa || (idnSk && idnSk.desaUpper) || ('DESA ' + namaDesaRaw.toUpperCase())).trim(),
+        kopAlamat: String(ws.kop_alamat || defAlamatSk).trim(),
+        kopWebsiteLine: 'Website : ' + webStr,
+        kopEmailLine: 'E-mail : ' + emailStr + (kodePos ? (' , ' + kodePos) : ''),
+        kopKontak: String(ws.kop_kontak || ('Website : ' + webStr + ' | E-mail : ' + emailStr)).trim(),
         namaDesaTitle: namaDesaRaw,
-        namaKades: String((idnSk && idnSk.namaKades) || ws.nama_kades || ws.kepala_desa || ('Kepala ' + ((idnSk && idnSk.desaTitle) || namaDesaRaw))).trim(),
+        namaDesaFull: namaDesaFull,
+        namaKecPlain: namaKecRaw,
+        namaKabPlain: namaKabRaw,
+        namaKades: String((idnSk && idnSk.namaKades) || ws.nama_kades || ws.kepala_desa || ('Kepala ' + namaDesaFull)).trim(),
         namaSekdes: String(ws.nama_sekdes || 'Sekretaris Desa').trim()
       };
     }
 
     function bangunKopSuratKeluarPermendagri_(cfg) {
-      const desaDisplay = cfg.kopDesa.toUpperCase().indexOf('PEMERINTAH') === 0 ? cfg.kopDesa : ('PEMERINTAH ' + cfg.kopDesa.replace(/^DESA\s+/i, 'DESA '));
+      const desaDisplay = String(cfg.kopDesa || 'DESA').toUpperCase().replace(/^PEMERINTAH\s+/i, '').trim();
       return ''
         + '<table width="100%" style="width:100%; table-layout:fixed; border-collapse:collapse; margin-bottom:0;">'
         + '<tr>'
-        + '<td width="12%" style="width:12%; text-align:center; vertical-align:middle; padding-bottom:4px;">'
-        + '<img src="' + escBsk_(cfg.logoUrl) + '" alt="Logo" style="width:64px; height:auto; max-height:72px; object-fit:contain;">'
+        + '<td width="13%" style="width:13%; text-align:center; vertical-align:middle; padding-bottom:4px;">'
+        + '<img src="' + escBsk_(cfg.logoUrl) + '" alt="Logo" style="width:66px; height:auto; max-height:74px; object-fit:contain;">'
         + '</td>'
-        + '<td width="76%" style="width:76%; text-align:center; vertical-align:middle; padding-bottom:4px; font-family:Arial,Helvetica,sans-serif; line-height:1.15;">'
-        + '<div style="font-size:12pt; font-weight:bold; text-transform:uppercase; margin:0;">' + escBsk_(cfg.kopPemkab) + '</div>'
-        + '<div style="font-size:12pt; font-weight:bold; text-transform:uppercase; margin:0;">' + escBsk_(cfg.kopKec) + '</div>'
-        + '<div style="font-size:15pt; font-weight:bold; text-transform:uppercase; letter-spacing:0.6px; margin:1px 0;">' + escBsk_(desaDisplay) + '</div>'
+        + '<td width="74%" style="width:74%; text-align:center; vertical-align:middle; padding-bottom:4px; font-family:Arial,Helvetica,sans-serif; line-height:1.18;">'
+        + '<div style="font-size:12.5pt; font-weight:400; text-transform:uppercase; margin:0;">' + escBsk_(cfg.kopPemkab) + '</div>'
+        + '<div style="font-size:15pt; font-weight:bold; text-transform:uppercase; letter-spacing:0.5px; margin:1px 0;">' + escBsk_(desaDisplay) + '</div>'
         + '<div style="font-size:9pt; margin:2px 0 0 0;">' + escBsk_(cfg.kopAlamat) + '</div>'
-        + '<div style="font-size:9pt; margin:1px 0 0 0;">' + escBsk_(cfg.kopKontak) + '</div>'
+        + '<div style="font-size:9pt; margin:1px 0 0 0;">' + escBsk_(cfg.kopWebsiteLine || cfg.kopKontak) + '</div>'
+        + (cfg.kopEmailLine ? ('<div style="font-size:9pt; margin:1px 0 0 0;">' + escBsk_(cfg.kopEmailLine) + '</div>') : '')
         + '</td>'
-        + '<td width="12%" style="width:12%;">&nbsp;</td>'
+        + '<td width="13%" style="width:13%;">&nbsp;</td>'
         + '</tr>'
         + '</table>'
-        + '<div style="border-top:2.5px solid #000000; border-bottom:1px solid #000000; height:2px; margin:4px 0 12px 0;"></div>';
+        + '<div style="border-top:2.5px solid #000000; border-bottom:1px solid #000000; height:2px; margin:4px 0 14px 0;"></div>';
     }
 
     function bangunBlokTembusanPermendagri_(rawTembusan) {
@@ -64926,27 +65341,37 @@
         + '</div>';
     }
 
-    function bangunBlokTtdPermendagri_(d, cfg, isPenetapan) {
-      const tempat = escBsk_(d.tempatSurat || cfg.namaDesaTitle);
+    function bangunBlokTtdPermendagri_(d, cfg, isPenetapan, omitDate) {
+      const tempat = escBsk_(d.tempatSurat || cfg.namaKabPlain || cfg.namaDesaTitle);
       const tglIndo = escBsk_(formatTglIndoBsk_(d.tanggalSurat));
-      const jabLines = String(d.jabatanTtd || ('Kepala Desa ' + cfg.namaDesaTitle)).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      const jabHtml = jabLines.map(line => '<div>' + escBsk_(line) + ',</div>').join('');
-      const namaPejabat = escBsk_(d.namaTtd || cfg.namaKades);
+      const defaultJab = cfg.namaDesaFull ? ('Kepala ' + cfg.namaDesaFull) : ('Kepala Desa ' + cfg.namaDesaTitle);
+      const jabLines = String(d.jabatanTtd || defaultJab).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const jabHtml = jabLines.map((line, idx) => {
+        const comma = (idx === jabLines.length - 1 && !/,$/.test(line)) ? ',' : '';
+        return '<div>' + escBsk_(line + comma) + '</div>';
+      }).join('');
+      const namaPejabat = escBsk_(String(d.namaTtd || cfg.namaKades || '').trim().replace(/\S+/g, tok => {
+        if (/^(?:Dr|Drs|Dra|Hj|Prof)\.?$/i.test(tok) || /\.[A-Za-z]/.test(tok)) return tok;
+        return tok.toUpperCase();
+      }));
       const nipLine = String(d.nipTtd || '').trim();
-      const dateHeaderHtml = isPenetapan
-        ? '<table style="border-collapse:collapse; margin:0 auto 4px auto; font-size:12pt;"><tr><td style="text-align:left; padding-right:6px;">Ditetapkan di</td><td style="padding-right:4px;">:</td><td style="text-align:left;">' + tempat + '</td></tr><tr><td style="text-align:left; padding-right:6px;">pada tanggal</td><td style="padding-right:4px;">:</td><td style="text-align:left;">' + tglIndo + '</td></tr></table>'
-        : '<div style="margin-bottom:4px;">' + tempat + ', ' + tglIndo + '</div>';
+      let dateHeaderHtml = '';
+      if (!omitDate) {
+        dateHeaderHtml = isPenetapan
+          ? '<table style="border-collapse:collapse; margin:0 auto 4px auto; font-size:12pt;"><tr><td style="text-align:left; padding-right:6px;">Ditetapkan di</td><td style="padding-right:4px;">:</td><td style="text-align:left;">' + tempat + '</td></tr><tr><td style="text-align:left; padding-right:6px;">pada tanggal</td><td style="padding-right:4px;">:</td><td style="text-align:left;">' + tglIndo + '</td></tr></table>'
+          : '<div style="margin-bottom:4px;">' + tempat + ', ' + tglIndo + '</div>';
+      }
 
       return ''
-        + '<table width="100%" class="sk-nosplit" style="width:100%; border-collapse:collapse; margin-top:24px; font-family:Arial,Helvetica,sans-serif; font-size:12pt; line-height:1.25;">'
+        + '<table width="100%" class="sk-ttd-wrap sk-nosplit" style="width:100%; border-collapse:collapse; margin-top:24px; font-family:Arial,Helvetica,sans-serif; font-size:11.5pt; line-height:1.28;">'
         + '<tr>'
-        + '<td width="46%" style="width:46%;"></td>'
-        + '<td width="54%" style="width:54%; text-align:center; vertical-align:top;">'
+        + '<td width="52%" style="width:52%;"></td>'
+        + '<td width="48%" style="width:48%; text-align:center; vertical-align:top;">'
         + dateHeaderHtml
-        + '<div style="font-weight:bold;">' + jabHtml + '</div>'
-        + '<div style="height:66px;"></div>'
-        + '<div style="font-weight:bold;">' + namaPejabat + '</div>'
-        + (nipLine ? '<div style="font-size:11pt; margin-top:1px;">' + escBsk_(nipLine) + '</div>' : '')
+        + '<div style="font-weight:400;">' + jabHtml + '</div>'
+        + '<div style="height:64px;"></div>'
+        + '<div style="font-weight:bold; text-decoration:underline;">' + namaPejabat + '</div>'
+        + (nipLine ? '<div style="font-size:10.5pt; margin-top:2px;">' + escBsk_(nipLine) + '</div>' : '')
         + '</td>'
         + '</tr>'
         + '</table>';
@@ -64960,59 +65385,109 @@
       const sifatTxt = sifatLabelMap[kdKeam] || 'Biasa';
       const nomorSurat = escBsk_(d.nomorSurat || '-');
       const lampiran = escBsk_(d.lampiran || '-');
-      const tujuan = escBsk_(d.ditujukanKepada || 'Pimpinan Instansi / Tujuan');
+      const tujuanRaw = String(d.ditujukanKepada || 'Daftar Terlampir').trim();
+      const tujuan = /daftar\s+terlampir/i.test(tujuanRaw)
+        ? ('<i>' + escBsk_(tujuanRaw) + '</i>')
+        : escBsk_(tujuanRaw);
+      const tujuanPlain = escBsk_(tujuanRaw);
       const tempatTujuan = escBsk_(d.tempatTujuan || 'Tempat');
-      const isiRaw = String(d.isiSurat || 'Uraian pokok maksud surat keluar desa.').trim();
-      const isiEsc = escBsk_(isiRaw).replace(/\r?\n/g, '<br>');
-      const tempatSurat = escBsk_(d.tempatSurat || cfg.namaDesaTitle);
+      const isiRaw = String(d.isiSurat || '').trim();
+      const perihalRaw = String(d.perihal || '').trim();
+      const halText = perihalRaw || (isiRaw ? isiRaw.split(/\r?\n/)[0].slice(0, 120) : jenis);
+      const halEsc = escBsk_(halText);
+      const isiEsc = escBsk_(isiRaw || ('Uraian pokok ' + jenis.toLowerCase() + ' desa.')).replace(/\r?\n/g, '<br>');
+      const tempatSurat = escBsk_(d.tempatSurat || cfg.namaKabPlain || cfg.namaDesaTitle);
       const tglIndo = escBsk_(formatTglIndoBsk_(d.tanggalSurat));
       const kopHtml = bangunKopSuratKeluarPermendagri_(cfg);
-      const tembusanHtml = bangunBlokTembusanPermendagri_(d.tembusan || (d.modeTtd === 'AN_SEKDES' ? ('Kepala Desa ' + cfg.namaDesaTitle) : ''));
+      const tembusanHtml = bangunBlokTembusanPermendagri_(d.tembusan || (d.modeTtd === 'AN_SEKDES' ? ('Kepala ' + cfg.namaDesaFull) : ''));
 
-      const isKorespondensi = ['Surat Biasa', 'Surat Undangan', 'Surat Panggilan', 'Surat Izin'].includes(jenis);
+      const isKorespondensi = ['Surat Biasa', 'Surat Undangan', 'Surat Permohonan', 'Surat Panggilan', 'Surat Izin'].includes(jenis);
       const isPenugasan = ['Surat Perintah', 'Surat Perjalanan Dinas'].includes(jenis);
       let bodyHtml = '';
 
       if (isKorespondensi) {
+        const thnSurat = String(d.tanggalSurat || new Date().toISOString().slice(0, 10)).slice(0, 4);
+        const adaJadwal = Boolean(d.acaraHariTgl || d.acaraWaktu || d.acaraTempat || jenis === 'Surat Undangan');
         let jadwalHtml = '';
-        if (jenis === 'Surat Undangan' || jenis === 'Surat Panggilan' || d.acaraHariTgl || d.acaraWaktu || d.acaraTempat) {
+        if (adaJadwal) {
           jadwalHtml = ''
-            + '<p style="margin:0 0 8px 0; text-indent:36px; text-align:justify;">Sehubungan dengan hal tersebut, kami ' + (jenis === 'Surat Panggilan' ? 'mengharapkan kehadiran Bapak/Ibu/Saudara/i' : 'mengundang Bapak/Ibu/Saudara/i untuk hadir') + ' pada:</p>'
-            + '<table style="width:100%; border-collapse:collapse; margin:6px 0 12px 36px; font-size:12pt;">'
-            + '<tr><td style="width:140px; padding:2px 0; vertical-align:top;">Hari, Tanggal</td><td style="width:14px; padding:2px 0; vertical-align:top;">:</td><td style="padding:2px 0;">' + escBsk_(d.acaraHariTgl || tglIndo) + '</td></tr>'
-            + '<tr><td style="padding:2px 0; vertical-align:top;">Pukul</td><td style="padding:2px 0; vertical-align:top;">:</td><td style="padding:2px 0;">' + escBsk_(d.acaraWaktu || '09.00 WIB s.d. selesai') + '</td></tr>'
-            + '<tr><td style="padding:2px 0; vertical-align:top;">Tempat</td><td style="padding:2px 0; vertical-align:top;">:</td><td style="padding:2px 0;">' + escBsk_(d.acaraTempat || ('Kantor Desa ' + cfg.namaDesaTitle)) + '</td></tr>'
-            + '<tr><td style="padding:2px 0; vertical-align:top;">Acara / Keperluan</td><td style="padding:2px 0; vertical-align:top;">:</td><td style="padding:2px 0;">' + isiEsc + '</td></tr>'
+            + '<table style="border-collapse:collapse; margin:6px 0 14px 36px; font-size:11.5pt; line-height:1.45;">'
+            + '<tr><td style="width:125px; padding:1.5px 0; vertical-align:top;">Hari/ Tanggal</td><td style="width:14px; padding:1.5px 0; vertical-align:top;">:</td><td style="padding:1.5px 0;">' + escBsk_(d.acaraHariTgl || tglIndo) + '</td></tr>'
+            + '<tr><td style="padding:1.5px 0; vertical-align:top;">Waktu</td><td style="padding:1.5px 0; vertical-align:top;">:</td><td style="padding:1.5px 0;">' + escBsk_(d.acaraWaktu || '09.00 WIB – selesai') + '</td></tr>'
+            + '<tr><td style="padding:1.5px 0; vertical-align:top;">Tempat</td><td style="padding:1.5px 0; vertical-align:top;">:</td><td style="padding:1.5px 0;">' + escBsk_(d.acaraTempat || ('Ruang Rapat ' + cfg.namaDesaFull)) + '</td></tr>'
             + '</table>';
         }
-        const isiParagrafHtml = jadwalHtml
-          ? ('<p style="margin:0 0 10px 0; text-indent:36px; text-align:justify;">Dengan hormat, dalam rangka tertib administrasi dan koordinasi penyelenggaraan pemerintahan di Desa ' + escBsk_(cfg.namaDesaTitle) + ', bersama ini kami sampaikan perihal <b>' + isiEsc + '</b>.</p>' + jadwalHtml)
-          : ('<p style="margin:0 0 10px 0; text-indent:36px; text-align:justify;">Dengan hormat, bersama surat ini kami sampaikan kepada ' + tujuan + ' mengenai hal <b>' + isiEsc + '</b>.</p>'
-            + '<p style="margin:0 0 10px 0; text-indent:36px; text-align:justify;">Adapun pelaksanaan dan tindak lanjut atas maksud surat ini agar disesuaikan dengan ketentuan peraturan perundang-undangan yang berlaku dan hasil koordinasi bersama Pemerintah Desa ' + escBsk_(cfg.namaDesaTitle) + '.</p>');
+
+        const isSudahParagraf = Boolean(isiRaw && (isiRaw.length > 75 || /^(sehubungan|dengan\s+hormat|bersama\s+ini|menindaklanjuti|berdasarkan|dalam\s+rangka)/i.test(isiRaw) || isiRaw.indexOf('\n') !== -1));
+        let paragrafPembukaHtml = '';
+        if (isSudahParagraf) {
+          const paras = isiRaw.split(/\r?\n/).map(p => p.trim()).filter(Boolean);
+          paragrafPembukaHtml = paras.map(p => '<p style="margin:0 0 10px 0; text-indent:36px; text-align:justify;">' + escBsk_(p) + '</p>').join('');
+          if (adaJadwal && !/sebagai\s+berikut\s*:?\s*$/i.test(isiRaw)) {
+            paragrafPembukaHtml += '<p style="margin:0 0 6px 0; text-indent:36px; text-align:justify;">Adapun waktu dan tempat sebagai berikut :</p>';
+          }
+        } else if (jenis === 'Surat Permohonan') {
+          const topik = halEsc || isiEsc;
+          paragrafPembukaHtml = '<p style="margin:0 0 10px 0; text-indent:36px; text-align:justify;">Sehubungan dengan akan diadakannya kegiatan <b>' + topik + '</b> Tahun Anggaran ' + escBsk_(thnSurat) + ' di ' + escBsk_(cfg.namaDesaFull) + ', dengan ini kami mohon kepada Bapak/Ibu ' + tujuanPlain + ' untuk berkenan membantu dan menindaklanjuti permohonan dimaksud.' + (adaJadwal ? ' Adapun waktu dan tempat sebagai berikut :' : '') + '</p>';
+        } else if (jenis === 'Surat Undangan') {
+          const topik = halEsc || isiEsc;
+          paragrafPembukaHtml = '<p style="margin:0 0 10px 0; text-indent:36px; text-align:justify;">Sehubungan dengan akan diadakannya kegiatan <b>' + topik + '</b> Tahun Anggaran ' + escBsk_(thnSurat) + ' di ' + escBsk_(cfg.namaDesaFull) + ', dengan ini kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada kegiatan tersebut.' + (adaJadwal ? ' Adapun waktu dan tempat sebagai berikut :' : '') + '</p>';
+        } else {
+          const topik = halEsc || isiEsc;
+          paragrafPembukaHtml = '<p style="margin:0 0 10px 0; text-indent:36px; text-align:justify;">Sehubungan dengan penyelenggaraan pemerintahan dan pelayanan masyarakat di ' + escBsk_(cfg.namaDesaFull) + ' Tahun Anggaran ' + escBsk_(thnSurat) + ', bersama ini kami sampaikan perihal <b>' + topik + '</b> kepada ' + tujuanPlain + ' untuk menjadi perhatian dan dilaksanakan sebagaimana mestinya.' + (adaJadwal ? ' Adapun waktu dan tempat sebagai berikut :' : '') + '</p>';
+        }
+
+        const defaultClosing = (jenis === 'Surat Permohonan')
+          ? 'Demikian surat permohonan ini kami sampaikan. Atas partisipasi dan kerjasamanya kami ucapkan terima kasih.'
+          : (jenis === 'Surat Undangan'
+            ? 'Demikian surat undangan ini kami sampaikan. Atas perhatian dan kehadirannya kami ucapkan terima kasih.'
+            : (jenis === 'Surat Panggilan'
+              ? 'Demikian surat panggilan ini kami sampaikan untuk menjadi perhatian. Atas kehadirannya kami ucapkan terima kasih.'
+              : 'Demikian surat ini kami sampaikan. Atas perhatian dan kerjasamanya kami ucapkan terima kasih.'));
+        const closingHtml = '<p style="margin:0 0 10px 0; text-indent:36px; text-align:justify;">' + escBsk_(String(d.penutup || '').trim() || defaultClosing) + '</p>';
+
+        const daftarList = String(d.daftarLampiran || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        let lampiranPageHtml = '';
+        if (daftarList.length > 0) {
+          lampiranPageHtml = ''
+            + '<div class="sk-page-break" style="page-break-before:always; break-before:page; padding-top:6px;">'
+            + '<div style="font-weight:bold; text-decoration:underline; margin-bottom:4px;">DAFTAR TERLAMPIR</div>'
+            + '<div style="font-size:11pt; margin-bottom:10px;">Lampiran Surat Nomor : ' + nomorSurat + ' &bull; Hal : ' + halEsc + '</div>'
+            + '<ol style="margin:0 0 12px 20px; padding:0; font-size:11.5pt; line-height:1.45;">'
+            + daftarList.map(nm => '<li>' + escBsk_(nm) + '</li>').join('')
+            + '</ol>'
+            + '</div>';
+        }
 
         bodyHtml = ''
-          + '<div style="text-align:right; margin-bottom:10px;">' + tempatSurat + ', ' + tglIndo + '</div>'
-          + '<table width="100%" style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:12pt; line-height:1.3;">'
+          + '<table width="100%" style="width:100%; border-collapse:collapse; margin-bottom:16px; font-size:11.5pt; line-height:1.28;">'
           + '<tr>'
-          + '<td width="58%" style="width:58%; vertical-align:top;">'
+          + '<td width="60%" style="width:60%; vertical-align:top;">'
           + '<table style="width:100%; border-collapse:collapse;">'
-          + '<tr><td style="width:92px; padding:1.5px 0; vertical-align:top;">Nomor</td><td style="width:12px; padding:1.5px 0; vertical-align:top;">:</td><td style="padding:1.5px 0;">' + nomorSurat + '</td></tr>'
-          + '<tr><td style="padding:1.5px 0; vertical-align:top;">Sifat</td><td style="padding:1.5px 0; vertical-align:top;">:</td><td style="padding:1.5px 0;">' + escBsk_(sifatTxt) + '</td></tr>'
-          + '<tr><td style="padding:1.5px 0; vertical-align:top;">Lampiran</td><td style="padding:1.5px 0; vertical-align:top;">:</td><td style="padding:1.5px 0;">' + lampiran + '</td></tr>'
-          + '<tr><td style="padding:1.5px 0; vertical-align:top;">Hal</td><td style="padding:1.5px 0; vertical-align:top;">:</td><td style="padding:1.5px 0; font-weight:bold;">' + isiEsc + '</td></tr>'
+          + '<tr><td style="width:74px; padding:1px 0; vertical-align:top;">Nomor</td><td style="width:12px; padding:1px 0; vertical-align:top;">:</td><td style="padding:1px 0;">' + nomorSurat + '</td></tr>'
+          + '<tr><td style="padding:1px 0; vertical-align:top;">Sifat</td><td style="padding:1px 0; vertical-align:top;">:</td><td style="padding:1px 0;">' + escBsk_(sifatTxt) + '</td></tr>'
+          + '<tr><td style="padding:1px 0; vertical-align:top;">Lampiran</td><td style="padding:1px 0; vertical-align:top;">:</td><td style="padding:1px 0;">' + lampiran + '</td></tr>'
+          + '<tr><td style="padding:1px 0; vertical-align:top;">Hal</td><td style="padding:1px 0; vertical-align:top;">:</td><td style="padding:1px 0;">' + halEsc + '</td></tr>'
           + '</table>'
           + '</td>'
-          + '<td width="42%" style="width:42%; vertical-align:top; padding-left:18px;">'
-          + '<div>Yth. ' + tujuan + '</div>'
-          + '<div>di</div>'
-          + '<div style="padding-left:18px;">' + tempatTujuan + '</div>'
+          + '<td width="40%" style="width:40%; vertical-align:top; text-align:right; white-space:nowrap;">'
+          + tempatSurat + ', ' + tglIndo
           + '</td>'
           + '</tr>'
           + '</table>'
-          + isiParagrafHtml
-          + '<p style="margin:0 0 10px 0; text-indent:36px; text-align:justify;">Demikian surat ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>'
-          + bangunBlokTtdPermendagri_(d, cfg, false)
-          + tembusanHtml;
+          + '<div style="margin:4px 0 18px 0; font-size:11.5pt; line-height:1.3;">'
+          + '<div>Yth. ' + tujuan + '</div>'
+          + '<div style="padding-left:20px;">di</div>'
+          + '<div style="padding-left:20px;">' + tempatTujuan + '</div>'
+          + '</div>'
+          + '<div style="padding-left:86px; font-size:11.5pt; line-height:1.45;">'
+          + paragrafPembukaHtml
+          + jadwalHtml
+          + closingHtml
+          + '</div>'
+          + bangunBlokTtdPermendagri_(d, cfg, false, true)
+          + tembusanHtml
+          + lampiranPageHtml;
       } else if (isPenugasan) {
         const judulPenugasan = jenis === 'Surat Perjalanan Dinas' ? 'SURAT PERINTAH PERJALANAN DINAS' : 'SURAT PERINTAH TUGAS';
         bodyHtml = ''
@@ -65099,6 +65574,7 @@
         noUrut: document.getElementById('bsk_no_urut')?.value || '001',
         nomorSurat: document.getElementById('bsk_nomor_surat')?.value || '-',
         ditujukanKepada: document.getElementById('bsk_tujuan')?.value || '',
+        perihal: document.getElementById('bsk_perihal')?.value || '',
         isiSurat: document.getElementById('bsk_isi_surat')?.value || '',
         lampiran: document.getElementById('bsk_lampiran')?.value || '-',
         tempatTujuan: document.getElementById('bsk_tempat_tujuan')?.value || 'Tempat',
@@ -65110,8 +65586,20 @@
         acaraHariTgl: document.getElementById('bsk_acara_hari_tgl')?.value || '',
         acaraWaktu: document.getElementById('bsk_acara_waktu')?.value || '',
         acaraTempat: document.getElementById('bsk_acara_tempat')?.value || '',
-        tembusan: document.getElementById('bsk_tembusan')?.value || ''
+        penutup: document.getElementById('bsk_penutup')?.value || '',
+        tembusan: document.getElementById('bsk_tembusan')?.value || '',
+        daftarLampiran: document.getElementById('bsk_daftar_lampiran')?.value || ''
       };
+    }
+
+    function parseMetaTemplateSuratKeluarRow_(r) {
+      let meta = {};
+      try {
+        if (r && r[18] && String(r[18]).trim().startsWith('{')) {
+          meta = JSON.parse(r[18]) || {};
+        }
+      } catch (eM) {}
+      return meta;
     }
 
     function tampilkanModalTemplateSuratKeluar_(dataTpl) {
@@ -65129,10 +65617,46 @@
       tampilkanModalTemplateSuratKeluar_(d);
     }
 
+    function editBukuSuratKeluarDariBaris(id) {
+      const r = (dataBukuSuratKeluarList || []).find(x => String(x[0] || '') === String(id || ''));
+      if (!r) return;
+      const meta = parseMetaTemplateSuratKeluarRow_(r);
+      const setF = (elId, v) => { const el = document.getElementById(elId); if (el && v !== undefined && v !== null) el.value = v; };
+      setF('bsk_id', r[0] || '');
+      setF('bsk_jenis_surat', r[4] || 'Surat Biasa');
+      setF('bsk_kode_keamanan', String(r[5] || 'B').toUpperCase());
+      setF('bsk_tanggal', r[11] || new Date().toISOString().slice(0, 10));
+      setF('bsk_kode_klasifikasi', String(r[8] || '005').replace(/^'/, ''));
+      setF('bsk_no_urut', String(r[1] || '001').replace(/^'/, ''));
+      setF('bsk_format_penomoran', r[9] || 'KORESPONDENSI_EKSTERN');
+      setF('bsk_nomor_surat', r[10] || '');
+      setF('bsk_tujuan', r[12] || '');
+      setF('bsk_isi_surat', r[13] || '');
+      setF('bsk_perihal', meta.perihal || '');
+      setF('bsk_lampiran', meta.lampiran || '-');
+      setF('bsk_tempat_tujuan', meta.tempatTujuan || 'Tempat');
+      if (meta.tempatSurat) setF('bsk_tempat_surat', meta.tempatSurat);
+      if (meta.modeTtd) setF('bsk_mode_ttd', meta.modeTtd);
+      if (meta.jabatanTtd) setF('bsk_jabatan_ttd', meta.jabatanTtd);
+      if (meta.namaTtd) setF('bsk_nama_ttd', meta.namaTtd);
+      setF('bsk_nip_ttd', meta.nipTtd || '');
+      setF('bsk_acara_hari_tgl', meta.acaraHariTgl || '');
+      setF('bsk_acara_waktu', meta.acaraWaktu || '');
+      setF('bsk_acara_tempat', meta.acaraTempat || '');
+      setF('bsk_penutup', meta.penutup || '');
+      setF('bsk_tembusan', meta.tembusan || '');
+      setF('bsk_daftar_lampiran', meta.daftarLampiran || '');
+      pendingFileBukuSuratKeluar = { base64: '', name: r[15] || '', mime: '', url: r[14] || '' };
+      if (document.getElementById('bsk_file_status')) document.getElementById('bsk_file_status').innerText = r[15] || (r[14] ? 'Tersimpan' : 'Opsional');
+      const colEl = document.getElementById('collapseTemplateTataNaskahSk');
+      if (colEl && !colEl.classList.contains('show')) colEl.classList.add('show');
+    }
+
     function bukaModalTemplateSuratKeluarDariBaris(id) {
       const r = (dataBukuSuratKeluarList || []).find(x => String(x[0] || '') === String(id || ''));
       if (!r) return;
       const cfg = resolveSettingSuratKeluar_();
+      const meta = parseMetaTemplateSuratKeluarRow_(r);
       tampilkanModalTemplateSuratKeluar_({
         jenisSurat: r[4] || 'Surat Biasa',
         kodeKeamanan: String(r[5] || 'B').toUpperCase(),
@@ -65141,18 +65665,21 @@
         noUrut: String(r[1] || '001').replace(/^'/, ''),
         nomorSurat: r[10] || '-',
         ditujukanKepada: r[12] || '',
+        perihal: meta.perihal || '',
         isiSurat: r[13] || '',
-        lampiran: '-',
-        tempatTujuan: 'Tempat',
-        tempatSurat: cfg.namaDesaTitle,
-        modeTtd: 'KADES',
-        jabatanTtd: 'Kepala Desa ' + cfg.namaDesaTitle,
-        namaTtd: cfg.namaKades,
-        nipTtd: '',
-        acaraHariTgl: '',
-        acaraWaktu: '',
-        acaraTempat: '',
-        tembusan: ''
+        lampiran: meta.lampiran || '-',
+        tempatTujuan: meta.tempatTujuan || 'Tempat',
+        tempatSurat: meta.tempatSurat || cfg.namaKabPlain || cfg.namaDesaTitle,
+        modeTtd: meta.modeTtd || 'KADES',
+        jabatanTtd: meta.jabatanTtd || ('Kepala ' + cfg.namaDesaFull),
+        namaTtd: meta.namaTtd || cfg.namaKades,
+        nipTtd: meta.nipTtd || '',
+        acaraHariTgl: meta.acaraHariTgl || '',
+        acaraWaktu: meta.acaraWaktu || '',
+        acaraTempat: meta.acaraTempat || '',
+        penutup: meta.penutup || '',
+        tembusan: meta.tembusan || '',
+        daftarLampiran: meta.daftarLampiran || ''
       });
     }
 
@@ -67838,6 +68365,8 @@
     window.exportBukuSuratKeluarExcel = exportBukuSuratKeluarExcel;
     window.bukaModalTemplateSuratKeluarDariForm = bukaModalTemplateSuratKeluarDariForm;
     window.bukaModalTemplateSuratKeluarDariBaris = bukaModalTemplateSuratKeluarDariBaris;
+    window.editBukuSuratKeluarDariBaris = editBukuSuratKeluarDariBaris;
+    window.terapkanContohDrafSuratKeluar_ = terapkanContohDrafSuratKeluar_;
     window.regenerasiTemplateSuratKeluarPreview = regenerasiTemplateSuratKeluarPreview;
     window.cetakSuratKeluarLangsungUI = cetakSuratKeluarLangsungUI;
     window.unduhPdfSuratKeluarUI = unduhPdfSuratKeluarUI;
@@ -75709,6 +76238,13 @@
         const noSkHenti = String(r[19] || '').trim();
         const tglSkHenti = String(r[20] || '').trim();
         const pdfSkHenti = String(r[21] || '').trim();
+        const ektpPdfOrg = String(r[24] || '').trim();
+        const kkPdfOrg = String(r[25] || '').trim();
+        const rekStatusOrg = String(r[26] || '').trim();
+        const rekBankOrg = String(r[27] || '').trim();
+        const rekPemilikOrg = String(r[28] || '').trim();
+        const rekNomorOrg = String(r[29] || '').replace(/^'/, '').trim();
+        const escOrgCell = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const isKadesRow = isJabatanKepalaDesa_(r[3], r[2]);
         const masaBerakhir = String(r[22] || '').trim() || (isKadesRow ? (tglSkAngkat ? tambahTahunTanggalISO_(tglSkAngkat, 8) : '-') : (tglLahir ? tambahTahunTanggalISO_(tglLahir, 60) : '-'));
         const masaKet = isKadesRow ? '<div style="font-size:10px;" class="text-success fw-semibold">(8 Thn Kades)</div>' : '<div style="font-size:10px;" class="text-muted">(Usia 60 Thn)</div>';
@@ -75716,6 +76252,12 @@
         const statusBadge = statusNorm === 'Aktif'
           ? '<span class="badge bg-success">Aktif</span>'
           : '<span class="badge bg-secondary">Tidak Aktif</span>';
+        const rekHtmlOrg = (/^memiliki$/i.test(rekStatusOrg) && (rekBankOrg || rekNomorOrg))
+          ? `<div class="mt-1"><span class="badge bg-primary-subtle text-primary border">${escOrgCell(rekBankOrg || 'Bank/E-Wallet')}</span> <small class="font-monospace">${escOrgCell(rekNomorOrg || '-')}</small>${rekPemilikOrg ? `<div class="text-muted" style="font-size:10.5px;">a.n. ${escOrgCell(rekPemilikOrg)}</div>` : ''}</div>`
+          : (rekStatusOrg ? `<div class="mt-1"><small class="text-muted">Rek: ${escOrgCell(rekStatusOrg)}</small></div>` : '');
+        const berkasHtmlOrg = (ektpPdfOrg || kkPdfOrg)
+          ? `<div class="mt-1 d-flex flex-wrap gap-1">${ektpPdfOrg ? `<a href="${escOrgCell(ektpPdfOrg)}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark text-decoration-none"><i class="fas fa-id-card"></i> e-KTP PDF</a>` : ''}${kkPdfOrg ? `<a href="${escOrgCell(kkPdfOrg)}" target="_blank" rel="noopener noreferrer" class="badge bg-secondary text-white text-decoration-none"><i class="fas fa-users"></i> KK PDF</a>` : ''}</div>`
+          : '';
         const skHtml = `
           <div class="small">
             <div><span class="badge bg-success-subtle text-success border">Angkat</span> ${noSkAngkat || '-'}${tglSkAngkat ? ' (' + tglSkAngkat + ')' : ''}
@@ -75724,6 +76266,8 @@
             ${(noSkHenti || tglSkHenti || pdfSkHenti) ? `<div class="mt-1"><span class="badge bg-secondary-subtle text-dark border">Henti</span> ${noSkHenti || '-'}${tglSkHenti ? ' (' + tglSkHenti + ')' : ''}
               ${pdfSkHenti ? `<a href="${pdfSkHenti}" target="_blank" class="badge bg-dark text-white text-decoration-none ms-1" title="Buka PDF SK Pemberhentian"><i class="fas fa-file-pdf"></i> PDF</a>` : ''}
             </div>` : ''}
+            ${berkasHtmlOrg}
+            ${rekHtmlOrg}
           </div>`;
         return `
           <tr>
@@ -75754,11 +76298,41 @@
       }).join('');
     }
 
+    function toggleRekeningDetailWrap_(selId, wrapId, clearIds) {
+      const val = (document.getElementById(selId)?.value || '').trim();
+      const wrap = document.getElementById(wrapId);
+      const hasBank = /^memiliki$/i.test(val);
+      if (wrap) wrap.classList.toggle('d-none', !hasBank);
+      if (!hasBank && Array.isArray(clearIds)) {
+        clearIds.forEach(fid => {
+          const el = document.getElementById(fid);
+          if (el) el.value = '';
+        });
+      }
+      return hasBank;
+    }
+
+    function onKepemilikanRekeningPerangkatChange_() {
+      toggleRekeningDetailWrap_('org_kepemilikan_rekening', 'org_rekening_detail_wrap', ['org_nama_bank', 'org_nama_pemilik_rekening', 'org_nomor_rekening']);
+    }
+
+    function handleUploadEktpPerangkatPdf_(inputEl) {
+      if (typeof handleUploadPdfAutoConvertGeneric_ === 'function') {
+        handleUploadPdfAutoConvertGeneric_(inputEl, 'org_ektp_url', 'org_ektp_name', 'org_ektp_info', 'Berkas_Perangkat_Desa', 'eKTP_Perangkat', { allowImageAutoConvert: true });
+      }
+    }
+
+    function handleUploadKkPerangkatPdf_(inputEl) {
+      if (typeof handleUploadPdfAutoConvertGeneric_ === 'function') {
+        handleUploadPdfAutoConvertGeneric_(inputEl, 'org_kk_url', 'org_kk_name', 'org_kk_info', 'Berkas_Perangkat_Desa', 'KK_Perangkat', { allowImageAutoConvert: false });
+      }
+    }
+
     function bukaModalOrganigramPersonel(idEdit) {
       if (typeof pastikanKomponenDomTerbaru_ === 'function') pastikanKomponenDomTerbaru_();
       const form = document.getElementById('formOrganigramPersonel');
       if (form) form.reset();
-      ['org_id', 'org_foto_url', 'org_foto_name', 'org_pdf_sk_angkat_url', 'org_pdf_sk_angkat_name', 'org_pdf_sk_henti_url', 'org_pdf_sk_henti_name', 'org_masa_berakhir'].forEach(fid => {
+      ['org_id', 'org_foto_url', 'org_foto_name', 'org_pdf_sk_angkat_url', 'org_pdf_sk_angkat_name', 'org_pdf_sk_henti_url', 'org_pdf_sk_henti_name', 'org_masa_berakhir', 'org_ektp_url', 'org_ektp_name', 'org_kk_url', 'org_kk_name', 'org_kepemilikan_rekening', 'org_nama_bank', 'org_nama_pemilik_rekening', 'org_nomor_rekening'].forEach(fid => {
         const el = document.getElementById(fid);
         if (el) el.value = '';
       });
@@ -75767,6 +76341,9 @@
       if (document.getElementById('org_foto_info')) document.getElementById('org_foto_info').innerHTML = 'Foto akan tampil otomatis di dalam kartu bagan organigram dan daftar perangkat desa.';
       if (document.getElementById('org_pdf_sk_angkat_info')) document.getElementById('org_pdf_sk_angkat_info').innerHTML = 'Belum ada file PDF SK Pengangkatan.';
       if (document.getElementById('org_pdf_sk_henti_info')) document.getElementById('org_pdf_sk_henti_info').innerHTML = 'Belum ada file PDF SK Pemberhentian.';
+      if (document.getElementById('org_ektp_info')) document.getElementById('org_ektp_info').innerHTML = 'Format PDF atau Gambar (JPG/PNG/WEBP otomatis dikonversi menjadi PDF, maks. 8MB).';
+      if (document.getElementById('org_kk_info')) document.getElementById('org_kk_info').innerHTML = 'Wajib berformat PDF (maks. 8MB).';
+      onKepemilikanRekeningPerangkatChange_();
       const titleEl = document.getElementById('titleModalOrganigramPersonel');
 
       if (idEdit) {
@@ -75798,6 +76375,13 @@
           setV('org_pdf_sk_henti_url', row[21]);
           setV('org_masa_berakhir', row[22] || (isJabatanKepalaDesa_(row[3], row[2]) ? (row[17] ? tambahTahunTanggalISO_(row[17], 8) : '') : (row[12] ? tambahTahunTanggalISO_(row[12], 60) : '')));
           setV('org_status', normalisasiStatusAktif_(row[23]));
+          setV('org_ektp_url', row[24]);
+          setV('org_kk_url', row[25]);
+          setV('org_kepemilikan_rekening', row[26] || '');
+          setV('org_nama_bank', row[27] || '');
+          setV('org_nama_pemilik_rekening', row[28] || '');
+          setV('org_nomor_rekening', String(row[29] || '').replace(/^'/, ''));
+          onKepemilikanRekeningPerangkatChange_();
           hitungMasaBerakhirPerangkat60_();
 
           if (row[7] && prev) {
@@ -75810,6 +76394,12 @@
           }
           if (row[21] && document.getElementById('org_pdf_sk_henti_info')) {
             document.getElementById('org_pdf_sk_henti_info').innerHTML = `<a href="${row[21]}" target="_blank" class="badge bg-dark text-decoration-none"><i class="fas fa-file-pdf me-1"></i> Lihat PDF SK Pemberhentian Tersimpan</a>`;
+          }
+          if (row[24] && document.getElementById('org_ektp_info')) {
+            document.getElementById('org_ektp_info').innerHTML = `<a href="${row[24]}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark text-decoration-none"><i class="fas fa-file-pdf me-1"></i> Lihat PDF e-KTP Tersimpan</a>`;
+          }
+          if (row[25] && document.getElementById('org_kk_info')) {
+            document.getElementById('org_kk_info').innerHTML = `<a href="${row[25]}" target="_blank" rel="noopener noreferrer" class="badge bg-secondary text-white text-decoration-none"><i class="fas fa-file-pdf me-1"></i> Lihat PDF Kartu Keluarga Tersimpan</a>`;
           }
         }
       } else {
@@ -75830,6 +76420,10 @@
       const fotoVal = g('org_foto_url');
       const pdfAngkatVal = g('org_pdf_sk_angkat_url');
       const pdfHentiVal = g('org_pdf_sk_henti_url');
+      const ektpPdfVal = g('org_ektp_url');
+      const kkPdfVal = g('org_kk_url');
+      const rekStatus = g('org_kepemilikan_rekening');
+      const memilikiRek = /^memiliki$/i.test(rekStatus);
 
       const payload = {
         id: g('org_id'),
@@ -75860,7 +76454,17 @@
         pdfSkHentiBase64: pdfHentiVal.startsWith('data:') ? pdfHentiVal : '',
         pdfSkHentiName: g('org_pdf_sk_henti_name') || 'SK_Pemberhentian.pdf',
         masaBerakhir: masaBerakhir,
-        status: g('org_status') || 'Aktif'
+        status: g('org_status') || 'Aktif',
+        ektpPdfUrl: ektpPdfVal,
+        ektpPdfBase64: ektpPdfVal.startsWith('data:') ? ektpPdfVal : '',
+        ektpPdfName: g('org_ektp_name') || 'eKTP_Perangkat.pdf',
+        kkPdfUrl: kkPdfVal,
+        kkPdfBase64: kkPdfVal.startsWith('data:') ? kkPdfVal : '',
+        kkPdfName: g('org_kk_name') || 'KK_Perangkat.pdf',
+        kepemilikanRekening: rekStatus,
+        namaBank: memilikiRek ? g('org_nama_bank') : '',
+        namaPemilikRekening: memilikiRek ? g('org_nama_pemilik_rekening') : '',
+        nomorRekening: memilikiRek ? g('org_nomor_rekening') : ''
       };
       if (!payload.nama || !payload.jabatan) {
         Swal.fire('Perhatian', 'Nama Lengkap dan Jabatan wajib diisi.', 'warning');
@@ -75871,6 +76475,8 @@
         const finalFoto = (srvRes && srvRes.fotoUrl !== undefined && srvRes.fotoUrl !== '') ? srvRes.fotoUrl : payload.fotoUrl;
         const finalPdfA = (srvRes && srvRes.pdfSkPengangkatan !== undefined && srvRes.pdfSkPengangkatan !== '') ? srvRes.pdfSkPengangkatan : payload.pdfSkPengangkatan;
         const finalPdfH = (srvRes && srvRes.pdfSkPemberhentian !== undefined && srvRes.pdfSkPemberhentian !== '') ? srvRes.pdfSkPemberhentian : payload.pdfSkPemberhentian;
+        const finalEktpPdf = (srvRes && srvRes.ektpPdfUrl !== undefined && srvRes.ektpPdfUrl !== '') ? srvRes.ektpPdfUrl : payload.ektpPdfUrl;
+        const finalKkPdf = (srvRes && srvRes.kkPdfUrl !== undefined && srvRes.kkPdfUrl !== '') ? srvRes.kkPdfUrl : payload.kkPdfUrl;
         const finalMasa = (srvRes && srvRes.masaBerakhir) ? srvRes.masaBerakhir : payload.masaBerakhir;
         const row = [
           finalId, payload.nama, payload.jabatan, payload.level, payload.atasan, payload.niap, payload.noHp,
@@ -75878,7 +76484,9 @@
           payload.nik, payload.tempatLahir, payload.tglLahir, payload.alamat, payload.rt, payload.rw,
           payload.noSkPengangkatan, payload.tglSkPengangkatan, finalPdfA,
           payload.noSkPemberhentian, payload.tglSkPemberhentian, finalPdfH,
-          finalMasa, payload.status
+          finalMasa, payload.status,
+          finalEktpPdf, finalKkPdf,
+          payload.kepemilikanRekening, payload.namaBank, payload.namaPemilikRekening, payload.nomorRekening
         ];
         const idx = dataOrganigramPersonel.findIndex(r => String(r[0]) === String(finalId));
         if (idx >= 0) dataOrganigramPersonel[idx] = row;
@@ -75939,7 +76547,9 @@
         'Alamat', 'RT', 'RW',
         'No. SK Pengangkatan Kades', 'Tgl SK Pengangkatan', 'Link PDF SK Pengangkatan',
         'No. SK Pemberhentian Kades', 'Tgl SK Pemberhentian', 'Link PDF SK Pemberhentian',
-        'Masa Berakhir Jabatan (Kades 8 Thn / Perangkat 60 Thn)', 'Nomor HP', 'Status'
+        'Masa Berakhir Jabatan (Kades 8 Thn / Perangkat 60 Thn)', 'Nomor HP', 'Status',
+        'Link PDF e-KTP', 'Link PDF Kartu Keluarga',
+        'Kepemilikan Rekening Bank', 'Nama Bank / E-Wallet', 'Nama Pemilik Rekening', 'Nomor Rekening'
       ];
       const aoa = [headers];
       rows.forEach((r, i) => {
@@ -75952,7 +76562,9 @@
           r[11] || '', tglL, r[13] || '', String(r[14] || '').replace(/^'/, ''), String(r[15] || '').replace(/^'/, ''),
           r[16] || '', r[17] || '', r[18] || '',
           r[19] || '', r[20] || '', r[21] || '',
-          masa, String(r[6] || '').replace(/^'/, ''), normalisasiStatusAktif_(r[23])
+          masa, String(r[6] || '').replace(/^'/, ''), normalisasiStatusAktif_(r[23]),
+          r[24] || '', r[25] || '',
+          r[26] || '', r[27] || '', r[28] || '', String(r[29] || '').replace(/^'/, '')
         ]);
       });
       const slugPrg = (typeof getIdentitasDesaAktifClient_ === 'function' ? (getIdentitasDesaAktifClient_().desaPlainSlug || 'Desa') : 'Desa');
@@ -77027,6 +77639,26 @@
       return s === 'posyandu' || s === 'kader' || s.indexOf('posyandu') !== -1 || s.indexOf('kader posyandu') !== -1;
     }
 
+    function isLembagaBiodataLengkap_(jenis) {
+      var s = String(jenis || '').trim().toLowerCase();
+      return isLembagaRt_(jenis) ||
+        isLembagaRw_(jenis) ||
+        isLembagaPoktan_(jenis) ||
+        isLembagaKpm_(jenis) ||
+        isLembagaPkk_(jenis) ||
+        isLembagaBpd_(jenis) ||
+        isLembagaKaderPosyandu_(jenis) ||
+        s.indexOf('karang taruna') !== -1 ||
+        /\blpm\b/.test(s) ||
+        s.indexOf('pemberdayaan masyarakat') !== -1 ||
+        /\blinmas\b/.test(s) ||
+        s.indexOf('perlindungan masyarakat') !== -1;
+    }
+
+    function onKepemilikanRekeningLembagaChange_() {
+      toggleRekeningDetailWrap_('lmb_kepemilikan_rekening', 'lmb_rekening_detail_wrap', ['lmb_nama_bank', 'lmb_nama_pemilik_rekening', 'lmb_nomor_rekening']);
+    }
+
     function getDurasiTahunLembagaClient_(jenis) {
       if (isLembagaBidanDesa_(jenis)) return 0;
       if (isLembagaBpd_(jenis) || isLembagaPkk_(jenis)) return 8;
@@ -77163,9 +77795,17 @@
         pokSec.classList.toggle('d-none', !isLembagaPoktan_(jenis));
       }
       var kaderPosSec = document.getElementById('lmb_kader_posyandu_section');
+      var showBioLengkap = isLembagaBiodataLengkap_(jenis);
       if (kaderPosSec) {
-        kaderPosSec.classList.toggle('d-none', !isLembagaKaderPosyandu_(jenis));
+        kaderPosSec.classList.toggle('d-none', !showBioLengkap);
       }
+      var isKaderPosOnly = isLembagaKaderPosyandu_(jenis);
+      var wrapTmt = document.getElementById('lmb_wrap_tmt');
+      var wrapIbu = document.getElementById('lmb_wrap_nama_ibu');
+      var wrapEmail = document.getElementById('lmb_wrap_email');
+      if (wrapTmt) wrapTmt.classList.toggle('d-none', !isKaderPosOnly);
+      if (wrapIbu) wrapIbu.className = isKaderPosOnly ? 'col-md-4' : 'col-md-6';
+      if (wrapEmail) wrapEmail.className = isKaderPosOnly ? 'col-md-4' : 'col-md-6';
       hitungMasaBerakhirLembaga_();
     }
 
@@ -77577,7 +78217,12 @@
         const emailLmb = String(r[31] || '').trim();
         const jknLmb = String(r[32] || '').trim();
         const pendidikanLmb = String(r[33] || '').trim();
-        const isKaderPosRow = isLembagaKaderPosyandu_(r[1]) || !!(noSkPemberhentian || tglSkPemberhentian || fileSkPemberhentian || tmtLmb || namaIbuLmb || emailLmb || jknLmb || pendidikanLmb);
+        const fotoEktpRaw = String(r[34] || '').trim();
+        const fotoEktpUrl = (fotoEktpRaw && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(fotoEktpRaw) : fotoEktpRaw;
+        const rekStatusLmb = String(r[35] || '').trim();
+        const rekBankLmb = String(r[36] || '').trim();
+        const rekPemilikLmb = String(r[37] || '').trim();
+        const rekNomorLmb = String(r[38] || '').replace(/^'/, '').trim();
         const escCell = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const isBidanRow = isLembagaBidanDesa_(r[1]);
         const durasiRow = getDurasiTahunLembagaClient_(r[1]);
@@ -77587,13 +78232,13 @@
           : (((isLembagaPkk_(r[1]) || isLembagaKpm_(r[1])) && tglSk && (!r[18] || r[18] === autoOld5))
             ? tambahTahunTanggalISO_(tglSk, durasiRow)
             : (String(r[18] || '').trim() || (tglSk ? tambahTahunTanggalISO_(tglSk, durasiRow) : '-')));
-        const skPemberhentianHtml = (isKaderPosRow && (noSkPemberhentian || tglSkPemberhentian || fileSkPemberhentian))
+        const skPemberhentianHtml = (noSkPemberhentian || tglSkPemberhentian || fileSkPemberhentian)
           ? `<div class="mt-1 small text-danger">
                <span class="fw-semibold">SK Berhenti:</span> ${escCell(noSkPemberhentian || '-')}${tglSkPemberhentian ? ` (${escCell(tglSkPemberhentian)})` : ''}
-               ${fileSkPemberhentian ? `<a href="${escCell(fileSkPemberhentian)}" target="_blank" rel="noopener noreferrer" class="badge bg-danger text-white text-decoration-none ms-1"><i class="fas fa-file-alt"></i> File</a>` : ''}
+               ${fileSkPemberhentian ? `<a href="${escCell(fileSkPemberhentian)}" target="_blank" rel="noopener noreferrer" class="badge bg-danger text-white text-decoration-none ms-1"><i class="fas fa-file-pdf"></i> PDF</a>` : ''}
              </div>`
           : '';
-        const tmtHtml = (isKaderPosRow && tmtLmb)
+        const tmtHtml = tmtLmb
           ? `<small class="text-primary fw-semibold d-block">TMT: ${escCell(tmtLmb)}</small>`
           : '';
         const skColHtml = isBidanRow
@@ -77617,13 +78262,19 @@
               <div><b>Panen:</b> ${r[23] ? (r[23] + ' kw') : '-'} &bull; <b>Periode:</b> ${r[24] || '-'}</div>
             </div>`
           : '';
-        const ibuHtml = (isKaderPosRow && namaIbuLmb)
+        const ibuHtml = namaIbuLmb
           ? `<small class="text-muted d-block">Ibu Kandung: ${escCell(namaIbuLmb)}</small>`
           : '';
-        const jknPendHtml = (isKaderPosRow && (jknLmb || pendidikanLmb))
+        const jknPendHtml = (jknLmb || pendidikanLmb)
           ? `<small class="text-muted d-block">${[pendidikanLmb ? ('Pendidikan: ' + escCell(pendidikanLmb)) : '', jknLmb ? ('JKN: ' + escCell(jknLmb)) : ''].filter(Boolean).join(' &bull; ')}</small>`
           : '';
-        const emailHtml = (isKaderPosRow && emailLmb)
+        const ektpHtml = fotoEktpUrl
+          ? `<div class="mt-1"><a href="${escCell(fotoEktpRaw)}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark text-decoration-none"><i class="fas fa-id-card me-1"></i>Foto e-KTP</a></div>`
+          : '';
+        const rekHtml = (/^memiliki$/i.test(rekStatusLmb) && (rekBankLmb || rekNomorLmb))
+          ? `<div class="mt-1"><span class="badge bg-primary-subtle text-primary border">${escCell(rekBankLmb || 'Rek')}</span> <small class="font-monospace d-block">${escCell(rekNomorLmb || '-')}</small>${rekPemilikLmb ? `<small class="text-muted d-block">a.n. ${escCell(rekPemilikLmb)}</small>` : ''}</div>`
+          : (rekStatusLmb ? `<small class="text-muted d-block">Rek: ${escCell(rekStatusLmb)}</small>` : '');
+        const emailHtml = emailLmb
           ? `<small class="text-primary d-block text-break">${escCell(emailLmb)}</small>`
           : '';
 
@@ -77638,11 +78289,12 @@
               <small class="text-secondary d-block">TTL: ${ttl}</small>
               ${ibuHtml}
               ${jknPendHtml}
+              ${ektpHtml}
             </td>
             <td><span class="badge bg-warning-subtle text-dark border border-warning-subtle">${r[6] || '-'}</span></td>
             <td><div>${r[7] || '-'}</div><small class="text-muted">RT ${rtStr} / RW ${rwStr}</small>${poktanHtml}</td>
             <td>${skColHtml}</td>
-            <td><small class="font-monospace d-block">${String(r[10] || '-').replace(/^'/, '')}</small>${emailHtml}</td>
+            <td><small class="font-monospace d-block">${String(r[10] || '-').replace(/^'/, '')}</small>${emailHtml}${rekHtml}</td>
             <td class="text-center">${stBadge}</td>
             <td class="text-center text-nowrap">
               <button type="button" class="btn btn-sm btn-outline-primary rounded-circle p-0 me-1" style="width:26px;height:26px;" onclick="bukaModalLembagaBNBA('${idSafe}')" title="Edit"><i class="fas fa-pen fa-xs"></i></button>
@@ -77655,15 +78307,19 @@
     function bukaModalLembagaBNBA(idEdit) {
       const form = document.getElementById('formLembagaBNBA');
       if (form) form.reset();
-      ['lmb_id', 'lmb_cari_nik', 'lmb_pdf_sk_url', 'lmb_pdf_sk_name', 'lmb_foto_url', 'lmb_foto_name', 'lmb_masa_berakhir', 'lmb_tgl_pindah', 'lmb_blok_sawah', 'lmb_luas_sawah', 'lmb_hasil_panen_kw', 'lmb_periode_panen', 'lmb_tmt', 'lmb_nama_ibu', 'lmb_email', 'lmb_jkn', 'lmb_pendidikan', 'lmb_no_sk_pemberhentian', 'lmb_tgl_sk_pemberhentian', 'lmb_file_sk_pemberhentian_url', 'lmb_file_sk_pemberhentian_name'].forEach(fid => {
+      ['lmb_id', 'lmb_cari_nik', 'lmb_pdf_sk_url', 'lmb_pdf_sk_name', 'lmb_foto_url', 'lmb_foto_name', 'lmb_foto_ektp_url', 'lmb_foto_ektp_name', 'lmb_kepemilikan_rekening', 'lmb_nama_bank', 'lmb_nama_pemilik_rekening', 'lmb_nomor_rekening', 'lmb_masa_berakhir', 'lmb_tgl_pindah', 'lmb_blok_sawah', 'lmb_luas_sawah', 'lmb_hasil_panen_kw', 'lmb_periode_panen', 'lmb_tmt', 'lmb_nama_ibu', 'lmb_email', 'lmb_jkn', 'lmb_pendidikan', 'lmb_no_sk_pemberhentian', 'lmb_tgl_sk_pemberhentian', 'lmb_file_sk_pemberhentian_url', 'lmb_file_sk_pemberhentian_name'].forEach(fid => {
         const el = document.getElementById(fid);
         if (el) el.value = '';
       });
       const fPrev = document.getElementById('lmb_foto_preview');
       if (fPrev) { fPrev.src = ''; fPrev.classList.add('d-none'); fPrev.style.display = 'none'; }
+      const fEktpPrev = document.getElementById('lmb_foto_ektp_preview');
+      if (fEktpPrev) { fEktpPrev.src = ''; fEktpPrev.classList.add('d-none'); fEktpPrev.style.display = 'none'; }
       if (document.getElementById('lmb_foto_info')) document.getElementById('lmb_foto_info').innerHTML = 'Foto profil pengurus lembaga.';
+      if (document.getElementById('lmb_foto_ektp_info')) document.getElementById('lmb_foto_ektp_info').innerHTML = 'Upload foto e-KTP pengurus/anggota lembaga (JPG/PNG).';
       if (document.getElementById('lmb_pdf_sk_info')) document.getElementById('lmb_pdf_sk_info').innerHTML = 'Format PDF (maks. 8MB).';
-      if (document.getElementById('lmb_file_sk_pemberhentian_info')) document.getElementById('lmb_file_sk_pemberhentian_info').innerHTML = 'Format PDF / Gambar (maks. 8MB).';
+      if (document.getElementById('lmb_file_sk_pemberhentian_info')) document.getElementById('lmb_file_sk_pemberhentian_info').innerHTML = 'Format PDF (atau gambar otomatis konversi ke PDF, maks. 8MB).';
+      onKepemilikanRekeningLembagaChange_();
       const titleEl = document.getElementById('titleModalLembagaBNBA');
 
       if (idEdit) {
@@ -77713,17 +78369,31 @@
           setV('lmb_email', row[31]);
           setV('lmb_jkn', row[32]);
           setV('lmb_pendidikan', row[33]);
+          setV('lmb_foto_ektp_url', row[34] || '');
+          setV('lmb_kepemilikan_rekening', row[35] || '');
+          setV('lmb_nama_bank', row[36] || '');
+          setV('lmb_nama_pemilik_rekening', row[37] || '');
+          setV('lmb_nomor_rekening', String(row[38] || '').replace(/^'/, ''));
+          onKepemilikanRekeningLembagaChange_();
           if (row[19] && fPrev) {
             fPrev.src = (typeof getDirectImageUrl === 'function') ? getDirectImageUrl(row[19]) : row[19];
             fPrev.classList.remove('d-none');
             fPrev.style.display = 'block';
+          }
+          if (row[34] && fEktpPrev) {
+            fEktpPrev.src = (typeof getDirectImageUrl === 'function') ? getDirectImageUrl(row[34]) : row[34];
+            fEktpPrev.classList.remove('d-none');
+            fEktpPrev.style.display = 'block';
+          }
+          if (row[34] && document.getElementById('lmb_foto_ektp_info')) {
+            document.getElementById('lmb_foto_ektp_info').innerHTML = `<a href="${row[34]}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark text-decoration-none"><i class="fas fa-id-card me-1"></i> Lihat Foto e-KTP Tersimpan</a>`;
           }
           if (row[17] && document.getElementById('lmb_pdf_sk_info')) {
             const lblPdfBtn = isLembagaBidanDesa_(jenisRowVal) ? 'Lihat Surat Tugas Tersimpan' : 'Lihat PDF SK Tersimpan';
             document.getElementById('lmb_pdf_sk_info').innerHTML = `<a href="${row[17]}" target="_blank" class="badge bg-danger text-decoration-none"><i class="fas fa-file-pdf me-1"></i> ${lblPdfBtn}</a>`;
           }
           if (row[28] && document.getElementById('lmb_file_sk_pemberhentian_info')) {
-            document.getElementById('lmb_file_sk_pemberhentian_info').innerHTML = `<a href="${row[28]}" target="_blank" rel="noopener noreferrer" class="badge bg-danger text-decoration-none"><i class="fas fa-file-alt me-1"></i> Lihat File SK Pemberhentian Tersimpan</a>`;
+            document.getElementById('lmb_file_sk_pemberhentian_info').innerHTML = `<a href="${row[28]}" target="_blank" rel="noopener noreferrer" class="badge bg-danger text-decoration-none"><i class="fas fa-file-pdf me-1"></i> Lihat PDF SK Pemberhentian Tersimpan</a>`;
           }
         }
       } else {
@@ -77805,6 +78475,9 @@
       const pdfVal = g('lmb_pdf_sk_url');
       const fileSkPembVal = g('lmb_file_sk_pemberhentian_url');
       const fotoVal = g('lmb_foto_url');
+      const fotoEktpVal = g('lmb_foto_ektp_url');
+      const rekStatusLmb = g('lmb_kepemilikan_rekening');
+      const memilikiRekLmb = /^memiliki$/i.test(rekStatusLmb);
 
       const payload = {
         id: g('lmb_id'),
@@ -77839,12 +78512,19 @@
         tglSkPemberhentian: g('lmb_tgl_sk_pemberhentian'),
         fileSkPemberhentianUrl: fileSkPembVal,
         fileSkPemberhentianBase64: fileSkPembVal.startsWith('data:') ? fileSkPembVal : '',
-        fileSkPemberhentianName: g('lmb_file_sk_pemberhentian_name') || 'SK_Pemberhentian_Kader.pdf',
+        fileSkPemberhentianName: g('lmb_file_sk_pemberhentian_name') || 'SK_Pemberhentian_Lembaga.pdf',
         tmt: g('lmb_tmt'),
         namaIbuKandung: g('lmb_nama_ibu'),
         email: g('lmb_email'),
         kepemilikanJkn: g('lmb_jkn'),
-        pendidikan: g('lmb_pendidikan')
+        pendidikan: g('lmb_pendidikan'),
+        fotoEktpUrl: fotoEktpVal,
+        fotoEktpBase64: fotoEktpVal.startsWith('data:') ? fotoEktpVal : '',
+        fotoEktpName: g('lmb_foto_ektp_name') || 'Foto_eKTP_Lembaga.jpg',
+        kepemilikanRekening: rekStatusLmb,
+        namaBank: memilikiRekLmb ? g('lmb_nama_bank') : '',
+        namaPemilikRekening: memilikiRekLmb ? g('lmb_nama_pemilik_rekening') : '',
+        nomorRekening: memilikiRekLmb ? g('lmb_nomor_rekening') : ''
       };
       if (!payload.nama) {
         Swal.fire('Perhatian', 'Nama Lengkap wajib diisi.', 'warning');
@@ -77856,6 +78536,7 @@
         const finalPdfUrl = (resObj && resObj.pdfSkUrl) || payload.pdfSkUrl;
         const finalFotoUrl = (resObj && resObj.fotoUrl) || payload.fotoUrl;
         const finalFileSkPembUrl = (resObj && resObj.fileSkPemberhentianUrl) || payload.fileSkPemberhentianUrl;
+        const finalFotoEktpUrl = (resObj && resObj.fotoEktpUrl) || payload.fotoEktpUrl;
         const row = [
           newId, payload.jenisLembaga, payload.namaUnit, payload.nik, payload.nama.toUpperCase(), payload.jk,
           payload.jabatan, payload.alamat, payload.rt, payload.rw, payload.noHp, payload.noSk, payload.status,
@@ -77864,7 +78545,8 @@
           payload.masaBerakhir, finalFotoUrl, payload.pdfSkName,
           payload.blokSawahGarapan, payload.luasSawahGarapan, payload.perkiraanHasilPanenKw, payload.periodePanen,
           payload.tglPindah, payload.noSkPemberhentian, payload.tglSkPemberhentian, finalFileSkPembUrl,
-          payload.tmt, payload.namaIbuKandung, payload.email, payload.kepemilikanJkn, payload.pendidikan
+          payload.tmt, payload.namaIbuKandung, payload.email, payload.kepemilikanJkn, payload.pendidikan,
+          finalFotoEktpUrl, payload.kepemilikanRekening, payload.namaBank, payload.namaPemilikRekening, payload.nomorRekening
         ];
         const idx = dataLembagaBNBAList.findIndex(r => r[0] === newId);
         if (idx >= 0) dataLembagaBNBAList[idx] = row;
@@ -77970,23 +78652,29 @@
           const poktanPdfInfo = (isLembagaPoktan_(r[1]) || r[21] || r[22] || r[23] || r[24])
             ? `<div style="margin-top:2px;font-size:7.5pt;"><b>Garapan:</b> Blok ${r[21] || '-'} | Luas ${r[22] || '-'} | Panen ${r[23] ? (r[23] + ' kw') : '-'} | Periode ${r[24] || '-'}</div>`
             : '';
-          const isKaderPdf = isLembagaKaderPosyandu_(r[1]) || !!(r[26] || r[27] || r[28] || r[29] || r[30] || r[31]);
-          const ibuPdfInfo = (isKaderPdf && r[30]) ? `<br><small>Ibu: ${r[30]}</small>` : '';
-          const tmtPdfInfo = (isKaderPdf && r[29]) ? `<br><small>TMT: ${r[29]}</small>` : '';
-          const skPembPdfInfo = (isKaderPdf && (r[26] || r[27])) ? `<br><small>SK Berhenti: ${r[26] || '-'} (${r[27] || '-'})</small>` : '';
-          const emailPdfInfo = (isKaderPdf && r[31]) ? `<br><small>${r[31]}</small>` : '';
+          const escPdfLmb = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          const ibuPdfInfo = r[30] ? `<br><small>Ibu: ${escPdfLmb(r[30])}</small>` : '';
+          const pendJknPdfInfo = (r[33] || r[32]) ? `<br><small>${[r[33] ? escPdfLmb(r[33]) : '', r[32] ? escPdfLmb(r[32]) : ''].filter(Boolean).join(' | ')}</small>` : '';
+          const tmtPdfInfo = r[29] ? `<br><small>TMT: ${escPdfLmb(r[29])}</small>` : '';
+          const skPembPdfInfo = (r[26] || r[27]) ? `<br><small>SK Berhenti: ${escPdfLmb(r[26] || '-')} (${escPdfLmb(r[27] || '-')})</small>` : '';
+          const emailPdfInfo = r[31] ? `<br><small>${escPdfLmb(r[31])}</small>` : '';
+          const rekNumPdf = String(r[38] || '').replace(/^'/, '').trim();
+          const rekPdfInfo = (/^memiliki$/i.test(String(r[35] || '').trim()) && (r[36] || rekNumPdf))
+            ? `<br><small>Rek: ${escPdfLmb(r[36] || '')} ${escPdfLmb(rekNumPdf)}${r[37] ? (' a.n. ' + escPdfLmb(r[37])) : ''}</small>`
+            : (r[35] ? `<br><small>Rek: ${escPdfLmb(r[35])}</small>` : '');
+          const ektpPdfBadge = r[34] ? `<br><small>[e-KTP Ada]</small>` : '';
           return `<tr>
             <td style="text-align:center;">${i + 1}</td>
             <td style="text-align:center;">${fotoTag}</td>
             <td><b>${r[1] || '-'}</b><br><small>${r[2] || '-'}</small></td>
             <td><b>${r[4] || '-'}</b></td>
-            <td style="font-family:monospace;">${String(r[3] || '-').replace(/^'/, '')}</td>
-            <td>${ttl}${ibuPdfInfo}</td>
+            <td style="font-family:monospace;">${String(r[3] || '-').replace(/^'/, '')}${ektpPdfBadge}</td>
+            <td>${ttl}${ibuPdfInfo}${pendJknPdfInfo}</td>
             <td>${r[6] || '-'}</td>
             <td>${r[7] || '-'}<br>RT ${rtStr} / RW ${rwStr}${poktanPdfInfo}</td>
             <td>${r[11] || '-'}<br><small>Tgl: ${tglSk || '-'}</small>${tmtPdfInfo}${skPembPdfInfo}</td>
             <td style="text-align:center;"><b>${masa}</b></td>
-            <td>${String(r[10] || '-').replace(/^'/, '')}${emailPdfInfo}</td>
+            <td>${String(r[10] || '-').replace(/^'/, '')}${emailPdfInfo}${rekPdfInfo}</td>
             <td style="text-align:center;"><b>${normalisasiStatusAktif_(r[12])}</b></td>
           </tr>`;
         }).join('');
@@ -78032,7 +78720,9 @@
         'Tempat Lahir', 'Tanggal Lahir', 'Jabatan', 'Alamat / Dusun', 'RT', 'RW',
         'No. SK Kepala Desa', 'Tanggal SK', 'TMT', 'Masa Berakhir Jabatan (BPD/PKK 8 Thn, KPM 1 Thn, Lainnya 5 Thn)', 'Tanggal Pindah (Bidan)', 'Link PDF SK',
         'No. SK Pemberhentian', 'Tanggal SK Pemberhentian', 'Link File SK Pemberhentian',
-        'No. HP', 'Email', 'Kepemilikan JKN', 'Pendidikan', 'Status',
+        'No. HP', 'Email', 'Kepemilikan JKN', 'Pendidikan',
+        'Link Foto e-KTP', 'Kepemilikan Rekening Bank', 'Nama Bank / E-Wallet', 'Nama Pemilik Rekening', 'Nomor Rekening',
+        'Status',
         'Blok Sawah Garapan', 'Luas Sawah Garapan', 'Perkiraan Hasil Panen (kw)', 'Periode Panen'
       ];
       const aoa = [headers];
@@ -78051,7 +78741,9 @@
           r[14] || '', r[15] || '', r[6] || '', r[7] || '', String(r[8] || '').replace(/^'/, ''), String(r[9] || '').replace(/^'/, ''),
           r[11] || '', tglSk, r[29] || '', masa, tglPindahXls, r[17] || '',
           r[26] || '', r[27] || '', r[28] || '',
-          String(r[10] || '').replace(/^'/, ''), r[31] || '', r[32] || '', r[33] || '', normalisasiStatusAktif_(r[12]),
+          String(r[10] || '').replace(/^'/, ''), r[31] || '', r[32] || '', r[33] || '',
+          r[34] || '', r[35] || '', r[36] || '', r[37] || '', String(r[38] || '').replace(/^'/, ''),
+          normalisasiStatusAktif_(r[12]),
           r[21] || '', r[22] || '', r[23] || '', r[24] || ''
         ]);
       });
@@ -79140,6 +79832,12 @@
       w.document.close();
       setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 250);
     }
+    window.toggleRekeningDetailWrap_ = toggleRekeningDetailWrap_;
+    window.onKepemilikanRekeningPerangkatChange_ = onKepemilikanRekeningPerangkatChange_;
+    window.onKepemilikanRekeningLembagaChange_ = onKepemilikanRekeningLembagaChange_;
+    window.handleUploadEktpPerangkatPdf_ = handleUploadEktpPerangkatPdf_;
+    window.handleUploadKkPerangkatPdf_ = handleUploadKkPerangkatPdf_;
+    window.isLembagaBiodataLengkap_ = isLembagaBiodataLengkap_;
     window.__MODUL_DESA_CHUNKS__ = window.__MODUL_DESA_CHUNKS__ || {};
     window.__MODUL_DESA_CHUNKS__.b6_done = true;
 //# sourceURL=JsModulDesa.html
