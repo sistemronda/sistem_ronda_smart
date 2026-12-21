@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261221224516"></script>
-  <script src="./gas-shim.js?v=20261221224516"></script>
+  <script src="./config.js?v=20261221235741"></script>
+  <script src="./gas-shim.js?v=20261221235741"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -1287,33 +1287,61 @@
     }
     .simkl-kartu-sheet {
       width: 297mm;
-      min-height: 196mm;
-      padding: 6mm 7mm;
+      height: 208mm;
+      min-height: 208mm;
+      padding: 4mm 5mm;
+      box-sizing: border-box;
     }
     .simkl-kartu-box {
-      border: 1.2px solid #000000;
+      border: 1.4px solid #000000;
       padding: 3.5mm 4.5mm;
       background: #ffffff;
       color: #000000;
       box-sizing: border-box;
       font-family: Arial, Helvetica, sans-serif;
+      height: 199mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .simkl-badge-kolektor {
+      display: inline-block;
+      background: #ffff00 !important;
+      color: #000000 !important;
+      border: 1.4px solid #000000 !important;
+      padding: 2.5px 12px;
+      font-weight: 700;
+      font-size: 9.5pt;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .simkl-badge-penyetor {
+      display: inline-block;
+      background: #ff0000 !important;
+      color: #ffffff !important;
+      border: 1.4px solid #000000 !important;
+      padding: 2.5px 14px;
+      font-weight: 700;
+      font-size: 9.5pt;
+      line-height: 1.2;
+      text-align: center;
     }
     table.simkl-kartu-table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 8.2pt;
+      font-size: 8.5pt;
     }
     table.simkl-kartu-table th,
     table.simkl-kartu-table td {
       border: 1px solid #000000 !important;
-      padding: 2.2px 4px;
+      padding: 2.4px 4px;
       color: #000000;
     }
     table.simkl-kartu-table th {
       text-align: center;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.18;
     }
     .simkl-slot-box {
       display: flex;
@@ -1857,7 +1885,9 @@
       body.print-pasar-mode #printAreaPasar table.simkl-pengesahan-grid td { border: 1px solid #000000 !important; }
       body.print-pasar-mode #printAreaPasar table.simkl-kartu-table th,
       body.print-pasar-mode #printAreaPasar table.simkl-kartu-table td { border: 1px solid #000000 !important; }
-      body.print-pasar-mode #printAreaPasar .simkl-kartu-box { border: 1.2px solid #000000 !important; }
+      body.print-pasar-mode #printAreaPasar .simkl-kartu-box { border: 1.4px solid #000000 !important; height: 199mm !important; }
+      body.print-pasar-mode #printAreaPasar .simkl-badge-kolektor { background: #ffff00 !important; color: #000000 !important; border: 1.4px solid #000000 !important; }
+      body.print-pasar-mode #printAreaPasar .simkl-badge-penyetor { background: #ff0000 !important; color: #ffffff !important; border: 1.4px solid #000000 !important; }
       body.print-pasar-mode #printAreaPasar .simkl-a4-sheet {
         width: 100% !important;
         min-height: 0 !important;
@@ -36670,6 +36700,14 @@
       if (opts.marginMm !== undefined && opts.marginMm !== null) {
         var mUni = sanitizeMarginMm_(opts.marginMm, 10);
         mTop = mUni; mRight = mUni; mBottom = mUni; mLeft = mUni;
+      } else if (opts.marginCss && opts.marginTopMm === undefined) {
+        var mTok = String(opts.marginCss).match(/\d+(?:\.\d+)?/g);
+        if (mTok && mTok.length >= 1) {
+          mTop = sanitizeMarginMm_(mTok[0], mTop);
+          mRight = mTok.length >= 2 ? sanitizeMarginMm_(mTok[1], mRight) : mTop;
+          mBottom = mTok.length >= 3 ? sanitizeMarginMm_(mTok[2], mBottom) : mTop;
+          mLeft = mTok.length >= 4 ? sanitizeMarginMm_(mTok[3], mLeft) : mRight;
+        }
       }
 
       var marginCss = opts.marginCss
@@ -36824,7 +36862,7 @@
       rsmRestorePrintRoot_();
       try {
         Array.from(document.body.classList).forEach(function(cls) {
-          if (/^print-.*-mode$/.test(cls) || cls === 'print-nikah-rekap' || cls === 'print-asiwung-rekap' || cls === 'print-pasar-landscape' || cls === 'print-pasar-simkl' || cls === 'print-mode-active') {
+          if (/^print-.*-mode$/.test(cls) || cls === 'print-nikah-rekap' || cls === 'print-asiwung-rekap' || cls === 'print-pasar-landscape' || cls === 'print-pasar-simkl' || cls === 'print-pasar-simkl-kartu' || cls === 'print-mode-active') {
             document.body.classList.remove(cls);
           }
         });
@@ -37060,10 +37098,12 @@
           + '#rsm-pdf-render-sandbox table.simkl-noborder, #rsm-pdf-render-sandbox table.simkl-noborder th, #rsm-pdf-render-sandbox table.simkl-noborder td { border:none !important; }\n'
           + '#rsm-pdf-render-sandbox table.simkl-pengesahan-grid { width:100%; border-collapse:collapse; table-layout:fixed; }\n'
           + '#rsm-pdf-render-sandbox table.simkl-pengesahan-grid td { width:50%; height:46mm; border:1px solid #000000 !important; padding:5px 8px; vertical-align:top; }\n'
-          + '#rsm-pdf-render-sandbox table.simkl-kartu-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.2pt; }\n'
-          + '#rsm-pdf-render-sandbox table.simkl-kartu-table th, #rsm-pdf-render-sandbox table.simkl-kartu-table td { border:1px solid #000000 !important; padding:2.2px 4px; color:#000000; }\n'
-          + '#rsm-pdf-render-sandbox table.simkl-kartu-table th { text-align:center; font-weight:700; line-height:1.15; }\n'
-          + '#rsm-pdf-render-sandbox .simkl-kartu-box { border:1.2px solid #000000; padding:3.5mm 4.5mm; background:#ffffff; }\n'
+          + '#rsm-pdf-render-sandbox table.simkl-kartu-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.5pt; }\n'
+          + '#rsm-pdf-render-sandbox table.simkl-kartu-table th, #rsm-pdf-render-sandbox table.simkl-kartu-table td { border:1px solid #000000 !important; padding:2.4px 4px; color:#000000; }\n'
+          + '#rsm-pdf-render-sandbox table.simkl-kartu-table th { text-align:center; font-weight:700; line-height:1.18; }\n'
+          + '#rsm-pdf-render-sandbox .simkl-kartu-box { border:1.4px solid #000000; padding:3.5mm 4.5mm; background:#ffffff; height:199mm; display:flex; flex-direction:column; justify-content:space-between; }\n'
+          + '#rsm-pdf-render-sandbox .simkl-badge-kolektor { display:inline-block; background:#ffff00 !important; color:#000000 !important; border:1.4px solid #000000 !important; padding:2.5px 12px; font-weight:700; font-size:9.5pt; line-height:1.2; text-align:center; }\n'
+          + '#rsm-pdf-render-sandbox .simkl-badge-penyetor { display:inline-block; background:#ff0000 !important; color:#ffffff !important; border:1.4px solid #000000 !important; padding:2.5px 14px; font-weight:700; font-size:9.5pt; line-height:1.2; text-align:center; }\n'
           + '#rsm-pdf-render-sandbox .simkl-slot-box { display:flex; flex-direction:column; justify-content:space-between; height:42mm; overflow:hidden; }\n'
           + '#rsm-pdf-render-sandbox table.psr-table { width:100%; border-collapse:collapse; }\n'
           + '#rsm-pdf-render-sandbox table.psr-table th, #rsm-pdf-render-sandbox table.psr-table td { border:1px solid #000; padding:4px 5px; }\n';
@@ -37138,17 +37178,34 @@
         var getSheetPageSpec = function(nodeEl) {
           var shInner = (nodeEl && nodeEl.firstElementChild) ? nodeEl.firstElementChild : nodeEl;
           var wantOrient = (shInner && shInner.getAttribute) ? (shInner.getAttribute('data-page-orient') || '') : '';
+          var wantPaper = (shInner && shInner.getAttribute) ? (shInner.getAttribute('data-page-paper') || '').toUpperCase() : '';
+          var wantMargin = (shInner && shInner.getAttribute) ? (shInner.getAttribute('data-page-margin') || '') : '';
           var baseOrient = (wantOrient === 'landscape' || wantOrient === 'portrait') ? wantOrient : (spec.orientation || 'portrait');
-          var longSide = Math.max(spec.widthMm, spec.heightMm);
-          var shortSide = Math.min(spec.widthMm, spec.heightMm);
-          var wMm = baseOrient === 'landscape' ? longSide : shortSide;
-          var hMm = baseOrient === 'landscape' ? shortSide : longSide;
-          var cWMm = Math.max(40, wMm - mLeft - mRight);
-          var cHMm = Math.max(40, hMm - mTop - mBottom);
+          var baseLong = wantPaper === 'A4' ? 297 : Math.max(spec.widthMm, spec.heightMm);
+          var baseShort = wantPaper === 'A4' ? 210 : Math.min(spec.widthMm, spec.heightMm);
+          var wMm = baseOrient === 'landscape' ? baseLong : baseShort;
+          var hMm = baseOrient === 'landscape' ? baseShort : baseLong;
+          var nodeMT = mTop;
+          var nodeMR = mRight;
+          var nodeMB = mBottom;
+          var nodeML = mLeft;
+          if (wantMargin) {
+            var mParts = wantMargin.split(',').map(function(x) { return parseFloat(x); });
+            if (!isNaN(mParts[0])) {
+              nodeMT = mParts[0];
+              nodeMR = !isNaN(mParts[1]) ? mParts[1] : mParts[0];
+              nodeMB = !isNaN(mParts[2]) ? mParts[2] : nodeMT;
+              nodeML = !isNaN(mParts[3]) ? mParts[3] : nodeMR;
+            }
+          }
+          var cWMm = Math.max(40, wMm - nodeML - nodeMR);
+          var cHMm = Math.max(40, hMm - nodeMT - nodeMB);
           return {
             orient: baseOrient,
             widthMm: wMm,
             heightMm: hMm,
+            mTop: nodeMT,
+            mLeft: nodeML,
             contentWMm: cWMm,
             contentHMm: cHMm,
             contentWPx: Math.round(cWMm * pxPerMm),
@@ -37216,14 +37273,14 @@
                 var imgH = (fullH * curPgSpec.contentWMm) / fullW;
                 var drawW = curPgSpec.contentWMm;
                 var drawH = imgH;
-                var drawX = mLeft;
+                var drawX = curPgSpec.mLeft;
                 if (drawH > curPgSpec.contentHMm) {
                   var fitRatio = curPgSpec.contentHMm / drawH;
                   drawW = curPgSpec.contentWMm * fitRatio;
                   drawH = curPgSpec.contentHMm;
-                  drawX = mLeft + (curPgSpec.contentWMm - drawW) / 2;
+                  drawX = curPgSpec.mLeft + (curPgSpec.contentWMm - drawW) / 2;
                 }
-                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', drawX, mTop, drawW, drawH, undefined, 'FAST');
+                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', drawX, curPgSpec.mTop, drawW, drawH, undefined, 'FAST');
               } else {
                 var yCur = 0;
                 while (yCur < fullH) {
@@ -103744,19 +103801,25 @@ function buildKopPemerintahDesaPasarHtml_() {
 }
 
 function getSpecKertasPasar_(isLandscape, extraBodyClass) {
-  var isSimklOrKartu = (extraBodyClass === 'print-pasar-simkl' || extraBodyClass === 'print-pasar-simkl-kartu');
+  if (extraBodyClass === 'print-pasar-simkl-kartu') {
+    if (typeof getSpecKertasCetak_ === 'function') {
+      return getSpecKertasCetak_('SIMKL', 'landscape', { paperCode: 'A4', marginCss: '4mm 5mm' });
+    }
+    return { paperCode: 'A4', sizeCss: '297mm 210mm', marginCss: '4mm 5mm' };
+  }
+  var isSimklOrKartu = (extraBodyClass === 'print-pasar-simkl');
   var kat = isSimklOrKartu ? 'SIMKL' : (isLandscape ? 'LAPORAN' : 'KWITANSI_PASAR');
   var orient = isLandscape ? 'landscape' : 'portrait';
   if (typeof getSpecKertasCetak_ === 'function') {
     var overrideOpts = (!isLandscape && !isSimklOrKartu)
       ? { marginCss: '10mm 12mm' }
-      : (isLandscape ? { marginCss: extraBodyClass === 'print-pasar-simkl-kartu' ? '7mm 8mm' : '8mm 10mm' } : {});
+      : (isLandscape ? { marginCss: '8mm 10mm' } : {});
     return getSpecKertasCetak_(kat, orient, overrideOpts);
   }
   return {
     paperCode: isSimklOrKartu ? 'A4' : 'F4',
     sizeCss: isSimklOrKartu ? (isLandscape ? '297mm 210mm' : '210mm 297mm') : (isLandscape ? '330mm 215mm' : '215mm 330mm'),
-    marginCss: extraBodyClass === 'print-pasar-simkl-kartu' ? '7mm 8mm' : (extraBodyClass === 'print-pasar-simkl' ? '10mm 14mm 10mm 14mm' : (isLandscape ? '8mm 10mm' : '10mm 12mm'))
+    marginCss: isSimklOrKartu ? '10mm 14mm 10mm 14mm' : (isLandscape ? '8mm 10mm' : '10mm 12mm')
   };
 }
 
@@ -103780,6 +103843,7 @@ function cetakDokumenPasarHtml_(htmlContent, isLandscape, extraBodyClass) {
   }
   if (typeof rsmJalankanPrintAman_ === 'function') {
     rsmJalankanPrintAman_(classes, kat, orient, {
+      paperCode: specPasar.paperCode,
       marginCss: specPasar.marginCss,
       extraPrintCss: extraCss,
       delayMs: 180
@@ -103789,10 +103853,10 @@ function cetakDokumenPasarHtml_(htmlContent, isLandscape, extraBodyClass) {
   Array.from(document.body.classList).forEach(function (c) {
     if (/^print-.*-mode$/.test(c)) document.body.classList.remove(c);
   });
-  document.body.classList.remove('print-pasar-simkl', 'print-pasar-landscape');
+  document.body.classList.remove('print-pasar-simkl', 'print-pasar-simkl-kartu', 'print-pasar-landscape');
   classes.forEach(function (c) { document.body.classList.add(c); });
   var cleanup = function () {
-    document.body.classList.remove('print-pasar-mode', 'print-pasar-landscape', 'print-pasar-simkl');
+    document.body.classList.remove('print-pasar-mode', 'print-pasar-landscape', 'print-pasar-simkl', 'print-pasar-simkl-kartu');
     window.removeEventListener('afterprint', cleanup);
   };
   window.addEventListener('afterprint', cleanup);
@@ -103817,10 +103881,12 @@ function unduhPdfPasarViaServer_(htmlContent, fileName, titleText, isLandscape, 
         + 'table.simkl-noborder,table.simkl-noborder th,table.simkl-noborder td{border:none!important;}'
         + 'table.simkl-pengesahan-grid{width:100%;border-collapse:collapse;}'
         + 'table.simkl-pengesahan-grid th,table.simkl-pengesahan-grid td{border:1px solid #000!important;padding:4px 8px;vertical-align:top;}'
-        + 'table.simkl-kartu-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.2pt;}'
-        + 'table.simkl-kartu-table th,table.simkl-kartu-table td{border:1px solid #000!important;padding:2.2px 4px;}'
-        + 'table.simkl-kartu-table th{text-align:center;font-weight:700;line-height:1.15;}'
-        + '.simkl-kartu-box{border:1.2px solid #000;padding:3.5mm 4.5mm;background:#fff;}'
+        + 'table.simkl-kartu-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.5pt;}'
+        + 'table.simkl-kartu-table th,table.simkl-kartu-table td{border:1px solid #000!important;padding:2.4px 4px;}'
+        + 'table.simkl-kartu-table th{text-align:center;font-weight:700;line-height:1.18;}'
+        + '.simkl-kartu-box{border:1.4px solid #000;padding:3.5mm 4.5mm;background:#fff;height:199mm;display:flex;flex-direction:column;justify-content:space-between;}'
+        + '.simkl-badge-kolektor{display:inline-block;background:#ffff00!important;color:#000!important;border:1.4px solid #000!important;padding:2.5px 12px;font-weight:700;font-size:9.5pt;line-height:1.2;text-align:center;}'
+        + '.simkl-badge-penyetor{display:inline-block;background:#ff0000!important;color:#fff!important;border:1.4px solid #000!important;padding:2.5px 14px;font-weight:700;font-size:9.5pt;line-height:1.2;text-align:center;}'
         + '.simkl-slot-box{display:flex;flex-direction:column;justify-content:space-between;height:41mm;overflow:hidden;}'
         + 'table.psr-table{width:100%;border-collapse:collapse;}table.psr-table th,table.psr-table td{border:1px solid #000;padding:4px 6px;}'
         + '<' + '/style><' + '/head><' + 'body>' + htmlContent + '<' + '/body><' + '/html>';
@@ -104877,9 +104943,6 @@ function bukaModalPreviewSimkl(idSimkl) {
         sh.style.width = '215mm';
         sh.style.minHeight = '329mm';
       });
-      stage.querySelectorAll('.simkl-kartu-sheet').forEach(function (sh) {
-        sh.style.width = '330mm';
-      });
     }
   }
   if (typeof openModalSafe === 'function') openModalSafe('modalPreviewSimklPasar');
@@ -105244,7 +105307,9 @@ function buildKopKartuSetoranHtml_(cfg, idn) {
   var kodePos = String(cfg.kode_pos || idn.kodePos || '').trim();
   var alamatDisplay = alamatRaw.replace(/,\s*\d{5}$/, '').trim();
   if (kodePos && alamatDisplay.indexOf(kodePos) === -1) alamatDisplay = alamatDisplay + ' - ' + kodePos;
+  var waNum = String(cfg.layanan_wa || cfg.no_wa || (cfg.telepon && cfg.telepon !== '-' ? cfg.telepon : '') || (/situraja\s*utara/i.test(String(idn.desaPlain || '')) ? '085317559433' : '')).trim();
   var web = String(cfg.website || idn.website || '-').trim();
+  var webLine = (waNum ? ('Layanan WA : ' + waNum + ', Website : ' + web) : ('Website : ' + web));
   var email = String(cfg.email || idn.email || '-').trim();
   var logo = String(cfg.logo_url || cfg.logo_sistem_url || idn.logoUrl || '');
   if (!logo) {
@@ -105252,22 +105317,22 @@ function buildKopKartuSetoranHtml_(cfg, idn) {
     if (kopImg && kopImg.src) logo = kopImg.src;
   }
   var logoTag = logo
-    ? '<img src="' + escPasar_(logo) + '" alt="Logo" style="width:48px;height:50px;object-fit:contain;">'
+    ? '<img src="' + escPasar_(logo) + '" alt="Logo" style="width:54px;height:56px;object-fit:contain;">'
     : '';
-  return '<table class="simkl-noborder" style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">'
+  return '<div><table class="simkl-noborder" style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">'
     + '<tr>'
-    + '<td style="width:54px;text-align:center;vertical-align:middle;padding:0;">' + logoTag + '</td>'
-    + '<td style="text-align:center;vertical-align:middle;line-height:1.15;padding:0;">'
-    + '<div style="font-size:9.8pt;font-weight:400;">' + escPasar_(pemkab) + '</div>'
-    + '<div style="font-size:9.8pt;font-weight:400;">' + escPasar_(kec) + '</div>'
-    + '<div style="font-size:11.5pt;font-weight:700;letter-spacing:0.2px;">' + escPasar_(desa) + '</div>'
+    + '<td style="width:56px;text-align:center;vertical-align:middle;padding:0;">' + logoTag + '</td>'
+    + '<td style="text-align:center;vertical-align:middle;line-height:1.18;padding:0;">'
+    + '<div style="font-size:10.5pt;font-weight:400;">' + escPasar_(pemkab) + '</div>'
+    + '<div style="font-size:10.5pt;font-weight:400;">' + escPasar_(kec) + '</div>'
+    + '<div style="font-size:12.5pt;font-weight:700;letter-spacing:0.2px;">' + escPasar_(desa) + '</div>'
     + '<div style="font-size:6.8pt;margin-top:1px;">' + escPasar_(alamatDisplay) + '</div>'
-    + '<div style="font-size:6.8pt;">Website : ' + escPasar_(web) + '</div>'
+    + '<div style="font-size:6.8pt;">' + escPasar_(webLine) + '</div>'
     + '<div style="font-size:6.8pt;">Email : ' + escPasar_(email) + '</div>'
     + '</td>'
-    + '<td style="width:20px;padding:0;">&nbsp;</td>'
+    + '<td style="width:56px;padding:0;">&nbsp;</td>'
     + '</tr></table>'
-    + '<div style="border-top:2px solid #000000;border-bottom:1px solid #000000;height:2px;margin:4px 0 6px 0;"></div>';
+    + '<div style="border-top:2.2px solid #000000;border-bottom:1px solid #000000;height:2px;margin:4px 0 6px 0;"></div></div>';
 }
 
 function buildSatuKartuSetoranHtml_(rec, sideType, tahunStr) {
@@ -105281,6 +105346,9 @@ function buildSatuKartuSetoranHtml_(rec, sideType, tahunStr) {
   var thCol3 = isTerima ? 'TANGGAL<br>TERIMA' : 'TANGGAL<br>SETOR';
   var thCol4 = isTerima ? 'JUMLAH<br>PENERIMAAN' : 'JUMLAH<br>SETORAN';
   var thCol5 = isTerima ? 'TANDA TANGAN PENERIMA' : 'TANDA TANGAN<br>PENYETOR';
+  var badgeHtml = isTerima
+    ? '<span class="simkl-badge-penyetor">Untuk Penyetor</span>'
+    : '<span class="simkl-badge-kolektor">Untuk Kolektor</span>';
 
   var dotsShort = '................';
   var dotsLong = '.....................................................';
@@ -105295,14 +105363,14 @@ function buildSatuKartuSetoranHtml_(rec, sideType, tahunStr) {
   for (var i = 0; i < 12; i++) {
     var ttdCell = '';
     if (i % 2 === 0) {
-      ttdCell = '<td rowspan="2" style="padding:2px 4px;vertical-align:top;height:12.6mm;">'
-        + '<table class="simkl-noborder" style="width:100%;height:11.6mm;border-collapse:collapse;">'
-        + '<tr><td style="border:none!important;padding:0;text-align:left;vertical-align:top;font-size:7.6pt;width:50%;line-height:1;">' + (i + 1) + '</td><td style="border:none!important;padding:0;width:50%;"></td></tr>'
-        + '<tr><td style="border:none!important;padding:0;"></td><td style="border:none!important;padding:0;text-align:left;vertical-align:bottom;font-size:7.6pt;line-height:1;">' + (i + 2) + '</td></tr>'
+      ttdCell = '<td rowspan="2" style="padding:2px 4px;vertical-align:top;height:16mm;">'
+        + '<table class="simkl-noborder" style="width:100%;height:15mm;border-collapse:collapse;">'
+        + '<tr><td style="border:none!important;padding:0;text-align:left;vertical-align:top;font-size:8pt;width:50%;line-height:1;">' + (i + 1) + '</td><td style="border:none!important;padding:0;width:50%;"></td></tr>'
+        + '<tr><td style="border:none!important;padding:0;"></td><td style="border:none!important;padding:0;text-align:left;vertical-align:bottom;font-size:8pt;line-height:1;">' + (i + 2) + '</td></tr>'
         + '</table></td>';
     }
     bodyRowsHtml += '<tr>'
-      + '<td style="text-align:center;height:6.2mm;">' + (i + 1) + '</td>'
+      + '<td style="text-align:center;height:8mm;">' + (i + 1) + '</td>'
       + '<td style="padding-left:5px;">' + bulanNames[i] + '</td>'
       + '<td>&nbsp;</td>'
       + '<td>&nbsp;</td>'
@@ -105318,26 +105386,30 @@ function buildSatuKartuSetoranHtml_(rec, sideType, tahunStr) {
 
   return '<div class="simkl-kartu-box">'
     + buildKopKartuSetoranHtml_(cfg, idn)
-    + '<table class="simkl-noborder" style="width:100%;font-size:8.2pt;line-height:1.25;margin-bottom:5px;border-collapse:collapse;">'
-    + '<tr><td style="width:108px;padding:1px 0;">TAHUN</td><td style="width:10px;padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.tahun || tahunStr ? '700' : '400') + ';">' + escPasar_(valTahun) + '</td></tr>'
+    + '<table class="simkl-noborder" style="width:100%;margin-bottom:5px;border-collapse:collapse;"><tr>'
+    + '<td style="width:66%;vertical-align:top;padding:0;">'
+    + '<table class="simkl-noborder" style="width:100%;font-size:8.4pt;line-height:1.28;border-collapse:collapse;">'
+    + '<tr><td style="width:104px;padding:1px 0;">TAHUN</td><td style="width:10px;padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.tahun || tahunStr ? '700' : '400') + ';">' + escPasar_(valTahun) + '</td></tr>'
     + '<tr><td style="padding:1px 0;">NOMOR KIOS</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.nomorKiosDisplay ? '700' : '400') + ';">' + escPasar_(valKios) + '</td></tr>'
     + '<tr><td style="padding:1px 0;">NAMA PENGGUNA</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.namaPemegang ? '700' : '400') + ';">' + escPasar_(valNama) + '</td></tr>'
     + '<tr><td style="padding:1px 0;">NOMOR SIMKL</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.noSimkl ? '700' : '400') + ';">' + escPasar_(valSimkl) + '</td></tr>'
     + '<tr><td style="padding:1px 0;">NILAI KONTRAK</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.nilaiKontrak > 0 ? '700' : '400') + ';">' + escPasar_(valKontrak) + '</td></tr>'
-    + '</table>'
+    + '</table></td>'
+    + '<td style="width:34%;vertical-align:top;text-align:right;padding:1px 2px 0 0;">' + badgeHtml + '</td>'
+    + '</tr></table>'
     + '<table class="simkl-kartu-table">'
-    + '<colgroup><col style="width:8%;"><col style="width:21%;"><col style="width:19%;"><col style="width:21%;"><col style="width:31%;"></colgroup>'
-    + '<thead><tr>'
+    + '<colgroup><col style="width:7%;"><col style="width:20%;"><col style="width:19%;"><col style="width:22%;"><col style="width:32%;"></colgroup>'
+    + '<thead><tr style="height:9mm;">'
     + '<th>NO</th><th>BULAN</th><th>' + thCol3 + '</th><th>' + thCol4 + '</th><th>' + thCol5 + '</th>'
     + '</tr></thead>'
     + '<tbody>' + bodyRowsHtml + '</tbody>'
     + '</table>'
     + '<table class="simkl-noborder" style="width:100%;margin-top:4px;border-collapse:collapse;"><tr>'
     + '<td style="width:52%;border:none!important;"></td>'
-    + '<td style="width:48%;border:none!important;font-size:8.2pt;line-height:1.2;text-align:left;vertical-align:top;">'
+    + '<td style="width:48%;border:none!important;font-size:8.4pt;line-height:1.22;text-align:left;vertical-align:top;">'
     + '<div>' + escPasar_(desaPlain) + ', .......................................</div>'
     + '<div>' + escPasar_(kadesJabUpper) + '</div>'
-    + '<div style="height:14mm;"></div>'
+    + '<div style="height:17mm;"></div>'
     + '<div style="text-align:center;font-weight:700;"><u>' + escPasar_(namaKadesUpper) + '</u></div>'
     + '</td></tr></table>'
     + '</div>';
@@ -105351,11 +105423,11 @@ function buildKartuSetoranSheetHtml_(recordsOrSingle, tahunOpt, forceFirstPageBr
   return arr.map(function (item, idx) {
     var rec = (item && item.nomorKiosDisplay !== undefined) ? item : resolveDataKartuSetoranKios_(item, '', tahunStr);
     var brkCls = (forceFirstPageBreak || idx > 0) ? ' simkl-page-back' : '';
-    return '<div class="simkl-a4-sheet simkl-landscape-sheet simkl-kartu-sheet' + brkCls + '" data-page-orient="landscape">'
+    return '<div class="simkl-a4-sheet simkl-landscape-sheet simkl-kartu-sheet' + brkCls + '" data-page-orient="landscape" data-page-paper="A4" data-page-margin="4,5">'
       + '<table class="simkl-noborder" style="width:100%;table-layout:fixed;border-collapse:collapse;"><tr>'
-      + '<td style="width:48.8%;vertical-align:top;padding:0;">' + buildSatuKartuSetoranHtml_(rec, 'SETOR', tahunStr) + '</td>'
-      + '<td style="width:2.4%;padding:0;">&nbsp;</td>'
-      + '<td style="width:48.8%;vertical-align:top;padding:0;">' + buildSatuKartuSetoranHtml_(rec, 'TERIMA', tahunStr) + '</td>'
+      + '<td style="width:49.0%;vertical-align:top;padding:0;">' + buildSatuKartuSetoranHtml_(rec, 'SETOR', tahunStr) + '</td>'
+      + '<td style="width:2.0%;padding:0;">&nbsp;</td>'
+      + '<td style="width:49.0%;vertical-align:top;padding:0;">' + buildSatuKartuSetoranHtml_(rec, 'TERIMA', tahunStr) + '</td>'
       + '</tr></table></div>';
   }).join('');
 }
@@ -105465,11 +105537,9 @@ function renderPreviewKartuSetoranPasar_() {
   if (btnPaket) {
     btnPaket.classList.toggle('d-none', simklCount === 0);
   }
-  var specSimkl = getSpecKertasPasar_(true, 'print-pasar-simkl-kartu');
-  var paperTag = specSimkl.paperCode || 'A4';
   stage.innerHTML = recs.map(function (r, idx) {
     var htmlCard = buildKartuSetoranSheetHtml_(r, tahunStr, false);
-    return '<div class="simkl-preview-scroll w-100"><div class="simkl-page-label">LEMBAR ' + (idx + 1) + ': ' + escPasar_(r.nomorKiosDisplay || 'Kios') + ' — ' + escPasar_(r.namaPemegang || '-') + ' (LANDSCAPE ' + escPasar_(paperTag) + ')</div>' + htmlCard + '</div>';
+    return '<div class="simkl-preview-scroll w-100"><div class="simkl-page-label">LEMBAR ' + (idx + 1) + ': ' + escPasar_(r.nomorKiosDisplay || 'Kios') + ' — ' + escPasar_(r.namaPemegang || '-') + ' (FULL PAGE A4 LANDSCAPE)</div>' + htmlCard + '</div>';
   }).join('');
 }
 
