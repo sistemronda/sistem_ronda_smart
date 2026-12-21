@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261221214828"></script>
-  <script src="./gas-shim.js?v=20261221214828"></script>
+  <script src="./config.js?v=20261221224516"></script>
+  <script src="./gas-shim.js?v=20261221224516"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -1285,6 +1285,36 @@
       vertical-align: top;
       box-sizing: border-box;
     }
+    .simkl-kartu-sheet {
+      width: 297mm;
+      min-height: 196mm;
+      padding: 6mm 7mm;
+    }
+    .simkl-kartu-box {
+      border: 1.2px solid #000000;
+      padding: 3.5mm 4.5mm;
+      background: #ffffff;
+      color: #000000;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    table.simkl-kartu-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 8.2pt;
+    }
+    table.simkl-kartu-table th,
+    table.simkl-kartu-table td {
+      border: 1px solid #000000 !important;
+      padding: 2.2px 4px;
+      color: #000000;
+    }
+    table.simkl-kartu-table th {
+      text-align: center;
+      font-weight: 700;
+      line-height: 1.15;
+    }
     .simkl-slot-box {
       display: flex;
       flex-direction: column;
@@ -1825,6 +1855,9 @@
       body.print-pasar-mode #printAreaPasar table.simkl-noborder td { border: none !important; }
       body.print-pasar-mode #printAreaPasar table.simkl-pengesahan-grid th,
       body.print-pasar-mode #printAreaPasar table.simkl-pengesahan-grid td { border: 1px solid #000000 !important; }
+      body.print-pasar-mode #printAreaPasar table.simkl-kartu-table th,
+      body.print-pasar-mode #printAreaPasar table.simkl-kartu-table td { border: 1px solid #000000 !important; }
+      body.print-pasar-mode #printAreaPasar .simkl-kartu-box { border: 1.2px solid #000000 !important; }
       body.print-pasar-mode #printAreaPasar .simkl-a4-sheet {
         width: 100% !important;
         min-height: 0 !important;
@@ -5139,6 +5172,33 @@
                   <form id="mainForm" onsubmit="event.preventDefault(); simpanSuratKeDatabase(); return false;">
                     <input type="hidden" id="f_idUnik" name="idUnik">
                     <input type="hidden" id="f_barisBooking" name="barisBooking">
+
+                    <!-- BANNER MODE EDIT ARSIP (TAMPIL SAAT MENGEDIT DATA ARSIP) -->
+                    <div id="reg_edit_mode_banner" class="alert alert-warning border-warning d-none flex-wrap justify-content-between align-items-center gap-2 rounded-4 shadow-sm mb-3">
+                      <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fas fa-edit me-1"></i>MODE EDIT ARSIP</span>
+                        <span class="small fw-bold text-dark" id="reg_edit_nosurat_lbl">-</span>
+                        <span class="badge bg-info text-dark d-none" id="reg_edit_badge_asal"></span>
+                      </div>
+                      <div class="d-flex flex-wrap align-items-center gap-2">
+                        <label class="small fw-bold text-dark mb-0" for="f_statusSurat_edit">Status:</label>
+                        <select id="f_statusSurat_edit" class="form-select form-select-sm fw-bold border-success" style="width:auto;" onchange="if(typeof otomatisNomorSaatStatusFormEditBerubah_==='function')otomatisNomorSaatStatusFormEditBerubah_()">
+                          <option value="AKTIF">AKTIF</option>
+                          <option value="BOOKED">BOOKED</option>
+                          <option value="MENUNGGU">MENUNGGU</option>
+                          <option value="DIPROSES">DIPROSES</option>
+                          <option value="Proses">Proses</option>
+                          <option value="SELESAI">SELESAI</option>
+                          <option value="Selesai">Selesai</option>
+                          <option value="Belum Daftar">Belum Daftar</option>
+                          <option value="DITOLAK">DITOLAK</option>
+                          <option value="BATAL">BATAL</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-bold" onclick="if(typeof batalEditSuratForm_==='function')batalEditSuratForm_()">
+                          <i class="fas fa-times me-1"></i> Batal Edit
+                        </button>
+                      </div>
+                    </div>
                     
                     <!-- HEADER NOMOR & INDEKS -->
                     <div class="row g-3 mb-4 bg-light p-3 rounded-4 border">
@@ -5403,11 +5463,11 @@
                     </div>
 
                     <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4">
-                      <button type="button" class="btn btn-secondary btn-lg rounded-pill px-4" onclick="resetFormSurat(true)">Batal &amp; Reset</button>
-                      <button type="button" class="btn btn-success btn-lg rounded-pill px-4 shadow fw-bold" onclick="simpanSuratKeDatabase()">
+                      <button type="button" id="btnResetSuratForm" class="btn btn-secondary btn-lg rounded-pill px-4" onclick="resetFormSurat(true)">Batal &amp; Reset</button>
+                      <button type="button" id="btnSimpanSuratForm" class="btn btn-success btn-lg rounded-pill px-4 shadow fw-bold" onclick="simpanSuratKeDatabase()">
                         <i class="fas fa-save me-2"></i> Simpan Arsip
                       </button>
-                      <button type="button" class="btn btn-primary btn-lg rounded-pill px-4 shadow fw-bold" onclick="jalankanFungsiRegisterAman_('simpanDanCetakSurat')">
+                      <button type="button" id="btnSimpanCetakSuratForm" class="btn btn-primary btn-lg rounded-pill px-4 shadow fw-bold" onclick="jalankanFungsiRegisterAman_('simpanDanCetakSurat')">
                         <i class="fas fa-print me-2"></i> Simpan &amp; Cetak Surat
                       </button>
                     </div>
@@ -16337,6 +16397,7 @@
     #modalSimklPasar .modal-dialog,
     #modalPerubahanPenggunaSimklPasar .modal-dialog,
     #modalPreviewSimklPasar .modal-dialog,
+    #modalCetakKartuSetoranPasar .modal-dialog,
     #modalDetailTanggalSipades .modal-dialog,
     #modalRiwayatKiosPasar .modal-dialog,
     #modalCatatanBayarHpPasar .modal-dialog,
@@ -16351,6 +16412,7 @@
     #modalSimklPasar .modal-content,
     #modalPerubahanPenggunaSimklPasar .modal-content,
     #modalPreviewSimklPasar .modal-content,
+    #modalCetakKartuSetoranPasar .modal-content,
     #modalDetailTanggalSipades .modal-content,
     #modalRiwayatKiosPasar .modal-content,
     #modalCatatanBayarHpPasar .modal-content,
@@ -16386,6 +16448,8 @@
     #modalPerubahanPenggunaSimklPasar .modal-footer,
     #modalPreviewSimklPasar .modal-header,
     #modalPreviewSimklPasar .modal-footer,
+    #modalCetakKartuSetoranPasar .modal-header,
+    #modalCetakKartuSetoranPasar .modal-footer,
     #modalDetailTanggalSipades .modal-header,
     #modalDetailTanggalSipades .modal-footer,
     #modalRiwayatKiosPasar .modal-header,
@@ -16409,6 +16473,7 @@
     #modalSimklPasar .modal-body,
     #modalPerubahanPenggunaSimklPasar .modal-body,
     #modalPreviewSimklPasar .modal-body,
+    #modalCetakKartuSetoranPasar .modal-body,
     #modalDetailTanggalSipades .modal-body,
     #modalRiwayatKiosPasar .modal-body,
     #modalCatatanBayarHpPasar .modal-body,
@@ -16606,6 +16671,9 @@
           <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="pindahTabPasar('simkl', document.getElementById('tab-btn-psr-simkl'))">
               <i class="fas fa-id-card me-1"></i> Database SIMKL (A4)
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="bukaModalCetakKartuSetoranPasar('', 'kios')">
+              <i class="fas fa-file-pdf me-1"></i> Kartu Setoran Kios/SIMKL
             </button>
             <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="cetakRekapKiosPasar()">
               <i class="fas fa-print me-1"></i> Cetak Rekap Kios
@@ -16827,6 +16895,9 @@
             <p class="small text-muted mb-0">Kartu Surat Izin Mempergunakan Kios/Los (format resmi A4 depan-belakang dengan Lembar Pengesahan Pertahun) yang tersinkron otomatis ke Data Kios &amp; Pembayaran Sewa Kios.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="btnCetakKartuSetoranSimklToolbar" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="bukaModalCetakKartuSetoranPasar('', 'simkl')">
+              <i class="fas fa-file-pdf me-1"></i> Kartu Setoran &amp; Terima Kios (PDF)
+            </button>
             <button type="button" id="btnSinkronSimklKios" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="sinkronSemuaSimklDariKiosUI()">
               <i class="fas fa-sync me-1"></i> Sinkron dari Data Kios
             </button>
@@ -17602,10 +17673,19 @@
               <i class="fas fa-table me-1"></i>Belakang Saja
             </button>
             <button type="button" id="btnPdfSimklDuplexModal" class="btn btn-danger btn-sm fw-bold rounded-pill px-3 shadow-sm" onclick="unduhPdfSimklPasarUI(currentPreviewSimklId, 'duplex')">
-              <i class="fas fa-file-pdf me-1"></i>Download PDF
+              <i class="fas fa-file-pdf me-1"></i>PDF SIMKL
             </button>
             <button type="button" id="btnCetakSimklDuplexModal" class="btn btn-success btn-sm fw-bold rounded-pill px-3 shadow-sm" onclick="cetakSimklA4_(currentPreviewSimklId, 'duplex')">
-              <i class="fas fa-print me-1"></i>Cetak Depan-Belakang
+              <i class="fas fa-print me-1"></i>Cetak SIMKL
+            </button>
+            <button type="button" id="btnPdfKartuSetoranModal" class="btn btn-outline-danger btn-sm fw-bold rounded-pill px-3 shadow-sm" onclick="unduhPdfKartuSetoranPasarUI(currentPreviewSimklId, 'simkl')">
+              <i class="fas fa-file-invoice me-1"></i>PDF Kartu Setoran
+            </button>
+            <button type="button" id="btnCetakKartuSetoranModal" class="btn btn-outline-success btn-sm fw-bold rounded-pill px-3 shadow-sm" onclick="cetakKartuSetoranPasarUI(currentPreviewSimklId, 'simkl')">
+              <i class="fas fa-print me-1"></i>Cetak Kartu Setoran
+            </button>
+            <button type="button" id="btnPdfPaketSimklLengkapModal" class="btn btn-dark btn-sm fw-bold rounded-pill px-3 shadow-sm" onclick="unduhPdfPaketSimklLengkapUI(currentPreviewSimklId)">
+              <i class="fas fa-layer-group me-1"></i>PDF Paket (SIMKL + Kartu)
             </button>
           </div>
         </div>
@@ -17613,6 +17693,69 @@
       </div>
       <div class="modal-footer bg-light rounded-bottom-4">
         <button type="button" class="btn btn-secondary rounded-pill px-4" onclick="closeModalSafe('modalPreviewSimklPasar')">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 11B: CETAK / EKSPOR PDF KARTU SETORAN & PENERIMAAN KIOS/LOS (BERSAMA SIMKL) -->
+<div class="modal fade" id="modalCetakKartuSetoranPasar" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-teal text-white rounded-top-4" style="background:#0f766e;">
+        <div>
+          <h5 class="modal-title fw-bold mb-0"><i class="fas fa-file-invoice me-2"></i>Kartu Setoran &amp; Penerimaan Kontrak Kios/Los (Tersinkron SIMKL)</h5>
+          <small class="opacity-75">Cetak atau unduh PDF Landscape 2 sisi (Penyetor &amp; Penerima) per Kios/Los, per Blok, atau paket lengkap bersama SIMKL.</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" onclick="closeModalSafe('modalCetakKartuSetoranPasar')"></button>
+      </div>
+      <div class="modal-body p-3 bg-secondary bg-opacity-15">
+        <div class="card border-0 shadow-sm rounded-3 mb-3">
+          <div class="card-body p-3">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-2">
+                <label class="small fw-bold text-secondary mb-1">Tahun Kontrak</label>
+                <input type="text" id="psr_kartu_tahun" class="form-control form-control-sm fw-bold text-center" placeholder="2026" oninput="renderPreviewKartuSetoranPasar_()">
+              </div>
+              <div class="col-md-3">
+                <label class="small fw-bold text-secondary mb-1">Cakupan Cetak</label>
+                <select id="psr_kartu_scope" class="form-select form-select-sm fw-bold" onchange="onChangeScopeKartuSetoranPasar_()">
+                  <option value="SINGLE">Satu Kios / Los Tertentu</option>
+                  <option value="BLOK_D">Semua Kios Blok D</option>
+                  <option value="BLOK_E">Semua Kios Blok E</option>
+                  <option value="BLOK_F">Semua Kios Blok F</option>
+                  <option value="BLOK_G">Semua Kios Blok G</option>
+                  <option value="BLOK_H">Semua Kios Blok H</option>
+                  <option value="SEMUA">Semua Kios / Los Terdaftar</option>
+                </select>
+              </div>
+              <div class="col-md-4" id="psr_kartu_single_wrap">
+                <label class="small fw-bold text-secondary mb-1">Pilih Kios / Los / Pemegang SIMKL</label>
+                <select id="psr_kartu_kios_select" class="form-select form-select-sm fw-semibold" onchange="renderPreviewKartuSetoranPasar_()"></select>
+              </div>
+              <div class="col-md-3 text-end">
+                <div class="d-flex flex-wrap gap-1 justify-content-end">
+                  <button type="button" class="btn btn-danger btn-sm fw-bold rounded-pill px-3" onclick="unduhPdfKartuSetoranBatchUI()">
+                    <i class="fas fa-file-pdf me-1"></i>PDF Kartu
+                  </button>
+                  <button type="button" class="btn btn-success btn-sm fw-bold rounded-pill px-3" onclick="cetakKartuSetoranBatchUI()">
+                    <i class="fas fa-print me-1"></i>Cetak Kartu
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+              <span class="text-muted" id="psr_kartu_summary_info">Siap dicetak sesuai data Kios/Los &amp; SIMKL.</span>
+              <button type="button" id="btnPdfPaketBatchSimklKartu" class="btn btn-dark btn-sm fw-bold rounded-pill px-3" onclick="unduhPdfPaketBatchSimklKartuUI()">
+                <i class="fas fa-layer-group me-1"></i>Download PDF Paket (SIMKL Depan-Belakang + Kartu Setoran)
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="psr_kartu_preview_stage" class="d-flex flex-column align-items-center gap-3"></div>
+      </div>
+      <div class="modal-footer bg-light rounded-bottom-4">
+        <button type="button" class="btn btn-secondary rounded-pill px-4" onclick="closeModalSafe('modalCetakKartuSetoranPasar')">Tutup</button>
       </div>
     </div>
   </div>
@@ -36917,6 +37060,10 @@
           + '#rsm-pdf-render-sandbox table.simkl-noborder, #rsm-pdf-render-sandbox table.simkl-noborder th, #rsm-pdf-render-sandbox table.simkl-noborder td { border:none !important; }\n'
           + '#rsm-pdf-render-sandbox table.simkl-pengesahan-grid { width:100%; border-collapse:collapse; table-layout:fixed; }\n'
           + '#rsm-pdf-render-sandbox table.simkl-pengesahan-grid td { width:50%; height:46mm; border:1px solid #000000 !important; padding:5px 8px; vertical-align:top; }\n'
+          + '#rsm-pdf-render-sandbox table.simkl-kartu-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.2pt; }\n'
+          + '#rsm-pdf-render-sandbox table.simkl-kartu-table th, #rsm-pdf-render-sandbox table.simkl-kartu-table td { border:1px solid #000000 !important; padding:2.2px 4px; color:#000000; }\n'
+          + '#rsm-pdf-render-sandbox table.simkl-kartu-table th { text-align:center; font-weight:700; line-height:1.15; }\n'
+          + '#rsm-pdf-render-sandbox .simkl-kartu-box { border:1.2px solid #000000; padding:3.5mm 4.5mm; background:#ffffff; }\n'
           + '#rsm-pdf-render-sandbox .simkl-slot-box { display:flex; flex-direction:column; justify-content:space-between; height:42mm; overflow:hidden; }\n'
           + '#rsm-pdf-render-sandbox table.psr-table { width:100%; border-collapse:collapse; }\n'
           + '#rsm-pdf-render-sandbox table.psr-table th, #rsm-pdf-render-sandbox table.psr-table td { border:1px solid #000; padding:4px 5px; }\n';
@@ -36988,11 +37135,33 @@
           });
         });
 
+        var getSheetPageSpec = function(nodeEl) {
+          var shInner = (nodeEl && nodeEl.firstElementChild) ? nodeEl.firstElementChild : nodeEl;
+          var wantOrient = (shInner && shInner.getAttribute) ? (shInner.getAttribute('data-page-orient') || '') : '';
+          var baseOrient = (wantOrient === 'landscape' || wantOrient === 'portrait') ? wantOrient : (spec.orientation || 'portrait');
+          var longSide = Math.max(spec.widthMm, spec.heightMm);
+          var shortSide = Math.min(spec.widthMm, spec.heightMm);
+          var wMm = baseOrient === 'landscape' ? longSide : shortSide;
+          var hMm = baseOrient === 'landscape' ? shortSide : longSide;
+          var cWMm = Math.max(40, wMm - mLeft - mRight);
+          var cHMm = Math.max(40, hMm - mTop - mBottom);
+          return {
+            orient: baseOrient,
+            widthMm: wMm,
+            heightMm: hMm,
+            contentWMm: cWMm,
+            contentHMm: cHMm,
+            contentWPx: Math.round(cWMm * pxPerMm),
+            contentHPx: Math.round(cHMm * pxPerMm)
+          };
+        };
+
         Promise.all(waitImgs).then(function() {
+          var initPgSpec = getSheetPageSpec(pageNodes[0]);
           var pdf = new window.jspdf.jsPDF({
-            orientation: spec.orientation === 'landscape' ? 'l' : 'p',
+            orientation: initPgSpec.orient === 'landscape' ? 'l' : 'p',
             unit: 'mm',
-            format: [spec.widthMm, spec.heightMm],
+            format: [initPgSpec.widthMm, initPgSpec.heightMm],
             compress: true
           });
           var scaleCap = 2.4;
@@ -37024,32 +37193,35 @@
             }
 
             var node = pageNodes[idx];
+            var curPgSpec = getSheetPageSpec(node);
+            sandbox.style.width = curPgSpec.contentWPx + 'px';
+            node.style.width = curPgSpec.contentWPx + 'px';
             window.html2canvas(node, {
               scale: scaleCap,
               backgroundColor: '#ffffff',
               useCORS: true,
               allowTaint: false,
               logging: false,
-              width: contentWidthPx,
-              windowWidth: contentWidthPx
+              width: curPgSpec.contentWPx,
+              windowWidth: curPgSpec.contentWPx
             }).then(function(canvas) {
               var fullW = canvas.width;
               var fullH = canvas.height;
-              var maxSlicePx = Math.round(contentHeightPx * (fullW / Math.max(1, contentWidthPx)));
+              var maxSlicePx = Math.round(curPgSpec.contentHPx * (fullW / Math.max(1, curPgSpec.contentWPx)));
               var allowSingleFit = (simklSheets.length > 0) || (pageNodes.length > 1) || (fullH <= maxSlicePx * 1.04);
 
               if (allowSingleFit) {
-                if (pdfPageIdx > 0) pdf.addPage([spec.widthMm, spec.heightMm], spec.orientation === 'landscape' ? 'l' : 'p');
+                if (pdfPageIdx > 0) pdf.addPage([curPgSpec.widthMm, curPgSpec.heightMm], curPgSpec.orient === 'landscape' ? 'l' : 'p');
                 pdfPageIdx++;
-                var imgH = (fullH * contentWidthMm) / fullW;
-                var drawW = contentWidthMm;
+                var imgH = (fullH * curPgSpec.contentWMm) / fullW;
+                var drawW = curPgSpec.contentWMm;
                 var drawH = imgH;
                 var drawX = mLeft;
-                if (drawH > contentHeightMm) {
-                  var fitRatio = contentHeightMm / drawH;
-                  drawW = contentWidthMm * fitRatio;
-                  drawH = contentHeightMm;
-                  drawX = mLeft + (contentWidthMm - drawW) / 2;
+                if (drawH > curPgSpec.contentHMm) {
+                  var fitRatio = curPgSpec.contentHMm / drawH;
+                  drawW = curPgSpec.contentWMm * fitRatio;
+                  drawH = curPgSpec.contentHMm;
+                  drawX = mLeft + (curPgSpec.contentWMm - drawW) / 2;
                 }
                 pdf.addImage(canvas.toDataURL('image/png'), 'PNG', drawX, mTop, drawW, drawH, undefined, 'FAST');
               } else {
@@ -38789,7 +38961,9 @@
       const found = masterKlasifikasi.find(x =>
         (x.subjenis && x.subjenis.toLowerCase().includes(kw)) ||
         (x.ket && x.ket.toLowerCase().includes(kw)) ||
-        (x.jenis && x.jenis.toLowerCase().includes(kw))
+        (x.subkode && x.subkode.toLowerCase().includes(kw)) ||
+        (x.jenis && x.jenis.toLowerCase().includes(kw)) ||
+        (x.kode && x.kode.toLowerCase().includes(kw))
       );
       return found ? (extractAngkaKodeKlasifikasi_(found.subkode) || extractAngkaKodeKlasifikasi_(found.jenis) || extractAngkaKodeKlasifikasi_(found.kode) || '') : '';
     }
@@ -40155,144 +40329,385 @@
       openModalSafe('modalDetailNIB');
     }
 
-    function editSurat(idUnik, index) {
-      let r = null;
-      if (typeof index === 'number' && dataSuratFiltered && dataSuratFiltered[index]) {
-        r = dataSuratFiltered[index];
-      } else {
-        r = dataSuratMentah.find(x => x[0] === idUnik || (x[5] && x[5] === idUnik));
+    function setFieldSafeReg_(id, val) {
+      const el = document.getElementById(id);
+      if (el && val !== undefined && val !== null) el.value = val;
+    }
+
+    function applyExtraFieldsFromDetail_(jenisNow, d) {
+      if (!d || typeof d !== 'object') return;
+      const jenisUp = String(jenisNow || '').toUpperCase().trim();
+
+      document.querySelectorAll('#extraFields input, #extraFields select, #extraFields textarea').forEach(el => {
+        if (el.type === 'file') return;
+        const k = el.name || el.id;
+        if (!k || d[k] === undefined || d[k] === null || String(d[k]) === '') return;
+        let valStr = String(d[k]);
+        if (el.type === 'date') {
+          valStr = normalisasiTanggalISO_(valStr) || valStr;
+        }
+        if (el.type === 'checkbox') {
+          el.checked = (valStr === 'true' || valStr === '1' || valStr.toUpperCase() === 'YA');
+          return;
+        }
+        if (el.tagName === 'SELECT') {
+          const optExact = Array.from(el.options).find(o => o.value === valStr);
+          if (optExact) {
+            el.value = optExact.value;
+          } else {
+            const valUp = valStr.toUpperCase().trim();
+            const optCi = Array.from(el.options).find(o => String(o.value || '').toUpperCase().trim() === valUp || String(o.text || '').toUpperCase().trim() === valUp);
+            if (optCi) el.value = optCi.value;
+          }
+          return;
+        }
+        el.value = valStr;
+      });
+
+      if (d.kategori_sktm && typeof toggleSKTMField === 'function') {
+        toggleSKTMField(d.kategori_sktm);
       }
+      if (jenisUp === 'TAKSIRAN_TANAH' && typeof hitungTotalTaksiran === 'function') {
+        hitungTotalTaksiran();
+      }
+
+      if (jenisUp === 'SPPD') {
+        [1, 2, 3, 4].forEach(n => {
+          const rawUrl = d['sppd_foto_' + n] || d['hidden_sppd_foto' + n] || '';
+          if (!rawUrl || rawUrl === '-') return;
+          const directUrl = getDirectImageUrl(rawUrl);
+          setFieldSafeReg_('hidden_sppd_foto' + n, rawUrl);
+          setFieldSafeReg_('hidden_sppd_foto' + n + '_name', d['sppd_foto_' + n + '_name'] || ('Foto_Kegiatan_' + n + '.jpg'));
+          const pImg = document.getElementById('preview_sppd_foto_' + n);
+          if (pImg) {
+            pImg.src = directUrl || rawUrl;
+            pImg.style.display = 'block';
+          }
+          const infoEl = document.getElementById('info_sppd_foto_' + n);
+          if (infoEl) {
+            infoEl.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Foto ' + n + ' Tersimpan</span>';
+          }
+        });
+      } else if (jenisUp === 'KEJADIAN') {
+        [1, 2, 3, 4].forEach(n => {
+          const rawUrl = d['foto_kejadian_' + n] || d['hidden_kejadian_foto' + n] || '';
+          if (!rawUrl || rawUrl === '-') return;
+          const directUrl = getDirectImageUrl(rawUrl);
+          setFieldSafeReg_('hidden_kejadian_foto' + n, rawUrl);
+          setFieldSafeReg_('hidden_kejadian_foto' + n + '_name', d['foto_kejadian_' + n + '_name'] || ('Foto_Kejadian_' + n + '.jpg'));
+          const pImg = document.getElementById('preview_kejadian_' + n);
+          if (pImg) {
+            pImg.src = directUrl || rawUrl;
+            pImg.style.display = 'block';
+          }
+          const infoEl = document.getElementById('info_kejadian_' + n);
+          if (infoEl) {
+            infoEl.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Foto ' + n + ' Tersimpan</span>';
+          }
+        });
+      } else if (jenisUp === 'NIB' && d.nib_pdf_url && d.nib_pdf_url !== '-') {
+        setFieldSafeReg_('hidden_nib_pdf', d.nib_pdf_url);
+        setFieldSafeReg_('hidden_nib_pdf_name', d.nib_pdf_name || 'Berkas_NIB.pdf');
+        const infoNib = document.getElementById('info_nib_pdf');
+        if (infoNib) {
+          infoNib.innerHTML = '<a href="' + escAdmHtml_(d.nib_pdf_url) + '" target="_blank" class="badge bg-primary text-decoration-none"><i class="fas fa-file-pdf me-1"></i> Tersimpan: ' + escAdmHtml_(d.nib_pdf_name || 'Berkas_NIB.pdf') + '</a>';
+        }
+      } else if (jenisUp === 'ADMINDUK') {
+        if (typeof togglePanelF201Adminduk_ === 'function') {
+          const shouldOpenF201 = Boolean(
+            d.adm_f201_mati_tgl || d.adm_f201_pelapor_nik || d.adm_f201_pelapor_nama ||
+            (d.adminduk_jenis && /kematian|kelahiran/i.test(String(d.adminduk_jenis)))
+          );
+          if (shouldOpenF201) togglePanelF201Adminduk_(true);
+        }
+        if (d.adminduk_doc_url && d.adminduk_doc_url !== '-') {
+          setFieldSafeReg_('hidden_adminduk_doc', d.adminduk_doc_url);
+          setFieldSafeReg_('hidden_adminduk_doc_name', d.adminduk_doc_name || 'Dokumen_Adminduk');
+          const pImg = document.getElementById('preview_adminduk_doc_img');
+          if (pImg) {
+            pImg.src = getDirectImageUrl(d.adminduk_doc_url);
+            pImg.style.display = 'block';
+          }
+          const infoMain = document.getElementById('info_adminduk_doc');
+          if (infoMain) {
+            infoMain.innerHTML = '<span class="badge bg-primary"><i class="fas fa-file me-1"></i> ' + escAdmHtml_(d.adminduk_doc_name || 'Dokumen Adminduk Tersimpan') + '</span>';
+          }
+          const btnDlUtm = document.getElementById('btn_dl_adminduk_utama');
+          if (btnDlUtm) btnDlUtm.style.display = 'inline-block';
+        }
+        if (typeof parseAdmindukSyaratFotos_ === 'function' && typeof inisialisasiGridAdmindukSyarat_ === 'function') {
+          inisialisasiGridAdmindukSyarat_(parseAdmindukSyaratFotos_(d));
+        }
+      }
+    }
+
+    function setEditModeFormBannerUi_(isEdit, opts) {
+      opts = opts || {};
+      const banner = document.getElementById('reg_edit_mode_banner');
+      const lblNo = document.getElementById('reg_edit_nosurat_lbl');
+      const badgeAsal = document.getElementById('reg_edit_badge_asal');
+      const selStatus = document.getElementById('f_statusSurat_edit');
+      const inpNoLengkap = document.getElementById('f_nomorSuratLengkap');
+      const btnSave = document.getElementById('btnSimpanSuratForm');
+      const btnSavePrint = document.getElementById('btnSimpanCetakSuratForm');
+      const btnReset = document.getElementById('btnResetSuratForm');
+
+      if (banner) {
+        banner.classList.toggle('d-none', !isEdit);
+        banner.classList.toggle('d-flex', !!isEdit);
+      }
+      if (isEdit) {
+        if (lblNo) lblNo.innerText = opts.nomorLabel || opts.idUnik || '-';
+        if (badgeAsal) {
+          if (opts.asalLabel) {
+            badgeAsal.innerText = opts.asalLabel;
+            badgeAsal.classList.remove('d-none');
+          } else {
+            badgeAsal.innerText = '';
+            badgeAsal.classList.add('d-none');
+          }
+        }
+        if (selStatus) {
+          const targetSt = String(opts.statusValue || 'AKTIF').trim();
+          let optMatch = Array.from(selStatus.options).find(o => o.value.toUpperCase() === targetSt.toUpperCase());
+          if (!optMatch && targetSt) {
+            const optNew = document.createElement('option');
+            optNew.value = targetSt;
+            optNew.text = targetSt;
+            selStatus.add(optNew);
+            optMatch = optNew;
+          }
+          selStatus.value = optMatch ? optMatch.value : 'AKTIF';
+        }
+        if (inpNoLengkap) {
+          inpNoLengkap.readOnly = false;
+          inpNoLengkap.title = 'Dapat disesuaikan secara manual dalam Mode Edit Arsip';
+        }
+        if (btnSave) btnSave.innerHTML = '<i class="fas fa-save me-2"></i> Simpan Perubahan';
+        if (btnSavePrint) btnSavePrint.innerHTML = '<i class="fas fa-print me-2"></i> Simpan Perubahan &amp; Cetak';
+        if (btnReset) btnReset.innerHTML = 'Batal &amp; Reset';
+      } else {
+        if (inpNoLengkap) {
+          inpNoLengkap.readOnly = true;
+          inpNoLengkap.title = '';
+        }
+        if (btnSave) btnSave.innerHTML = '<i class="fas fa-save me-2"></i> Simpan Arsip';
+        if (btnSavePrint) btnSavePrint.innerHTML = '<i class="fas fa-print me-2"></i> Simpan &amp; Cetak Surat';
+        if (btnReset) btnReset.innerHTML = 'Batal &amp; Reset';
+      }
+    }
+
+    function otomatisNomorSaatStatusFormEditBerubah_() {
+      const st = String(document.getElementById('f_statusSurat_edit')?.value || 'AKTIF').toUpperCase().trim();
+      const inpNo = document.getElementById('f_nomorSuratLengkap');
+      if (!inpNo) return;
+      if (st === 'BOOKED') {
+        inpNo.value = 'STATUS: BOOKING';
+      } else {
+        const cur = String(inpNo.value || '').trim().toUpperCase();
+        if (!cur || cur.indexOf('BOOKING') !== -1 || cur.indexOf('/000/') !== -1) {
+          updateNomorSuratVisual();
+        }
+      }
+    }
+
+    function batalEditSuratForm_() {
+      resetFormSurat(false);
+      if (typeof kembaliDariFormKeArsipSurat_ === 'function') {
+        kembaliDariFormKeArsipSurat_();
+      } else {
+        showTabSafe('tab-arsip');
+      }
+    }
+
+    function editSuratKeForm_(idUnik, index, extraOpts) {
+      extraOpts = extraOpts || {};
+      const r = extraOpts.rowOverride || findSuratRowByIdOrIndex_(idUnik, index);
       if (!r) { Swal.fire("Error", "Arsip tidak ditemukan untuk diedit.", "error"); return; }
 
       window.__ACTIVE_EDIT_BOOKING_ROW__ = r;
+      const dDet = parseDetailKhusus(r[23]);
       const statusRaw = String(r[10] || "AKTIF").trim();
       const statusUp = statusRaw.toUpperCase();
       const isBooked = (statusUp === "BOOKED");
-      const isSppdEditRow = (String(r[2] || "").toUpperCase().includes("SPPD") || String(r[21] || "").toUpperCase() === "SPPD" || String(r[0] || "").toUpperCase().startsWith("SPPD-"));
-      const noUrutClean = String(r[1] || "").replace(/^'/, "").trim();
+      const katRow = String(r[2] || currentKategoriRegister || "Register Surat Keterangan").trim();
+      const isSppdEditRow = (katRow.toUpperCase().includes("SPPD") || String(r[21] || "").toUpperCase() === "SPPD" || String(r[0] || "").toUpperCase().startsWith("SPPD-"));
+      const noUrutClean = String(r[1] || "").replace(/^'/, "").replace(/[^0-9]/g, "").padStart(3, "0");
 
-      document.getElementById("edit_idUnik").value = r[0] || "";
-      if (document.getElementById("edit_noUrut")) document.getElementById("edit_noUrut").value = noUrutClean;
-      if (document.getElementById("edit_kategori")) document.getElementById("edit_kategori").value = r[2] || currentKategoriRegister || "Register Surat Keterangan";
-      document.getElementById("edit_tglSurat").value = normalisasiTanggalISO_(r[3]) || new Date().toISOString().slice(0, 10);
-      document.getElementById("edit_kodeIndex").value = String(r[4] || (isBooked ? (isSppdEditRow ? "094" : "470") : "")).replace(/^'/, "");
-      document.getElementById("edit_nomorSuratLengkap").value = r[5] || "";
-      const nikCleanEdit = String(r[6] || "").replace(/^'/, "").trim();
-      document.getElementById("edit_nik").value = nikCleanEdit;
-      document.getElementById("edit_nama").value = (isBooked && String(r[8] || "").trim().toUpperCase() === "SEDANG DIBUAT...") ? "" : (r[8] || "");
-      let editTmpLhr = String(r[11] || "").trim();
-      let editTglLhrIso = normalisasiTanggalISO_(r[12]);
-      if (nikCleanEdit && (!editTglLhrIso || !editTmpLhr)) {
-        const bioEditLok = cariBiodataNikLokal_(nikCleanEdit);
-        if (bioEditLok) {
-          if (!editTmpLhr && bioEditLok.tempatLahir) editTmpLhr = bioEditLok.tempatLahir;
-          if (!editTglLhrIso && bioEditLok.tanggalLahir) editTglLhrIso = normalisasiTanggalISO_(bioEditLok.tanggalLahir);
-        } else if (nikCleanEdit.replace(/[^0-9]/g, '').length === 16 && typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.cariNIK === 'function') {
-          google.script.run
-            .withSuccessHandler(function(resNik) {
-              if (resNik && resNik.found && resNik.data) {
-                const bioSrv = resNik.data;
-                if (document.getElementById("edit_idUnik")?.value === (r[0] || "")) {
-                  const elEditT = document.getElementById("edit_tanggalLahir");
-                  const elEditTmp = document.getElementById("edit_tempatLahir");
-                  if (elEditT && !elEditT.value && bioSrv.tanggalLahir) elEditT.value = normalisasiTanggalISO_(bioSrv.tanggalLahir);
-                  if (elEditTmp && !elEditTmp.value && bioSrv.tempatLahir) elEditTmp.value = bioSrv.tempatLahir;
-                }
-              }
-            })
-            .cariNIK(nikCleanEdit);
+      currentKategoriRegister = katRow;
+      if (typeof setModeRegisterStandaloneSppd_ === 'function') setModeRegisterStandaloneSppd_(isSppdEditRow);
+      if (typeof syncSidebarDanJudulRegister_ === 'function') syncSidebarDanJudulRegister_(katRow);
+      showTabSafe('tab-input');
+      resetFormSurat(false, true);
+
+      window.__ACTIVE_EDIT_SURAT_META__ = {
+        idUnik: r[0] || '',
+        detailAwal: dDet,
+        statusAwal: statusUp,
+        nomorAwal: r[5] || ''
+      };
+
+      setFieldSafeReg_('f_idUnik', r[0] || '');
+      setFieldSafeReg_('f_barisBooking', '');
+      setFieldSafeReg_('f_noUrut', noUrutClean);
+      setFieldSafeReg_('f_tglSurat', normalisasiTanggalISO_(r[3]) || new Date().toISOString().slice(0, 10));
+      setFieldSafeReg_('f_thn', r[9] || (r[3] ? String(r[3]).slice(0, 4) : new Date().getFullYear()));
+      const kodeIdxEdit = String(r[4] || (isSppdEditRow ? "094" : "470")).replace(/^'/, "").trim();
+      setFieldSafeReg_('f_indexsurat', kodeIdxEdit);
+
+      const selJenis = document.getElementById('selectSurat');
+      if (selJenis) {
+        let jTarget = extraOpts.forceJenis || r[21] || (isSppdEditRow ? 'SPPD' : 'DOMISILI');
+        if (typeof normalisasiJenisSuratCetak_ === 'function') {
+          const jNorm = normalisasiJenisSuratCetak_(jTarget);
+          if (jNorm) jTarget = jNorm;
+        }
+        const optJ = Array.from(selJenis.options).find(o => o.value === jTarget) ||
+          Array.from(selJenis.options).find(o => o.value.toUpperCase() === String(jTarget).toUpperCase().trim());
+        if (optJ) {
+          selJenis.value = optJ.value;
+        } else if (String(jTarget).trim()) {
+          const optCustom = document.createElement('option');
+          optCustom.value = String(jTarget).trim();
+          optCustom.text = String(jTarget).trim();
+          selJenis.add(optCustom);
+          selJenis.value = optCustom.value;
         }
       }
-      document.getElementById("edit_tempatLahir").value = editTmpLhr;
-      document.getElementById("edit_tanggalLahir").value = editTglLhrIso;
-      document.getElementById("edit_jeniskelamin").value = r[13] || "LAKI-LAKI";
-      document.getElementById("edit_agama").value = r[14] || "ISLAM";
-      const elEditPek = document.getElementById("edit_pekerjaan");
-      if (elEditPek) {
-        if (elEditPek.tagName === 'SELECT' && elEditPek.options.length === 0 && typeof DAFTAR_90_PEKERJAAN !== 'undefined') {
-          elEditPek.innerHTML = DAFTAR_90_PEKERJAAN.map((p, idx) => ('<option value="' + (p) + '">' + (idx + 1) + ' - ' + (p) + '</option>')).join('');
+      if (typeof handleJenisSuratDinamisChange === 'function') handleJenisSuratDinamisChange();
+      // Pulihkan kode indeks tersimpan karena handleJenisSuratDinamisChange dapat mengisi kode default template
+      if (kodeIdxEdit) setFieldSafeReg_('f_indexsurat', kodeIdxEdit);
+
+      window.__BOOKING_TARGET_KATEGORI__ = (typeof resolveKategoriAktifRegisterForm_ === 'function')
+        ? resolveKategoriAktifRegisterForm_()
+        : katRow;
+
+      const jenisNow = String(selJenis?.value || '').toUpperCase().trim();
+      const isTanpaBiodataEdit = (jenisNow === 'SURAT_TUGAS' || jenisNow === 'SPPD');
+      if (!isTanpaBiodataEdit) {
+        const rawNik = String(r[6] || '').replace(/^'/, '').trim();
+        const rawNama = String(r[8] || '').trim();
+        if (rawNik) {
+          setFieldSafeReg_('f_nik', rawNik);
+          setFieldSafeReg_('nikInput', rawNik);
         }
-        const pekVal = String(r[16] || "").trim();
-        if (elEditPek.tagName === 'SELECT') {
-          let matched = false;
-          if (typeof setSelectValueTolerant_ === 'function') {
-            setSelectValueTolerant_('edit_pekerjaan', pekVal);
-            matched = (elEditPek.value && pekVal && elEditPek.value.toUpperCase() === pekVal.toUpperCase());
+        if (rawNama && (!isBooked || rawNama.toUpperCase() !== 'SEDANG DIBUAT...')) {
+          setFieldSafeReg_('f_nama', rawNama);
+        }
+        const rawNkk = String(r[7] || dDet.nkk || '').replace(/^'/, '').trim();
+        if (rawNkk) setFieldSafeReg_('f_nkk', rawNkk);
+
+        let editTmpLhr = String(r[11] || '').trim();
+        let editTglLhrIso = normalisasiTanggalISO_(r[12]);
+        if (rawNik && (!editTglLhrIso || !editTmpLhr) && typeof cariBiodataNikLokal_ === 'function') {
+          const bioEditLok = cariBiodataNikLokal_(rawNik);
+          if (bioEditLok) {
+            if (!editTmpLhr && bioEditLok.tempatLahir) editTmpLhr = bioEditLok.tempatLahir;
+            if (!editTglLhrIso && bioEditLok.tanggalLahir) editTglLhrIso = normalisasiTanggalISO_(bioEditLok.tanggalLahir);
           }
-          if (!matched && pekVal) {
-            const exists = Array.from(elEditPek.options).find(o => o.value.toUpperCase() === pekVal.toUpperCase());
-            if (exists) {
-              elEditPek.value = exists.value;
+        }
+        setFieldSafeReg_('f_tempatLahir', editTmpLhr);
+        setFieldSafeReg_('f_tanggalLahir', editTglLhrIso);
+        if ((!editTglLhrIso || !editTmpLhr) && rawNik.replace(/[^0-9]/g, '').length === 16 && typeof autoIsiBiodataDariNikInput_ === 'function') {
+          autoIsiBiodataDariNikInput_(rawNik, true);
+        }
+        if (r[13]) {
+          const jkUp = String(r[13]).toUpperCase().trim();
+          setFieldSafeReg_('f_jeniskelamin', jkUp.indexOf('P') !== -1 ? 'PEREMPUAN' : 'LAKI-LAKI');
+        }
+        if (r[14]) {
+          const elAgm = document.getElementById('f_agama');
+          const agUp = String(r[14]).toUpperCase().trim();
+          if (elAgm && Array.from(elAgm.options).some(o => o.value === agUp)) elAgm.value = agUp;
+        }
+        if (r[15]) {
+          const elPdd = document.getElementById('f_pddk');
+          const pdUp = String(r[15]).toUpperCase().trim();
+          const mPdd = elPdd && Array.from(elPdd.options).find(o => o.value.toUpperCase() === pdUp);
+          if (mPdd) elPdd.value = mPdd.value;
+        }
+        if (r[16] && typeof setSelectValueTolerant_ === 'function') {
+          setSelectValueTolerant_('f_pekerjaan', r[16]);
+        }
+        if (dDet.status_kawin && typeof setSelectValueTolerant_ === 'function') {
+          setSelectValueTolerant_('f_statuskawin', dDet.status_kawin);
+        }
+        setFieldSafeReg_('f_namaAyah', dDet.nama_ayah || '');
+        setFieldSafeReg_('f_namaIbu', dDet.nama_ibu || '');
+        setFieldSafeReg_('f_namaOrangTua', dDet.nama_orang_tua || (typeof formatNamaOrangTuaRegister_ === 'function' ? formatNamaOrangTuaRegister_(dDet.nama_ayah || '', dDet.nama_ibu || '') : ''));
+        setFieldSafeReg_('f_alamat', r[17] || '');
+        setFieldSafeReg_('f_rt', String(r[18] || '').replace(/^'/, '').trim());
+        setFieldSafeReg_('f_rw', String(r[19] || '').replace(/^'/, '').trim());
+        if (r[20]) {
+          const selKw = document.getElementById('f_katWarga');
+          const kwVal = String(r[20]).trim();
+          if (selKw) {
+            const matchKw = Array.from(selKw.options).find(o => o.value.toUpperCase() === kwVal.toUpperCase());
+            if (matchKw) {
+              selKw.value = matchKw.value;
             } else {
-              const opt = document.createElement('option');
-              opt.value = pekVal;
-              opt.text = pekVal;
-              elEditPek.add(opt, 0);
-              elEditPek.value = pekVal;
+              const optKw = document.createElement('option');
+              optKw.value = kwVal;
+              optKw.text = kwVal;
+              selKw.add(optKw);
+              selKw.value = kwVal;
             }
           }
-        } else {
-          elEditPek.value = pekVal;
         }
       }
-      document.getElementById("edit_alamat").value = r[17] || "";
-      document.getElementById("edit_rt").value = String(r[18] || "").replace(/^'/, "");
-      document.getElementById("edit_rw").value = String(r[19] || "").replace(/^'/, "");
-      document.getElementById("edit_jenisSurat").value = r[21] || (isBooked ? (isSppdEditRow ? "SPPD" : "DOMISILI") : "");
 
-      const selStatus = document.getElementById("edit_status");
-      if (selStatus) {
-        let optMatch = Array.from(selStatus.options).find(o => o.value.toUpperCase() === statusUp);
-        if (!optMatch && statusRaw) {
-          const optNew = document.createElement("option");
-          optNew.value = statusRaw;
-          optNew.text = statusRaw;
-          selStatus.add(optNew);
-          optMatch = optNew;
+      setFieldSafeReg_('f_peruntukkan', r[22] || (jenisNow === 'SPPD' ? (dDet.sppd_maksud || '') : ''));
+      if (dDet.penandatangan) setFieldSafeReg_('f_penandatangan', dDet.penandatangan);
+      if (typeof syncNamaPenandatanganSurat_ === 'function') syncNamaPenandatanganSurat_(!dDet.nama_penandatangan);
+      if (dDet.nama_penandatangan) setFieldSafeReg_('f_nama_penandatangan', dDet.nama_penandatangan);
+
+      applyExtraFieldsFromDetail_(jenisNow, dDet);
+
+      if (r[5] && (!isBooked || String(r[5]).toUpperCase().indexOf('BOOKING') === -1)) {
+        setFieldSafeReg_('f_nomorSuratLengkap', r[5]);
+      } else if (typeof updateNomorSuratVisual === 'function') {
+        updateNomorSuratVisual();
+      }
+
+      const btn = document.getElementById('btnBooking');
+      if (btn) {
+        btn.innerHTML = isBooked
+          ? ('<i class="fas fa-lock"></i> Ter-Booking #' + noUrutClean)
+          : ('<i class="fas fa-edit"></i> Mode Edit #' + noUrutClean);
+        btn.className = isBooked ? 'btn btn-success' : 'btn btn-warning text-dark';
+        btn.disabled = true;
+      }
+
+      const isPermohonanWarga = String(r[20] || '').toUpperCase().includes('PERMOHONAN') || String(dDet.sumber_pengajuan || '').toUpperCase() === 'PORTAL_WARGA';
+      setEditModeFormBannerUi_(true, {
+        idUnik: r[0] || '',
+        nomorLabel: (r[5] && String(r[5]).toUpperCase().indexOf('BOOKING') === -1) ? r[5] : ('No. Urut #' + noUrutClean + ' (' + katRow + ')'),
+        asalLabel: isBooked ? 'BOOKING NOMOR' : (isPermohonanWarga ? 'PERMOHONAN PORTAL' : ''),
+        statusValue: isBooked ? 'AKTIF' : statusRaw
+      });
+
+      try {
+        const formBox = document.getElementById('tab-input') || document.getElementById('mainForm');
+        if (formBox && typeof formBox.scrollIntoView === 'function') {
+          formBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-        selStatus.value = optMatch ? optMatch.value : "AKTIF";
-      }
+      } catch (eScr) {}
 
-      const bannerBook = document.getElementById("edit_booking_banner");
-      const lblBook = document.getElementById("edit_booking_no_urut_lbl");
-      if (bannerBook) {
-        bannerBook.classList.toggle("d-none", !isBooked);
-        bannerBook.classList.toggle("d-flex", isBooked);
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'info',
+          title: extraOpts.toastTitle || ('Mode Edit: ' + (selJenis?.options[selJenis.selectedIndex]?.text || jenisNow)),
+          text: extraOpts.toastText || 'Tampilan edit telah disesuaikan dengan form inputan surat.',
+          timer: 2600,
+          showConfirmButton: false
+        });
       }
-      if (lblBook) lblBook.innerText = "No. Urut " + (noUrutClean || "-");
+    }
 
-      const dDet = parseDetailKhusus(r[23]);
-      const jenisEditUp = String(r[21] || "").toUpperCase().trim();
-      const katEditUp = String(r[2] || "").toUpperCase().trim();
-      const isTanpaBiodataEdit = (jenisEditUp === "SURAT_TUGAS" || jenisEditUp === "SPPD" || katEditUp.indexOf("TUGAS") !== -1 || katEditUp.indexOf("SPPD") !== -1 || !!dDet.tugas_nama || !!dDet.sppd_pegawai_nama);
-      const editGrpBio = document.getElementById("edit_group_biodata_pemohon");
-      if (editGrpBio) editGrpBio.classList.toggle("d-none", isTanpaBiodataEdit);
-      const editNamaEl = document.getElementById("edit_nama");
-      if (editNamaEl) editNamaEl.required = !isTanpaBiodataEdit;
-      const isAdmindukEdit = (jenisEditUp === "ADMINDUK" || katEditUp.indexOf("ADMINDUK") !== -1 || !!dDet.adminduk_jenis);
-      const bannerAdm = document.getElementById("edit_adminduk_full_banner");
-      if (bannerAdm) {
-        bannerAdm.classList.toggle("d-none", !isAdmindukEdit);
-        bannerAdm.classList.toggle("d-flex", isAdmindukEdit);
-      }
-
-      const elPeruntukkan = document.getElementById("edit_peruntukkan");
-      if (elPeruntukkan) elPeruntukkan.value = r[22] || "";
-      const editGrpPerunt = document.getElementById("edit_group_peruntukkan");
-      if (editGrpPerunt) editGrpPerunt.classList.toggle("d-none", isAdmindukEdit);
-      const editGrpTtd = document.getElementById("edit_group_penandatangan");
-      if (editGrpTtd) editGrpTtd.classList.toggle("d-none", isAdmindukEdit);
-      document.getElementById("edit_detail_khusus").value = (r[23] && r[23] !== "-") ? r[23] : "";
-      const nowaEl = document.getElementById("edit_nowa");
-      if (nowaEl) {
-        nowaEl.value = dDet.adminduk_nowa || dDet.nib_nohp || "";
-      }
-      const editTtdEl = document.getElementById("edit_penandatangan");
-      if (editTtdEl) {
-        editTtdEl.value = dDet.penandatangan || "KEPALA_DESA";
-      }
-
-      openModalSafe("modalEditSurat");
+    function editSurat(idUnik, index) {
+      editSuratKeForm_(idUnik, index);
     }
 
     function otomatisFormatNomorSaatStatusEditBerubah_() {
@@ -40318,78 +40733,11 @@
     function lanjutkanBookingToForm_(r) {
       if (!r) return;
       const noUrutClean = String(r[1] || "").replace(/^'/, "").replace(/[^0-9]/g, "").padStart(3, "0");
-      if (r[2]) currentKategoriRegister = r[2];
-      if (typeof setModeRegisterStandaloneSppd_ === 'function') setModeRegisterStandaloneSppd_(currentKategoriRegister === 'Register SPPD');
-      if (typeof syncSidebarDanJudulRegister_ === 'function') syncSidebarDanJudulRegister_(currentKategoriRegister);
-      showTabSafe('tab-input');
-      resetFormSurat(false, true);
-
-      const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
-      setV('f_idUnik', r[0] || '');
-      setV('f_barisBooking', '');
-      setV('f_noUrut', noUrutClean);
-      setV('f_tglSurat', normalisasiTanggalISO_(r[3]) || new Date().toISOString().slice(0, 10));
-      setV('f_thn', r[9] || new Date().getFullYear());
-      if (r[4] && String(r[4]).replace(/^'/, '').trim()) setV('f_indexsurat', String(r[4]).replace(/^'/, '').trim());
-
-      const selJenis = document.getElementById('selectSurat');
-      if (selJenis && r[21]) {
-        const jNorm = (typeof normalisasiJenisSuratCetak_ === 'function') ? normalisasiJenisSuratCetak_(r[21]) : r[21];
-        if (Array.from(selJenis.options).some(o => o.value === jNorm)) {
-          selJenis.value = jNorm;
-        }
-      }
-      if (typeof handleJenisSuratDinamisChange === 'function') handleJenisSuratDinamisChange();
-      window.__BOOKING_TARGET_KATEGORI__ = (typeof resolveKategoriAktifRegisterForm_ === 'function')
-        ? resolveKategoriAktifRegisterForm_()
-        : (currentKategoriRegister || 'Register Surat Keterangan');
-
-      const jenisBookNow = String(selJenis?.value || '').trim().toUpperCase();
-      const isTanpaBiodataBook = (jenisBookNow === 'SURAT_TUGAS' || jenisBookNow === 'SPPD');
-      if (!isTanpaBiodataBook) {
-        const rawNik = String(r[6] || '').replace(/^'/, '').trim();
-        const rawNama = String(r[8] || '').trim();
-        if (rawNik) {
-          setV('f_nik', rawNik);
-          setV('nikInput', rawNik);
-        }
-        if (rawNama && rawNama.toUpperCase() !== 'SEDANG DIBUAT...') setV('f_nama', rawNama);
-        if (r[7]) setV('f_nkk', String(r[7]).replace(/^'/, '').trim());
-        if (r[11]) setV('f_tempatLahir', r[11]);
-        if (r[12]) setV('f_tanggalLahir', normalisasiTanggalISO_(r[12]));
-        if ((!r[12] || !r[11]) && rawNik.replace(/[^0-9]/g, '').length === 16) {
-          autoIsiBiodataDariNikInput_(rawNik, true);
-        }
-        if (r[13]) setV('f_jeniskelamin', r[13]);
-        if (r[14]) setV('f_agama', r[14]);
-        if (r[15]) setV('f_pddk', r[15]);
-        if (r[16] && typeof setSelectValueTolerant_ === 'function') setSelectValueTolerant_('f_pekerjaan', r[16]);
-        if (r[17]) setV('f_alamat', r[17]);
-        if (r[18]) setV('f_rt', String(r[18]).replace(/^'/, '').trim());
-        if (r[19]) setV('f_rw', String(r[19]).replace(/^'/, '').trim());
-        if (r[20]) setV('f_katWarga', r[20]);
-      }
-      if (r[22]) setV('f_peruntukkan', r[22]);
-
-      const btn = document.getElementById("btnBooking");
-      if (btn) {
-        btn.innerHTML = ('<i class="fas fa-lock"></i> Ter-Booking #' + (noUrutClean));
-        btn.className = "btn btn-success";
-        btn.disabled = true;
-      }
-      if (typeof updateNomorSuratVisual === 'function') updateNomorSuratVisual();
-
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          toast: true,
-          position: 'top-end',
-          icon: 'info',
-          title: ('Booking #' + (noUrutClean) + ' dimuat ke Form Entry'),
-          text: 'Silakan lengkapi data pemohon lalu klik Simpan Arsip atau Simpan & Cetak Surat.',
-          timer: 3200,
-          showConfirmButton: false
-        });
-      }
+      editSuratKeForm_(r[0] || '', null, {
+        rowOverride: r,
+        toastTitle: 'Booking #' + noUrutClean + ' dimuat ke Form Entry',
+        toastText: 'Silakan lengkapi data pemohon lalu klik Simpan Perubahan atau Simpan & Cetak.'
+      });
     }
 
     function lanjutkanBookingKeForm(idUnik, index) {
@@ -41567,6 +41915,13 @@
       const targetEl = document.getElementById('f_nomorSuratLengkap');
       if (!targetEl) return;
 
+      const idActive = document.getElementById('f_idUnik')?.value?.trim() || '';
+      const stEdit = String(document.getElementById('f_statusSurat_edit')?.value || '').toUpperCase().trim();
+      if (idActive && stEdit === 'BOOKED') {
+        targetEl.value = 'STATUS: BOOKING';
+        return;
+      }
+
       const idx = (idxEl ? idxEl.value.trim() : "") || "470";
       let noUrut = noEl ? noEl.value.trim() : "";
       const thn = (thnEl ? thnEl.value.trim() : "") || new Date().getFullYear();
@@ -41662,6 +42017,9 @@
       window.__ADM_SYARAT_LOCAL_B64__ = {};
       window.__ADM_UTAMA_LOCAL_B64__ = null;
       window.__ADM_SYARAT_UPLOADING_COUNT__ = 0;
+      window.__ACTIVE_EDIT_SURAT_META__ = null;
+      window.__ACTIVE_EDIT_BOOKING_ROW__ = null;
+      setEditModeFormBannerUi_(false);
       const form = document.getElementById("mainForm");
       if (form) form.reset();
       ['f_idUnik', 'f_barisBooking', 'f_noUrut', 'nikInput', 'f_namaAyah', 'f_namaIbu', 'f_namaOrangTua'].forEach(fid => {
@@ -41726,9 +42084,25 @@
       const jenisVal = (document.getElementById("selectSurat")?.value || "DOMISILI").trim();
 
       // Kumpulkan field tambahan dinamis terlebih dahulu agar bisa melengkapi keperluan/nama otomatis
-      let detailObj = { metode_ttd: 'manual' };
+      const idUnikEditing = (document.getElementById("f_idUnik")?.value || "").trim();
+      const editMeta = (idUnikEditing && window.__ACTIVE_EDIT_SURAT_META__ && window.__ACTIVE_EDIT_SURAT_META__.idUnik === idUnikEditing)
+        ? window.__ACTIVE_EDIT_SURAT_META__
+        : null;
+      let detailObj = {};
+      if (editMeta && editMeta.detailAwal && typeof editMeta.detailAwal === 'object') {
+        Object.keys(editMeta.detailAwal).forEach(k => {
+          const skipControlled = ['metode_ttd', 'status_kawin', 'nama_ayah', 'nama_ibu', 'nama_orang_tua', 'penandatangan', 'nama_penandatangan'].includes(k);
+          if (!skipControlled && !document.querySelector('#extraFields [name="' + k + '"]')) {
+            detailObj[k] = editMeta.detailAwal[k];
+          }
+        });
+      }
+      detailObj.metode_ttd = 'manual';
       document.querySelectorAll('#extraFields input, #extraFields select, #extraFields textarea').forEach(inp => {
-        if (inp.name && inp.value && inp.value.trim() !== '') {
+        if (!inp.name) return;
+        if (inp.type === 'checkbox') {
+          if (inp.checked) detailObj[inp.name] = inp.value || 'YA';
+        } else if (inp.type !== 'file' && inp.value && inp.value.trim() !== '') {
           detailObj[inp.name] = inp.value.trim();
         }
       });
@@ -41863,8 +42237,14 @@
           ? (detailObj.tugas_tempat || idnKrmSrt_.desaTitle)
           : (detailObj.sppd_tempat_tujuan || detailObj.sppd_tempat_berangkat || idnKrmSrt_.desaTitle);
 
+        let statusEditSend = 'AKTIF';
+        if (idUnikEditing) {
+          const stEditEl = document.getElementById("f_statusSurat_edit");
+          statusEditSend = (stEditEl && stEditEl.value) ? stEditEl.value : 'AKTIF';
+        }
+
         let data = {
-          idUnik: document.getElementById("f_idUnik")?.value || "",
+          idUnik: idUnikEditing,
           barisBooking: document.getElementById("f_barisBooking")?.value || "",
           noUrut: document.getElementById("f_noUrut")?.value || "",
           thn: document.getElementById("f_thn")?.value || new Date().getFullYear(),
@@ -41872,6 +42252,7 @@
           katWarga: isTanpaBiodataPemohon ? "-" : (document.getElementById("f_katWarga")?.value || "WARGA DESA"),
           kodeIndexInput: document.getElementById("f_indexsurat")?.value || "470",
           nomorSuratLengkap: document.getElementById("f_nomorSuratLengkap")?.value || "",
+          statusSurat: statusEditSend,
           nik: isTanpaBiodataPemohon ? "" : (document.getElementById("f_nik")?.value || "-").trim(),
           nkk: isTanpaBiodataPemohon ? "" : (document.getElementById("f_nkk")?.value || "").trim(),
           nama: isTanpaBiodataPemohon ? namaTanpaBiodata : (document.getElementById("f_nama")?.value || "").trim(),
@@ -41911,7 +42292,7 @@
           const idFin = (resObj && resObj.idUnik) ? resObj.idUnik : (data.idUnik || ("ID-" + Date.now() + "-" + Math.floor(100 + Math.random() * 899)));
           return [
             idFin, noUrutFin, data.kategori, data.tglSurat, data.kodeIndexInput, noLengkapFin,
-            data.nik, data.nkk, data.nama, data.thn, "AKTIF",
+            data.nik, data.nkk, data.nama, data.thn, data.statusSurat || "AKTIF",
             data.tempatLahir, data.tanggalLahir, data.jeniskelamin, data.agama,
             data.pddk, data.pekerjaan, data.alamat, data.rt, data.rw,
             data.katWarga, data.jenisSurat, data.peruntukkan, data.detail_khusus, data.masaBerlaku, ''
@@ -44196,185 +44577,19 @@
     }
 
     function editSppdKeForm_(idUnik, index) {
-      const r = findSuratRowByIdOrIndex_(idUnik, index);
-      if (!r) { Swal.fire("Error", "Data SPPD tidak ditemukan.", "error"); return; }
-
-      currentKategoriRegister = 'Register SPPD';
-      if (typeof setModeRegisterStandaloneSppd_ === 'function') setModeRegisterStandaloneSppd_(true);
-      if (typeof syncSidebarDanJudulRegister_ === 'function') syncSidebarDanJudulRegister_('Register SPPD');
-      showTabSafe('tab-input');
-      resetFormSurat(false, true);
-
-      const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
-      const noUrutClean = String(r[1] || '').replace(/^'/, '').trim();
-      setV('f_idUnik', r[0] || '');
-      setV('f_noUrut', noUrutClean);
-      setV('f_tglSurat', normalisasiTanggalISO_(r[3]) || new Date().toISOString().slice(0, 10));
-      setV('f_thn', r[9] || new Date().getFullYear());
-      if (r[4] && String(r[4]).replace(/^'/, '').trim()) setV('f_indexsurat', String(r[4]).replace(/^'/, '').trim());
-      if (r[5]) setV('f_nomorSuratLengkap', r[5]);
-
-      const selJenis = document.getElementById('selectSurat');
-      if (selJenis) selJenis.value = 'SPPD';
-      if (typeof handleJenisSuratDinamisChange === 'function') handleJenisSuratDinamisChange();
-      if (typeof syncNamaPenandatanganSurat_ === 'function') syncNamaPenandatanganSurat_(true);
-
-      const d = parseDetailKhusus(r[23]);
-      setV('f_peruntukkan', r[22] || d.sppd_maksud || '');
-
-      if (d.penandatangan) setV('f_penandatangan', d.penandatangan);
-      if (typeof syncNamaPenandatanganSurat_ === 'function') syncNamaPenandatanganSurat_(!d.nama_penandatangan);
-      if (d.nama_penandatangan) setV('f_nama_penandatangan', d.nama_penandatangan);
-
-      document.querySelectorAll('#extraFields input, #extraFields select, #extraFields textarea').forEach(el => {
-        if (el.type === 'file') return;
-        const k = el.name || el.id;
-        if (k && d[k] !== undefined && d[k] !== null && d[k] !== '') {
-          el.value = d[k];
-        }
+      editSuratKeForm_(idUnik, index, {
+        forceJenis: 'SPPD',
+        toastTitle: 'Data SPPD, Notulen & 4 Foto Dimuat',
+        toastText: 'Silakan perbarui isian atau foto lalu klik Simpan Perubahan atau Simpan Perubahan & Cetak.'
       });
-
-      [1, 2, 3, 4].forEach(n => {
-        const rawUrl = d['sppd_foto_' + n] || d['hidden_sppd_foto' + n] || '';
-        const directUrl = getDirectImageUrl(rawUrl);
-        if (rawUrl && rawUrl !== '-') {
-          setV('hidden_sppd_foto' + n, rawUrl);
-          setV('hidden_sppd_foto' + n + '_name', d['sppd_foto_' + n + '_name'] || ('Foto_Kegiatan_' + n + '.jpg'));
-          const pImg = document.getElementById('preview_sppd_foto_' + n);
-          if (pImg) {
-            pImg.src = directUrl || rawUrl;
-            pImg.style.display = 'block';
-          }
-          const infoEl = document.getElementById('info_sppd_foto_' + n);
-          if (infoEl) {
-            infoEl.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Foto ' + n + ' Tersimpan</span>';
-          }
-        }
-      });
-
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          toast: true,
-          position: 'top-end',
-          icon: 'info',
-          title: 'Data SPPD, Notulen & 4 Foto Dimuat',
-          text: 'Silakan perbarui isian atau foto lalu klik Simpan Arsip atau Simpan & Cetak Surat.',
-          timer: 2600,
-          showConfirmButton: false
-        });
-      }
     }
 
     function editAdmindukKeForm_(idUnik, index) {
-      let r = null;
-      if (typeof index === 'number' && index >= 0 && dataSuratFiltered && dataSuratFiltered[index]) {
-        r = dataSuratFiltered[index];
-      } else {
-        r = dataSuratMentah.find(x => x[0] === idUnik || (x[5] && x[5] === idUnik));
-      }
-      if (!r) {
-        if (typeof Swal !== 'undefined') Swal.fire('Error', 'Data arsip Adminduk tidak ditemukan.', 'error');
-        return;
-      }
-
-      currentKategoriRegister = r[2] || 'Register Adminduk';
-      showTabSafe('tab-input');
-      resetFormSurat(false, true);
-
-      const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
-      const noUrutClean = String(r[1] || '').replace(/^'/, '').trim();
-      setV('f_idUnik', r[0] || '');
-      setV('f_noUrut', noUrutClean);
-      setV('f_tglSurat', normalisasiTanggalISO_(r[3]) || new Date().toISOString().slice(0, 10));
-      setV('f_thn', r[9] || new Date().getFullYear());
-      if (r[4] && String(r[4]).replace(/^'/, '').trim()) setV('f_indexsurat', String(r[4]).replace(/^'/, '').trim());
-      if (r[5]) setV('f_nomorSuratLengkap', r[5]);
-
-      const selJenis = document.getElementById('selectSurat');
-      if (selJenis) selJenis.value = 'ADMINDUK';
-      if (typeof handleJenisSuratDinamisChange === 'function') handleJenisSuratDinamisChange();
-      if (typeof syncNamaPenandatanganSurat_ === 'function') syncNamaPenandatanganSurat_(true);
-
-      const rawNik = String(r[6] || '').replace(/^'/, '').trim();
-      setV('f_nik', rawNik);
-      setV('nikInput', rawNik);
-      setV('f_nkk', String(r[7] || '').replace(/^'/, '').trim());
-      setV('f_nama', r[8] || '');
-      setV('f_tempatLahir', r[11] || '');
-      setV('f_tanggalLahir', normalisasiTanggalISO_(r[12]) || '');
-      if (r[13]) setV('f_jeniskelamin', r[13]);
-      if (r[14]) setV('f_agama', r[14]);
-      if (r[15]) setV('f_pddk', r[15]);
-      if (r[16] && typeof setSelectValueTolerant_ === 'function') setSelectValueTolerant_('f_pekerjaan', r[16]);
-      setV('f_alamat', r[17] || '');
-      setV('f_rt', String(r[18] || '').replace(/^'/, '').trim());
-      setV('f_rw', String(r[19] || '').replace(/^'/, '').trim());
-      if (r[20]) setV('f_katWarga', r[20]);
-      setV('f_peruntukkan', r[22] || '');
-
-      const d = parseDetailKhusus(r[23]);
-      if (d.penandatangan) setV('f_penandatangan', d.penandatangan);
-      if (typeof syncNamaPenandatanganSurat_ === 'function') syncNamaPenandatanganSurat_(!d.nama_penandatangan);
-      if (d.nama_penandatangan) setV('f_nama_penandatangan', d.nama_penandatangan);
-      if (d.adminduk_tgl_input) setV('adminduk_tgl_input', d.adminduk_tgl_input);
-      if (d.adminduk_jenis) setV('adminduk_jenis', d.adminduk_jenis);
-      if (d.adminduk_f102_kode) setV('adminduk_f102_kode', d.adminduk_f102_kode);
-      if (d.adminduk_status) setV('adminduk_status', d.adminduk_status);
-      if (d.adminduk_nowa) setV('adminduk_nowa', d.adminduk_nowa);
-      if (d.adminduk_email) setV('adminduk_email', d.adminduk_email);
-      if (d.adminduk_keterangan) setV('adminduk_keterangan', d.adminduk_keterangan);
-
-      var admF201Fields = [
-        'adm_f201_jenis_pelaporan', 'adm_f201_subjek_nik', 'adm_f201_subjek_nama',
-        'adm_f201_pelapor_nik', 'adm_f201_pelapor_nama', 'adm_f201_pelapor_nkk', 'adm_f201_pelapor_wni', 'adm_f201_pelapor_dok',
-        'adm_f201_saksi1_nik', 'adm_f201_saksi1_nama', 'adm_f201_saksi1_nkk', 'adm_f201_saksi1_wni',
-        'adm_f201_saksi2_nik', 'adm_f201_saksi2_nama', 'adm_f201_saksi2_nkk', 'adm_f201_saksi2_wni',
-        'adm_f201_ayah_nik', 'adm_f201_ayah_nama', 'adm_f201_ayah_tmp_lahir', 'adm_f201_ayah_tgl_lahir', 'adm_f201_ayah_wni',
-        'adm_f201_ibu_nik', 'adm_f201_ibu_nama', 'adm_f201_ibu_tmp_lahir', 'adm_f201_ibu_tgl_lahir', 'adm_f201_ibu_wni',
-        'adm_f201_mati_tgl', 'adm_f201_mati_hari', 'adm_f201_mati_pukul', 'adm_f201_mati_sebab',
-        'adm_f201_mati_tempat', 'adm_f201_mati_tempat_kab', 'adm_f201_mati_menerangkan'
-      ];
-      admF201Fields.forEach(function(fid) {
-        if (d[fid] !== undefined && d[fid] !== null && d[fid] !== '') setV(fid, d[fid]);
+      editSuratKeForm_(idUnik, index, {
+        forceJenis: 'ADMINDUK',
+        toastTitle: 'Data & Foto Syarat Adminduk Dimuat',
+        toastText: 'Seluruh isian Adminduk, F-2.01 & foto persyaratan siap diperbarui.'
       });
-      if (typeof togglePanelF201Adminduk_ === 'function') {
-        var shouldOpenF201 = Boolean(
-          d.adm_f201_mati_tgl || d.adm_f201_pelapor_nik || d.adm_f201_pelapor_nama ||
-          (d.adminduk_jenis && /kematian|kelahiran/i.test(String(d.adminduk_jenis)))
-        );
-        if (shouldOpenF201) togglePanelF201Adminduk_(true);
-      }
-
-      if (d.adminduk_doc_url && d.adminduk_doc_url !== '-') {
-        setV('hidden_adminduk_doc', d.adminduk_doc_url);
-        setV('hidden_adminduk_doc_name', d.adminduk_doc_name || 'Dokumen_Adminduk');
-        const pImg = document.getElementById('preview_adminduk_doc_img');
-        if (pImg) {
-          pImg.src = getDirectImageUrl(d.adminduk_doc_url);
-          pImg.style.display = 'block';
-        }
-        const infoMain = document.getElementById('info_adminduk_doc');
-        if (infoMain) {
-          infoMain.innerHTML = '<span class="badge bg-primary"><i class="fas fa-file me-1"></i> ' + escAdmHtml_(d.adminduk_doc_name || 'Dokumen Adminduk Tersimpan') + '</span>';
-        }
-        const btnDlUtm = document.getElementById('btn_dl_adminduk_utama');
-        if (btnDlUtm) btnDlUtm.style.display = 'inline-block';
-      }
-
-      const existingSyarat = parseAdmindukSyaratFotos_(d);
-      inisialisasiGridAdmindukSyarat_(existingSyarat);
-
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          toast: true,
-          position: 'top-end',
-          icon: 'info',
-          title: 'Data & Foto Syarat Adminduk Dimuat',
-          text: existingSyarat.length + ' foto persyaratan siap ditambah, diubah namanya, atau diunduh.',
-          timer: 2600,
-          showConfirmButton: false
-        });
-      }
     }
 
     function bukaModalFotoPreview(imgUrl, title, phone, nama, dlMeta) {
@@ -44603,10 +44818,9 @@
     }
 
     function extractAngkaKodeKlasifikasi_(val) {
-      return String(val === undefined || val === null ? '' : val)
-        .replace(/[^0-9.]/g, '')
-        .replace(/\.{2,}/g, '.')
-        .replace(/^\.+|\.+$/g, '');
+      const s = String(val === undefined || val === null ? '' : val).trim();
+      const m = s.match(/\d+(?:\.\d+)*/);
+      return m ? m[0] : '';
     }
 
     function skorCocokKlasifikasi_(x, tokens) {
@@ -44614,22 +44828,27 @@
       const kode = String(x.kode || '').toLowerCase().trim();
       const subkode = String(x.subkode || '').toLowerCase().trim();
       const jenis = String(x.jenis || '').toLowerCase().trim();
+      const kodeNum = extractAngkaKodeKlasifikasi_(x.kode).toLowerCase();
+      const jenisNum = extractAngkaKodeKlasifikasi_(x.jenis).toLowerCase();
+      const subkodeNum = extractAngkaKodeKlasifikasi_(x.subkode).toLowerCase();
       const subjenis = String(x.subjenis || '').toLowerCase().trim();
       const ket = String(x.ket || '').toLowerCase().trim();
       const gabungan = kode + ' ' + subkode + ' ' + jenis + ' ' + subjenis + ' ' + ket;
-      const kodeCompact = (kode + ' ' + subkode).replace(/[^a-z0-9]/g, '');
+      const kodeCompact = (kodeNum + ' ' + jenisNum + ' ' + subkodeNum + ' ' + kode + ' ' + subkode).replace(/[^a-z0-9]/g, '');
 
       let score = 0;
       for (let i = 0; i < tokens.length; i++) {
         const t = tokens[i];
         if (!t) continue;
         const tCompact = t.replace(/[^a-z0-9]/g, '');
-        const inKode = (kode && kode.includes(t)) || (subkode && subkode.includes(t)) || (tCompact && kodeCompact.includes(tCompact));
+        const inKode = (kode && kode.includes(t)) || (subkode && subkode.includes(t)) ||
+          (kodeNum && kodeNum.includes(t)) || (jenisNum && jenisNum.includes(t)) || (subkodeNum && subkodeNum.includes(t)) ||
+          (tCompact && kodeCompact.includes(tCompact));
         const inTeks = (jenis && jenis.includes(t)) || (subjenis && subjenis.includes(t)) || (ket && ket.includes(t));
         if (!inKode && !inTeks && !gabungan.includes(t)) return -1;
 
-        if (kode === t || subkode === t) score += 100;
-        else if (kode.startsWith(t) || subkode.startsWith(t)) score += 60;
+        if (kode === t || subkode === t || kodeNum === t || jenisNum === t || subkodeNum === t) score += 100;
+        else if (kode.startsWith(t) || subkode.startsWith(t) || kodeNum.startsWith(t) || subkodeNum.startsWith(t)) score += 60;
         else if (inKode) score += 35;
         if (subjenis.startsWith(t) || jenis.startsWith(t)) score += 25;
         else if (inTeks) score += 12;
@@ -44685,12 +44904,13 @@
         return;
       }
       tbody.innerHTML = pageSlice.map(item => {
-        const col1 = extractAngkaKodeKlasifikasi_(item.kode);
-        const col2 = extractAngkaKodeKlasifikasi_(item.jenis);
-        const col3 = extractAngkaKodeKlasifikasi_(item.subkode);
-        const kodePilih = escAdmHtml_(escapeJs(col3 || col2 || col1 || ''));
+        const col1Raw = String(item.kode || '').trim();
+        const col2Raw = String(item.jenis || '').trim();
+        const col3Raw = String(item.subkode || '').trim();
+        const angkaKode = extractAngkaKodeKlasifikasi_(col3Raw) || extractAngkaKodeKlasifikasi_(col2Raw) || extractAngkaKodeKlasifikasi_(col1Raw) || '';
+        const kodePilih = escAdmHtml_(escapeJs(angkaKode || col3Raw || col2Raw || col1Raw || ''));
         const labelPilih = escAdmHtml_(escapeJs(item.subjenis || item.jenis || ''));
-        return ('\n        <tr>\n          <td class="fw-bold text-success">' + escAdmHtml_(col1 || '-') + '</td>\n          <td class="fw-semibold text-secondary">' + escAdmHtml_(col2 || '-') + '</td>\n          <td class="fw-bold text-primary">' + escAdmHtml_(col3 || '-') + '</td>\n          <td>' + escAdmHtml_(item.subjenis || '-') + '</td>\n          <td class="small text-muted">' + escAdmHtml_(item.ket || '-') + '</td>\n          <td><button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="pilihKodeMasuk(\'' + kodePilih + '\', \'' + labelPilih + '\')">Pilih</button></td>\n        </tr>\n      ');
+        return ('\n        <tr>\n          <td class="fw-bold text-success">' + escAdmHtml_(col1Raw || '-') + '</td>\n          <td class="fw-semibold text-secondary">' + escAdmHtml_(col2Raw || '-') + '</td>\n          <td class="fw-bold text-primary">' + escAdmHtml_(col3Raw || '-') + '</td>\n          <td>' + escAdmHtml_(item.subjenis || '-') + '</td>\n          <td class="small text-muted">' + escAdmHtml_(item.ket || '-') + '</td>\n          <td><button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="pilihKodeMasuk(\'' + kodePilih + '\', \'' + labelPilih + '\')">Pilih</button></td>\n        </tr>\n      ');
       }).join('');
     }
 
@@ -45649,6 +45869,9 @@
     window.previewSppdDariTabel_ = previewSppdDariTabel_;
     window.inisialisasiFormSppd_ = inisialisasiFormSppd_;
     window.syncAutoSppdFields_ = syncAutoSppdFields_;
+    window.editSuratKeForm_ = editSuratKeForm_;
+    window.batalEditSuratForm_ = batalEditSuratForm_;
+    window.otomatisNomorSaatStatusFormEditBerubah_ = otomatisNomorSaatStatusFormEditBerubah_;
     window.editAdmindukDariModalEdit_ = editAdmindukDariModalEdit_;
     window.bukaModalFotoPreview = bukaModalFotoPreview;
     window.setModeInputNikAdminduk = setModeInputNikAdminduk;
@@ -85608,7 +85831,9 @@
         return;
       }
 
-      if (typeof pilihTabPortalWarga === 'function') {
+      var wrgModEl = document.getElementById('warga-module');
+      var isOnPortalWarga = !!(wrgModEl && !wrgModEl.classList.contains('d-none'));
+      if (isOnPortalWarga && typeof pilihTabPortalWarga === 'function') {
         pilihTabPortalWarga('surat');
       }
 
@@ -102412,6 +102637,7 @@ function renderTabelKiosPasar() {
     var btnSimkl = k.idSimkl
       ? '<button type="button" class="btn btn-outline-dark btn-sm" title="Preview / Cetak Kartu SIMKL (A4)" onclick="bukaModalPreviewSimkl(\'' + escPasar_(k.idSimkl) + '\')"><i class="fas fa-id-card"></i></button> '
       : '<button type="button" class="btn btn-outline-secondary btn-sm" title="Buat SIMKL Pemilik Kios" onclick="bukaModalSimklUntukKios(\'' + escPasar_(k.id) + '\')"><i class="fas fa-id-card"></i></button> ';
+    var btnKartuKios = '<button type="button" class="btn btn-outline-danger btn-sm" title="Cetak / PDF Kartu Setoran &amp; Penerimaan Kios Ini" onclick="bukaModalCetakKartuSetoranPasar(\'' + escPasar_(k.id) + '\',\'kios\')"><i class="fas fa-file-invoice"></i></button> ';
     return '<tr>'
       + '<td class="text-center">' + (idx + 1) + '</td>'
       + '<td><span class="badge bg-dark">Blok ' + escPasar_(k.blok) + '</span> <span class="fw-bold">No. ' + escPasar_(k.noKios) + '</span></td>'
@@ -102425,6 +102651,7 @@ function renderTabelKiosPasar() {
       + '<td class="text-center text-nowrap">'
       + btnLunas
       + btnSimkl
+      + btnKartuKios
       + '<button type="button" class="btn btn-outline-success btn-sm" title="Input Pembayaran Sewa" onclick="bukaModalBayarKios(\'' + escPasar_(k.id) + '\')"><i class="fas fa-money-bill-wave"></i></button> '
       + '<button type="button" class="btn btn-outline-info btn-sm" title="Riwayat Pembayaran" onclick="bukaModalRiwayatBayarKios(\'' + escPasar_(k.id) + '\')"><i class="fas fa-history"></i></button> '
       + '<button type="button" class="btn btn-outline-primary btn-sm" title="Edit Kios" onclick="bukaModalKiosPasar(\'' + escPasar_(k.id) + '\')"><i class="fas fa-edit"></i></button> '
@@ -103517,16 +103744,19 @@ function buildKopPemerintahDesaPasarHtml_() {
 }
 
 function getSpecKertasPasar_(isLandscape, extraBodyClass) {
-  var kat = (extraBodyClass === 'print-pasar-simkl') ? 'SIMKL' : (isLandscape ? 'LAPORAN' : 'KWITANSI_PASAR');
+  var isSimklOrKartu = (extraBodyClass === 'print-pasar-simkl' || extraBodyClass === 'print-pasar-simkl-kartu');
+  var kat = isSimklOrKartu ? 'SIMKL' : (isLandscape ? 'LAPORAN' : 'KWITANSI_PASAR');
   var orient = isLandscape ? 'landscape' : 'portrait';
   if (typeof getSpecKertasCetak_ === 'function') {
-    var overrideOpts = (!isLandscape && extraBodyClass !== 'print-pasar-simkl') ? { marginCss: '10mm 12mm' } : (isLandscape ? { marginCss: '8mm 10mm' } : {});
+    var overrideOpts = (!isLandscape && !isSimklOrKartu)
+      ? { marginCss: '10mm 12mm' }
+      : (isLandscape ? { marginCss: extraBodyClass === 'print-pasar-simkl-kartu' ? '7mm 8mm' : '8mm 10mm' } : {});
     return getSpecKertasCetak_(kat, orient, overrideOpts);
   }
   return {
-    paperCode: extraBodyClass === 'print-pasar-simkl' ? 'A4' : 'F4',
-    sizeCss: extraBodyClass === 'print-pasar-simkl' ? '210mm 297mm' : (isLandscape ? '330mm 215mm' : '215mm 330mm'),
-    marginCss: extraBodyClass === 'print-pasar-simkl' ? '10mm 14mm 10mm 14mm' : (isLandscape ? '8mm 10mm' : '10mm 12mm')
+    paperCode: isSimklOrKartu ? 'A4' : 'F4',
+    sizeCss: isSimklOrKartu ? (isLandscape ? '297mm 210mm' : '210mm 297mm') : (isLandscape ? '330mm 215mm' : '215mm 330mm'),
+    marginCss: extraBodyClass === 'print-pasar-simkl-kartu' ? '7mm 8mm' : (extraBodyClass === 'print-pasar-simkl' ? '10mm 14mm 10mm 14mm' : (isLandscape ? '8mm 10mm' : '10mm 12mm'))
   };
 }
 
@@ -103535,7 +103765,8 @@ function cetakDokumenPasarHtml_(htmlContent, isLandscape, extraBodyClass) {
   var body = document.getElementById('psr_print_body');
   if (!area || !body) return;
   body.innerHTML = htmlContent;
-  var kat = (extraBodyClass === 'print-pasar-simkl') ? 'SIMKL' : (isLandscape ? 'LAPORAN' : 'KWITANSI_PASAR');
+  var isSimklOrKartu = (extraBodyClass === 'print-pasar-simkl' || extraBodyClass === 'print-pasar-simkl-kartu');
+  var kat = isSimklOrKartu ? 'SIMKL' : (isLandscape ? 'LAPORAN' : 'KWITANSI_PASAR');
   var orient = isLandscape ? 'landscape' : 'portrait';
   var classes = ['print-pasar-mode'];
   if (isLandscape) classes.push('print-pasar-landscape');
@@ -103544,6 +103775,9 @@ function cetakDokumenPasarHtml_(htmlContent, isLandscape, extraBodyClass) {
   var extraCss = (extraBodyClass === 'print-pasar-simkl' && specPasar.paperCode === 'F4')
     ? '.simkl-a4-sheet { width: 100% !important; min-height: 298mm !important; }'
     : '';
+  if (extraBodyClass === 'print-pasar-simkl-kartu') {
+    extraCss += ' .simkl-kartu-sheet { width: 100% !important; min-height: 0 !important; padding: 0 !important; }';
+  }
   if (typeof rsmJalankanPrintAman_ === 'function') {
     rsmJalankanPrintAman_(classes, kat, orient, {
       marginCss: specPasar.marginCss,
@@ -103569,7 +103803,7 @@ function unduhPdfPasarViaServer_(htmlContent, fileName, titleText, isLandscape, 
   var spec = getSpecKertasPasar_(isLandscape, extraBodyClass);
   var cleanName = String(fileName || 'Dokumen_Pasar.pdf').replace(/[^a-zA-Z0-9._-]+/g, '_');
   if (!/\.pdf$/i.test(cleanName)) cleanName += '.pdf';
-  var katDoc = (extraBodyClass === 'print-pasar-simkl') ? 'SIMKL' : (isLandscape ? 'LAPORAN' : 'KWITANSI_PASAR');
+  var katDoc = (extraBodyClass === 'print-pasar-simkl' || extraBodyClass === 'print-pasar-simkl-kartu') ? 'SIMKL' : (isLandscape ? 'LAPORAN' : 'KWITANSI_PASAR');
 
   var fallbackPasarPdfSrv_ = function () {
     var canRpc = (typeof window.rsmRpcRun_ === 'function') || (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.buatPdfPasarSipadesServer === 'function');
@@ -103583,6 +103817,10 @@ function unduhPdfPasarViaServer_(htmlContent, fileName, titleText, isLandscape, 
         + 'table.simkl-noborder,table.simkl-noborder th,table.simkl-noborder td{border:none!important;}'
         + 'table.simkl-pengesahan-grid{width:100%;border-collapse:collapse;}'
         + 'table.simkl-pengesahan-grid th,table.simkl-pengesahan-grid td{border:1px solid #000!important;padding:4px 8px;vertical-align:top;}'
+        + 'table.simkl-kartu-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.2pt;}'
+        + 'table.simkl-kartu-table th,table.simkl-kartu-table td{border:1px solid #000!important;padding:2.2px 4px;}'
+        + 'table.simkl-kartu-table th{text-align:center;font-weight:700;line-height:1.15;}'
+        + '.simkl-kartu-box{border:1.2px solid #000;padding:3.5mm 4.5mm;background:#fff;}'
         + '.simkl-slot-box{display:flex;flex-direction:column;justify-content:space-between;height:41mm;overflow:hidden;}'
         + 'table.psr-table{width:100%;border-collapse:collapse;}table.psr-table th,table.psr-table td{border:1px solid #000;padding:4px 6px;}'
         + '<' + '/style><' + '/head><' + 'body>' + htmlContent + '<' + '/body><' + '/html>';
@@ -103958,8 +104196,9 @@ function renderTabelSimklPasar() {
       + '<div class="mt-1">' + (lunasYrTags || '<small class="text-muted">Belum ada tahun lunas</small>') + ' <span class="badge bg-info text-dark" style="font-size:0.65rem;">' + jmlSlotIsi + '/10 Pengesahan</span></div>'
       + '</td>'
       + '<td class="text-center text-nowrap">'
-      + '<button type="button" class="btn btn-dark btn-sm fw-bold" title="Preview A4 Depan-Belakang" onclick="bukaModalPreviewSimkl(\'' + escPasar_(s.id) + '\')"><i class="fas fa-eye me-1"></i>A4</button> '
+      + '<button type="button" class="btn btn-dark btn-sm fw-bold" title="Preview A4 Depan-Belakang &amp; Kartu Setoran" onclick="bukaModalPreviewSimkl(\'' + escPasar_(s.id) + '\')"><i class="fas fa-eye me-1"></i>A4</button> '
       + '<button type="button" class="btn btn-success btn-sm fw-bold" title="Cetak Langsung A4 Depan-Belakang" onclick="cetakSimklA4_(\'' + escPasar_(s.id) + '\',\'duplex\')"><i class="fas fa-print"></i></button> '
+      + '<button type="button" class="btn btn-outline-danger btn-sm fw-bold" title="Cetak / PDF Kartu Setoran &amp; Penerimaan Kios/Los" onclick="bukaModalCetakKartuSetoranPasar(\'' + escPasar_(s.id) + '\',\'simkl\')"><i class="fas fa-file-invoice"></i></button> '
       + btnBayar
       + '<button type="button" class="btn btn-outline-warning text-dark btn-sm" title="Perubahan Pengguna / Balik Nama SIMKL" onclick="bukaModalPerubahanPenggunaSimkl_(\'' + escPasar_(s.id) + '\')"><i class="fas fa-exchange-alt"></i></button> '
       + '<button type="button" class="btn btn-outline-primary btn-sm" title="Edit SIMKL" onclick="bukaModalSimklPasar(\'' + escPasar_(s.id) + '\')"><i class="fas fa-edit"></i></button> '
@@ -104615,6 +104854,8 @@ function buildSimklPrintHtml_(s, mode) {
   var m = String(mode || 'duplex').toLowerCase();
   if (m === 'front') return buildSimklHalamanDepanHtml_(s);
   if (m === 'back') return buildSimklHalamanBelakangHtml_(s, true);
+  if (m === 'kartu') return buildKartuSetoranSheetHtml_(s, '', false);
+  if (m === 'paket') return buildSimklHalamanDepanHtml_(s) + buildSimklHalamanBelakangHtml_(s, false) + buildKartuSetoranSheetHtml_(s, '', true);
   return buildSimklHalamanDepanHtml_(s) + buildSimklHalamanBelakangHtml_(s, false);
 }
 
@@ -104629,11 +104870,15 @@ function bukaModalPreviewSimkl(idSimkl) {
   if (stage) {
     stage.innerHTML =
       '<div class="simkl-preview-scroll w-100"><div class="simkl-page-label">HALAMAN 1 (DEPAN — UKURAN ' + escPasar_(paperTag) + ')</div>' + buildSimklHalamanDepanHtml_(s) + '</div>'
-      + '<div class="simkl-preview-scroll w-100"><div class="simkl-page-label">HALAMAN 2 (BELAKANG / LEMBAR PENGESAHAN PERTAHUN — UKURAN ' + escPasar_(paperTag) + ')</div>' + buildSimklHalamanBelakangHtml_(s, true) + '</div>';
+      + '<div class="simkl-preview-scroll w-100"><div class="simkl-page-label">HALAMAN 2 (BELAKANG / LEMBAR PENGESAHAN PERTAHUN — UKURAN ' + escPasar_(paperTag) + ')</div>' + buildSimklHalamanBelakangHtml_(s, true) + '</div>'
+      + '<div class="simkl-preview-scroll w-100"><div class="simkl-page-label">HALAMAN 3 (KARTU SETORAN &amp; PENERIMAAN KONTRAK KIOS/LOS — LANDSCAPE ' + escPasar_(paperTag) + ')</div>' + buildKartuSetoranSheetHtml_(s, '', false) + '</div>';
     if (paperTag === 'F4') {
-      stage.querySelectorAll('.simkl-a4-sheet').forEach(function (sh) {
+      stage.querySelectorAll('.simkl-a4-sheet:not(.simkl-landscape-sheet)').forEach(function (sh) {
         sh.style.width = '215mm';
         sh.style.minHeight = '329mm';
+      });
+      stage.querySelectorAll('.simkl-kartu-sheet').forEach(function (sh) {
+        sh.style.width = '330mm';
       });
     }
   }
@@ -104916,6 +105161,421 @@ function simpanPerubahanPenggunaSimklUI() {
   });
 }
 window.simpanPerubahanPenggunaSimklUI = simpanPerubahanPenggunaSimklUI;
+
+// ============================================================================
+// FORM KARTU SETORAN & PENERIMAAN KONTRAK KIOS/LOS (TERSINKRON SIMKL)
+// ============================================================================
+function getActiveTahunKartuSetoranPasar_(tahunOpt) {
+  var t = String(tahunOpt || '').trim();
+  if (t && t !== 'SEMUA') return t;
+  var inpT = document.getElementById('psr_kartu_tahun')?.value || '';
+  if (inpT && inpT.trim()) return inpT.trim();
+  var thBundle = String((dataPasarBundle && dataPasarBundle.tahunAktif) || '').trim();
+  if (thBundle && thBundle !== 'SEMUA') return thBundle;
+  return String(new Date().getFullYear());
+}
+
+function resolveDataKartuSetoranKios_(idOrRec, sourceType, tahunOpt) {
+  var tahunFinal = getActiveTahunKartuSetoranPasar_(tahunOpt);
+  if (idOrRec && typeof idOrRec === 'object') {
+    var obj = idOrRec;
+    var simklMatch = obj.noSimkl ? obj : null;
+    var kiosMatch = null;
+    var listS = (dataPasarBundle && Array.isArray(dataPasarBundle.simklList)) ? dataPasarBundle.simklList : [];
+    var listK = (dataPasarBundle && Array.isArray(dataPasarBundle.kiosList)) ? dataPasarBundle.kiosList : [];
+    if (obj.idSimkl) {
+      simklMatch = listS.find(function (x) { return x.id === obj.idSimkl; }) || simklMatch;
+    } else if (obj.id && !obj.idKios && !simklMatch) {
+      simklMatch = listS.find(function (x) { return x.id === obj.id || x.idKios === obj.id; }) || null;
+    }
+    if (obj.idKios) {
+      kiosMatch = listK.find(function (x) { return x.id === obj.idKios; }) || null;
+    } else if (obj.id && obj.nilaiKontrak !== undefined && !obj.idKios) {
+      kiosMatch = obj;
+    } else if (obj.blok && obj.noKios) {
+      kiosMatch = listK.find(function (x) { return x.blok === obj.blok && String(x.noKios) === String(obj.noKios); }) || null;
+    }
+    var src = Object.assign({}, kiosMatch || {}, simklMatch || {}, obj);
+    var blokVal = String(src.blok || '').trim();
+    var noKiosVal = String(src.noKios || '').trim();
+    var labelNomor = src.labelKios || ((blokVal || noKiosVal) ? (('Blok ' + (blokVal || '-') + ' No. ' + (noKiosVal || '-')).trim()) : '');
+    var nKontrak = Number(src.nilaiKontrak || (kiosMatch && kiosMatch.nilaiKontrak) || 0) || 0;
+    return {
+      idKios: (kiosMatch && kiosMatch.id) || src.idKios || '',
+      idSimkl: (simklMatch && simklMatch.id) || src.idSimkl || src.id || '',
+      blok: blokVal,
+      noKios: noKiosVal,
+      nomorKiosDisplay: labelNomor,
+      namaPemegang: String(src.namaPemegang || '').trim(),
+      noSimkl: String(src.noSimkl || (kiosMatch && kiosMatch.noSimkl) || '').trim(),
+      nilaiKontrak: nKontrak,
+      tahun: String(src.tahun || tahunFinal).trim(),
+      namaKades: String(src.namaKades || '').trim(),
+      simklObj: simklMatch || (src.idSimkl ? src : null)
+    };
+  }
+
+  var idStr = String(idOrRec || '').trim();
+  var listSimkl = (dataPasarBundle && Array.isArray(dataPasarBundle.simklList)) ? dataPasarBundle.simklList : [];
+  var listKios = (dataPasarBundle && Array.isArray(dataPasarBundle.kiosList)) ? dataPasarBundle.kiosList : [];
+  var found = null;
+  if (sourceType === 'kios') {
+    found = listKios.find(function (k) { return k.id === idStr; }) || listSimkl.find(function (s) { return s.id === idStr || s.idKios === idStr; });
+  } else {
+    found = listSimkl.find(function (s) { return s.id === idStr || s.idKios === idStr; }) || listKios.find(function (k) { return k.id === idStr; });
+  }
+  if (!found) {
+    return {
+      idKios: '', idSimkl: '', blok: '', noKios: '', nomorKiosDisplay: '',
+      namaPemegang: '', noSimkl: '', nilaiKontrak: 0, tahun: tahunFinal, namaKades: '', simklObj: null
+    };
+  }
+  return resolveDataKartuSetoranKios_(found, sourceType, tahunFinal);
+}
+
+function buildKopKartuSetoranHtml_(cfg, idn) {
+  var rawPemkab = String(cfg.nama_pemkab || '').trim();
+  var pemkab = (rawPemkab && !/^PEMERINTAH KABUPATEN SUMEDANG$/i.test(rawPemkab))
+    ? rawPemkab.toUpperCase()
+    : (idn.pemkabUpper || 'PEMERINTAH KABUPATEN SUMEDANG');
+  var kec = idn.kecUpper || 'KECAMATAN SITURAJA';
+  var desa = idn.desaUpper || String(cfg.nama_desa || 'DESA SITURAJA UTARA').toUpperCase();
+  var alamatRaw = String(cfg.alamat_kantor || cfg.alamat_desa || idn.alamatKantor || '-').trim();
+  var kodePos = String(cfg.kode_pos || idn.kodePos || '').trim();
+  var alamatDisplay = alamatRaw.replace(/,\s*\d{5}$/, '').trim();
+  if (kodePos && alamatDisplay.indexOf(kodePos) === -1) alamatDisplay = alamatDisplay + ' - ' + kodePos;
+  var web = String(cfg.website || idn.website || '-').trim();
+  var email = String(cfg.email || idn.email || '-').trim();
+  var logo = String(cfg.logo_url || cfg.logo_sistem_url || idn.logoUrl || '');
+  if (!logo) {
+    var kopImg = document.getElementById('print_kop_logo');
+    if (kopImg && kopImg.src) logo = kopImg.src;
+  }
+  var logoTag = logo
+    ? '<img src="' + escPasar_(logo) + '" alt="Logo" style="width:48px;height:50px;object-fit:contain;">'
+    : '';
+  return '<table class="simkl-noborder" style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:0;">'
+    + '<tr>'
+    + '<td style="width:54px;text-align:center;vertical-align:middle;padding:0;">' + logoTag + '</td>'
+    + '<td style="text-align:center;vertical-align:middle;line-height:1.15;padding:0;">'
+    + '<div style="font-size:9.8pt;font-weight:400;">' + escPasar_(pemkab) + '</div>'
+    + '<div style="font-size:9.8pt;font-weight:400;">' + escPasar_(kec) + '</div>'
+    + '<div style="font-size:11.5pt;font-weight:700;letter-spacing:0.2px;">' + escPasar_(desa) + '</div>'
+    + '<div style="font-size:6.8pt;margin-top:1px;">' + escPasar_(alamatDisplay) + '</div>'
+    + '<div style="font-size:6.8pt;">Website : ' + escPasar_(web) + '</div>'
+    + '<div style="font-size:6.8pt;">Email : ' + escPasar_(email) + '</div>'
+    + '</td>'
+    + '<td style="width:20px;padding:0;">&nbsp;</td>'
+    + '</tr></table>'
+    + '<div style="border-top:2px solid #000000;border-bottom:1px solid #000000;height:2px;margin:4px 0 6px 0;"></div>';
+}
+
+function buildSatuKartuSetoranHtml_(rec, sideType, tahunStr) {
+  var cfg = (typeof WEBSITE_SETTING !== 'undefined' && WEBSITE_SETTING) ? WEBSITE_SETTING : {};
+  var pej = (dataPasarBundle && dataPasarBundle.pejabat) ? dataPasarBundle.pejabat : {};
+  var idn = (typeof getIdentitasDesaAktifClient_ === 'function')
+    ? getIdentitasDesaAktifClient_(cfg)
+    : { desaPlain: 'Situraja Utara', desaUpper: 'DESA SITURAJA UTARA', kecUpper: 'KECAMATAN SITURAJA', pemkabUpper: 'PEMERINTAH KABUPATEN SUMEDANG', namaKades: 'Kepala Desa', kadesUpper: 'KEPALA DESA SITURAJA UTARA' };
+
+  var isTerima = (sideType === 'TERIMA');
+  var thCol3 = isTerima ? 'TANGGAL<br>TERIMA' : 'TANGGAL<br>SETOR';
+  var thCol4 = isTerima ? 'JUMLAH<br>PENERIMAAN' : 'JUMLAH<br>SETORAN';
+  var thCol5 = isTerima ? 'TANDA TANGAN PENERIMA' : 'TANDA TANGAN<br>PENYETOR';
+
+  var dotsShort = '................';
+  var dotsLong = '.....................................................';
+  var valTahun = rec.tahun || tahunStr || dotsShort;
+  var valKios = rec.nomorKiosDisplay || dotsShort;
+  var valNama = rec.namaPemegang || dotsLong;
+  var valSimkl = rec.noSimkl || dotsLong;
+  var valKontrak = (rec.nilaiKontrak > 0) ? fmtRpPasar_(rec.nilaiKontrak) : dotsLong;
+
+  var bulanNames = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+  var bodyRowsHtml = '';
+  for (var i = 0; i < 12; i++) {
+    var ttdCell = '';
+    if (i % 2 === 0) {
+      ttdCell = '<td rowspan="2" style="padding:2px 4px;vertical-align:top;height:12.6mm;">'
+        + '<table class="simkl-noborder" style="width:100%;height:11.6mm;border-collapse:collapse;">'
+        + '<tr><td style="border:none!important;padding:0;text-align:left;vertical-align:top;font-size:7.6pt;width:50%;line-height:1;">' + (i + 1) + '</td><td style="border:none!important;padding:0;width:50%;"></td></tr>'
+        + '<tr><td style="border:none!important;padding:0;"></td><td style="border:none!important;padding:0;text-align:left;vertical-align:bottom;font-size:7.6pt;line-height:1;">' + (i + 2) + '</td></tr>'
+        + '</table></td>';
+    }
+    bodyRowsHtml += '<tr>'
+      + '<td style="text-align:center;height:6.2mm;">' + (i + 1) + '</td>'
+      + '<td style="padding-left:5px;">' + bulanNames[i] + '</td>'
+      + '<td>&nbsp;</td>'
+      + '<td>&nbsp;</td>'
+      + ttdCell
+      + '</tr>';
+  }
+
+  var desaPlain = String(idn.desaPlain || 'Situraja Utara').trim();
+  var kadesJabUpper = String(idn.kadesUpper || ('KEPALA DESA ' + desaPlain)).toUpperCase();
+  var rawNamaKades = String(rec.namaKades || pej.namaKades || idn.namaKades || '').trim();
+  if (!rawNamaKades || /^kepala desa/i.test(rawNamaKades)) rawNamaKades = 'YUDHI MARTDHINA';
+  var namaKadesUpper = rawNamaKades.toUpperCase();
+
+  return '<div class="simkl-kartu-box">'
+    + buildKopKartuSetoranHtml_(cfg, idn)
+    + '<table class="simkl-noborder" style="width:100%;font-size:8.2pt;line-height:1.25;margin-bottom:5px;border-collapse:collapse;">'
+    + '<tr><td style="width:108px;padding:1px 0;">TAHUN</td><td style="width:10px;padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.tahun || tahunStr ? '700' : '400') + ';">' + escPasar_(valTahun) + '</td></tr>'
+    + '<tr><td style="padding:1px 0;">NOMOR KIOS</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.nomorKiosDisplay ? '700' : '400') + ';">' + escPasar_(valKios) + '</td></tr>'
+    + '<tr><td style="padding:1px 0;">NAMA PENGGUNA</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.namaPemegang ? '700' : '400') + ';">' + escPasar_(valNama) + '</td></tr>'
+    + '<tr><td style="padding:1px 0;">NOMOR SIMKL</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.noSimkl ? '700' : '400') + ';">' + escPasar_(valSimkl) + '</td></tr>'
+    + '<tr><td style="padding:1px 0;">NILAI KONTRAK</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;font-weight:' + (rec.nilaiKontrak > 0 ? '700' : '400') + ';">' + escPasar_(valKontrak) + '</td></tr>'
+    + '</table>'
+    + '<table class="simkl-kartu-table">'
+    + '<colgroup><col style="width:8%;"><col style="width:21%;"><col style="width:19%;"><col style="width:21%;"><col style="width:31%;"></colgroup>'
+    + '<thead><tr>'
+    + '<th>NO</th><th>BULAN</th><th>' + thCol3 + '</th><th>' + thCol4 + '</th><th>' + thCol5 + '</th>'
+    + '</tr></thead>'
+    + '<tbody>' + bodyRowsHtml + '</tbody>'
+    + '</table>'
+    + '<table class="simkl-noborder" style="width:100%;margin-top:4px;border-collapse:collapse;"><tr>'
+    + '<td style="width:52%;border:none!important;"></td>'
+    + '<td style="width:48%;border:none!important;font-size:8.2pt;line-height:1.2;text-align:left;vertical-align:top;">'
+    + '<div>' + escPasar_(desaPlain) + ', .......................................</div>'
+    + '<div>' + escPasar_(kadesJabUpper) + '</div>'
+    + '<div style="height:14mm;"></div>'
+    + '<div style="text-align:center;font-weight:700;"><u>' + escPasar_(namaKadesUpper) + '</u></div>'
+    + '</td></tr></table>'
+    + '</div>';
+}
+
+function buildKartuSetoranSheetHtml_(recordsOrSingle, tahunOpt, forceFirstPageBreak) {
+  var arr = Array.isArray(recordsOrSingle) ? recordsOrSingle : [recordsOrSingle];
+  if (!arr.length) arr = [resolveDataKartuSetoranKios_(null, '', tahunOpt)];
+  var tahunStr = getActiveTahunKartuSetoranPasar_(tahunOpt);
+
+  return arr.map(function (item, idx) {
+    var rec = (item && item.nomorKiosDisplay !== undefined) ? item : resolveDataKartuSetoranKios_(item, '', tahunStr);
+    var brkCls = (forceFirstPageBreak || idx > 0) ? ' simkl-page-back' : '';
+    return '<div class="simkl-a4-sheet simkl-landscape-sheet simkl-kartu-sheet' + brkCls + '" data-page-orient="landscape">'
+      + '<table class="simkl-noborder" style="width:100%;table-layout:fixed;border-collapse:collapse;"><tr>'
+      + '<td style="width:48.8%;vertical-align:top;padding:0;">' + buildSatuKartuSetoranHtml_(rec, 'SETOR', tahunStr) + '</td>'
+      + '<td style="width:2.4%;padding:0;">&nbsp;</td>'
+      + '<td style="width:48.8%;vertical-align:top;padding:0;">' + buildSatuKartuSetoranHtml_(rec, 'TERIMA', tahunStr) + '</td>'
+      + '</tr></table></div>';
+  }).join('');
+}
+
+function populateSelectKartuSetoranKios_(preselectKey) {
+  var sel = document.getElementById('psr_kartu_kios_select');
+  if (!sel) return;
+  var listK = (dataPasarBundle && Array.isArray(dataPasarBundle.kiosList)) ? dataPasarBundle.kiosList : [];
+  var listS = (dataPasarBundle && Array.isArray(dataPasarBundle.simklList)) ? dataPasarBundle.simklList : [];
+  var items = [];
+  var seenKios = {};
+
+  listK.forEach(function (k) {
+    seenKios[k.id] = true;
+    var rec = resolveDataKartuSetoranKios_(k, 'kios');
+    items.push({
+      key: 'KIOS:' + k.id,
+      blok: rec.blok,
+      noKios: rec.noKios,
+      rec: rec,
+      label: (rec.nomorKiosDisplay || '-') + ' — ' + (rec.namaPemegang || '-') + ' (SIMKL: ' + (rec.noSimkl || '-') + ')'
+    });
+  });
+  listS.forEach(function (s) {
+    if (s.idKios && seenKios[s.idKios]) return;
+    var rec = resolveDataKartuSetoranKios_(s, 'simkl');
+    items.push({
+      key: 'SIMKL:' + s.id,
+      blok: rec.blok,
+      noKios: rec.noKios,
+      rec: rec,
+      label: (rec.nomorKiosDisplay || '-') + ' — ' + (rec.namaPemegang || '-') + ' (SIMKL: ' + (rec.noSimkl || '-') + ')'
+    });
+  });
+  items.sort(function (a, b) {
+    return (a.blok + ' ' + String(a.noKios).padStart(4, '0')).localeCompare(b.blok + ' ' + String(b.noKios).padStart(4, '0'));
+  });
+
+  if (!items.length) {
+    sel.innerHTML = '<option value="">-- Belum ada data Kios / SIMKL (Contoh Template Kosong) --</option>';
+    return;
+  }
+  sel.innerHTML = items.map(function (it) {
+    return '<option value="' + escPasar_(it.key) + '">' + escPasar_(it.label) + '</option>';
+  }).join('');
+  if (preselectKey) {
+    var hasOpt = Array.from(sel.options).some(function (o) { return o.value === preselectKey; });
+    if (hasOpt) {
+      sel.value = preselectKey;
+    } else {
+      var targetId = preselectKey.replace(/^(KIOS:|SIMKL:)/, '');
+      var matchOpt = Array.from(sel.options).find(function (o) { return o.value.endsWith(':' + targetId); });
+      if (matchOpt) sel.value = matchOpt.value;
+    }
+  }
+}
+
+function getSelectedKartuRecordsPasar_() {
+  var tahunStr = getActiveTahunKartuSetoranPasar_();
+  var scope = String(document.getElementById('psr_kartu_scope')?.value || 'SINGLE').toUpperCase();
+  var listK = (dataPasarBundle && Array.isArray(dataPasarBundle.kiosList)) ? dataPasarBundle.kiosList : [];
+  var listS = (dataPasarBundle && Array.isArray(dataPasarBundle.simklList)) ? dataPasarBundle.simklList : [];
+
+  if (scope === 'SINGLE') {
+    var val = String(document.getElementById('psr_kartu_kios_select')?.value || '');
+    if (!val) return [resolveDataKartuSetoranKios_(null, '', tahunStr)];
+    var parts = val.split(':');
+    var srcT = parts[0] === 'SIMKL' ? 'simkl' : 'kios';
+    return [resolveDataKartuSetoranKios_(parts.slice(1).join(':'), srcT, tahunStr)];
+  }
+
+  var blokFilter = scope.indexOf('BLOK_') === 0 ? scope.replace('BLOK_', '') : '';
+  var out = [];
+  var seenIds = {};
+  listK.forEach(function (k) {
+    if (blokFilter && String(k.blok || '').toUpperCase() !== blokFilter) return;
+    seenIds[k.id] = true;
+    out.push(resolveDataKartuSetoranKios_(k, 'kios', tahunStr));
+  });
+  listS.forEach(function (s) {
+    if (s.idKios && seenIds[s.idKios]) return;
+    if (blokFilter && String(s.blok || '').toUpperCase() !== blokFilter) return;
+    out.push(resolveDataKartuSetoranKios_(s, 'simkl', tahunStr));
+  });
+  out.sort(function (a, b) {
+    return (String(a.blok) + ' ' + String(a.noKios).padStart(4, '0')).localeCompare(String(b.blok) + ' ' + String(b.noKios).padStart(4, '0'));
+  });
+  return out;
+}
+
+function renderPreviewKartuSetoranPasar_() {
+  var stage = document.getElementById('psr_kartu_preview_stage');
+  var infoEl = document.getElementById('psr_kartu_summary_info');
+  var btnPaket = document.getElementById('btnPdfPaketBatchSimklKartu');
+  if (!stage) return;
+  var recs = getSelectedKartuRecordsPasar_();
+  var tahunStr = getActiveTahunKartuSetoranPasar_();
+  if (!recs.length) {
+    stage.innerHTML = '<div class="alert alert-warning w-100 text-center">Tidak ada Kios/Los pada filter blok ini.</div>';
+    if (infoEl) infoEl.innerText = '0 Kios/Los ditemukan.';
+    return;
+  }
+  var simklCount = recs.filter(function (r) { return !!r.simklObj; }).length;
+  if (infoEl) {
+    infoEl.innerHTML = 'Menampilkan <b>' + recs.length + ' lembar Kartu Setoran &amp; Penerimaan</b> (Tahun <b>' + escPasar_(tahunStr) + '</b>' + (simklCount > 0 ? (' • ' + simklCount + ' memiliki SIMKL') : '') + ').';
+  }
+  if (btnPaket) {
+    btnPaket.classList.toggle('d-none', simklCount === 0);
+  }
+  var specSimkl = getSpecKertasPasar_(true, 'print-pasar-simkl-kartu');
+  var paperTag = specSimkl.paperCode || 'A4';
+  stage.innerHTML = recs.map(function (r, idx) {
+    var htmlCard = buildKartuSetoranSheetHtml_(r, tahunStr, false);
+    return '<div class="simkl-preview-scroll w-100"><div class="simkl-page-label">LEMBAR ' + (idx + 1) + ': ' + escPasar_(r.nomorKiosDisplay || 'Kios') + ' — ' + escPasar_(r.namaPemegang || '-') + ' (LANDSCAPE ' + escPasar_(paperTag) + ')</div>' + htmlCard + '</div>';
+  }).join('');
+}
+
+function onChangeScopeKartuSetoranPasar_() {
+  var scope = String(document.getElementById('psr_kartu_scope')?.value || 'SINGLE');
+  var wrap = document.getElementById('psr_kartu_single_wrap');
+  if (wrap) wrap.classList.toggle('d-none', scope !== 'SINGLE');
+  renderPreviewKartuSetoranPasar_();
+}
+
+function bukaModalCetakKartuSetoranPasar(idTarget, sourceType) {
+  var thEl = document.getElementById('psr_kartu_tahun');
+  if (thEl) thEl.value = getActiveTahunKartuSetoranPasar_();
+  var scopeEl = document.getElementById('psr_kartu_scope');
+  if (scopeEl) scopeEl.value = 'SINGLE';
+  var wrap = document.getElementById('psr_kartu_single_wrap');
+  if (wrap) wrap.classList.remove('d-none');
+
+  var preKey = idTarget ? ((sourceType === 'kios' ? 'KIOS:' : 'SIMKL:') + idTarget) : '';
+  populateSelectKartuSetoranKios_(preKey);
+  renderPreviewKartuSetoranPasar_();
+  if (typeof openModalSafe === 'function') openModalSafe('modalCetakKartuSetoranPasar');
+}
+
+function cetakKartuSetoranPasarUI(idTarget, sourceType) {
+  var rec = resolveDataKartuSetoranKios_(idTarget || currentPreviewSimklId, sourceType || 'simkl');
+  var html = buildKartuSetoranSheetHtml_(rec, rec.tahun, false);
+  cetakDokumenPasarHtml_(html, true, 'print-pasar-simkl-kartu');
+}
+
+function unduhPdfKartuSetoranPasarUI(idTarget, sourceType) {
+  var rec = resolveDataKartuSetoranKios_(idTarget || currentPreviewSimklId, sourceType || 'simkl');
+  var html = buildKartuSetoranSheetHtml_(rec, rec.tahun, false);
+  var nm = String(rec.namaPemegang || 'KIOS').replace(/[^a-zA-Z0-9]+/g, '_');
+  var bl = String(rec.blok || 'KIOS') + '_' + String(rec.noKios || '');
+  unduhPdfPasarViaServer_(html, 'Kartu_Setoran_' + bl + '_' + nm + '.pdf', 'Kartu Setoran ' + (rec.nomorKiosDisplay || ''), true, 'print-pasar-simkl-kartu');
+}
+
+function unduhPdfPaketSimklLengkapUI(idSimkl) {
+  if (!dataPasarBundle) return;
+  var targetId = idSimkl || currentPreviewSimklId;
+  var s = (dataPasarBundle.simklList || []).filter(function (x) { return x.id === targetId; })[0];
+  if (!s) return;
+  var html = buildSimklPrintHtml_(s, 'paket');
+  var nm = String(s.namaPemegang || 'PEMILIK').replace(/[^a-zA-Z0-9]+/g, '_');
+  var bl = String(s.blok || 'KIOS') + '_' + String(s.noKios || '');
+  unduhPdfPasarViaServer_(html, 'Paket_SIMKL_Kartu_' + bl + '_' + nm + '.pdf', 'SIMKL & Kartu Setoran ' + (s.noSimkl || ''), false, 'print-pasar-simkl');
+}
+
+function cetakKartuSetoranBatchUI() {
+  var recs = getSelectedKartuRecordsPasar_();
+  if (!recs.length) return;
+  var html = buildKartuSetoranSheetHtml_(recs, getActiveTahunKartuSetoranPasar_(), false);
+  cetakDokumenPasarHtml_(html, true, 'print-pasar-simkl-kartu');
+}
+
+function unduhPdfKartuSetoranBatchUI() {
+  var recs = getSelectedKartuRecordsPasar_();
+  if (!recs.length) return;
+  var tahunStr = getActiveTahunKartuSetoranPasar_();
+  var html = buildKartuSetoranSheetHtml_(recs, tahunStr, false);
+  var scope = String(document.getElementById('psr_kartu_scope')?.value || 'SINGLE');
+  var suffix = recs.length === 1
+    ? (String(recs[0].blok || 'KIOS') + '_' + String(recs[0].noKios || ''))
+    : scope;
+  unduhPdfPasarViaServer_(html, 'Kartu_Setoran_' + suffix + '_' + tahunStr + '.pdf', 'Kartu Setoran Kios ' + tahunStr, true, 'print-pasar-simkl-kartu');
+}
+
+function unduhPdfPaketBatchSimklKartuUI() {
+  var recs = getSelectedKartuRecordsPasar_();
+  var tahunStr = getActiveTahunKartuSetoranPasar_();
+  var htmlParts = [];
+  recs.forEach(function (rec) {
+    if (rec.simklObj) {
+      var hasPrev = htmlParts.length > 0;
+      var sHtml = buildSimklHalamanDepanHtml_(rec.simklObj);
+      if (hasPrev) {
+        sHtml = sHtml.replace('<div class="simkl-a4-sheet simkl-page-front">', '<div class="simkl-a4-sheet simkl-page-front simkl-page-back">');
+      }
+      htmlParts.push(sHtml);
+      htmlParts.push(buildSimklHalamanBelakangHtml_(rec.simklObj, false));
+      htmlParts.push(buildKartuSetoranSheetHtml_(rec, tahunStr, true));
+    } else {
+      htmlParts.push(buildKartuSetoranSheetHtml_(rec, tahunStr, htmlParts.length > 0));
+    }
+  });
+  if (!htmlParts.length) return;
+  var scope = String(document.getElementById('psr_kartu_scope')?.value || 'SINGLE');
+  var suffix = recs.length === 1
+    ? (String(recs[0].blok || 'KIOS') + '_' + String(recs[0].noKios || ''))
+    : scope;
+  unduhPdfPasarViaServer_(htmlParts.join(''), 'Paket_SIMKL_dan_Kartu_' + suffix + '_' + tahunStr + '.pdf', 'Paket SIMKL & Kartu Setoran ' + tahunStr, false, 'print-pasar-simkl');
+}
+
+window.resolveDataKartuSetoranKios_ = resolveDataKartuSetoranKios_;
+window.buildSatuKartuSetoranHtml_ = buildSatuKartuSetoranHtml_;
+window.buildKartuSetoranSheetHtml_ = buildKartuSetoranSheetHtml_;
+window.bukaModalCetakKartuSetoranPasar = bukaModalCetakKartuSetoranPasar;
+window.onChangeScopeKartuSetoranPasar_ = onChangeScopeKartuSetoranPasar_;
+window.renderPreviewKartuSetoranPasar_ = renderPreviewKartuSetoranPasar_;
+window.cetakKartuSetoranPasarUI = cetakKartuSetoranPasarUI;
+window.unduhPdfKartuSetoranPasarUI = unduhPdfKartuSetoranPasarUI;
+window.unduhPdfPaketSimklLengkapUI = unduhPdfPaketSimklLengkapUI;
+window.cetakKartuSetoranBatchUI = cetakKartuSetoranBatchUI;
+window.unduhPdfKartuSetoranBatchUI = unduhPdfKartuSetoranBatchUI;
+window.unduhPdfPaketBatchSimklKartuUI = unduhPdfPaketBatchSimklKartuUI;
 </script>
 
   <script>window.__RSM_CURRENT_INC__='JsBanner';</script>
