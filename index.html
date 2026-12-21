@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261221203342"></script>
-  <script src="./gas-shim.js?v=20261221203342"></script>
+  <script src="./config.js?v=20261221214828"></script>
+  <script src="./gas-shim.js?v=20261221214828"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -2917,6 +2917,8 @@
                     <option value="Bidan Desa">Bidan Desa</option>
                     <option value="Linmas">Linmas (Perlindungan Masyarakat)</option>
                     <option value="Karang Taruna">Karang Taruna</option>
+                    <option value="LPM">LPM (Lembaga Pemberdayaan Masyarakat)</option>
+                    <option value="Kelompok Tani (Poktan)">Kelompok Tani (Poktan)</option>
                     <option value="BPD">BPD (Badan Permusyawaratan Desa)</option>
                   </select>
                 </div>
@@ -3888,6 +3890,10 @@
             <i class="fas fa-comments me-1"></i>Aspirasi
             <span id="badgeNotifAspirasiHeader" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark d-none" style="font-size: 0.58rem;">0</span>
           </button>
+          <button type="button" id="btnNotifSuratSayaDash" data-module-access="layanan-surat-module" onclick="bukaHalamanLain('layanan-surat-module')" class="btn btn-outline-success btn-sm rounded-pill fw-bold position-relative shadow-sm flex-shrink-0" style="display: none; font-size: 0.68rem; padding: 3px 8px; white-space: nowrap;" title="Ajukan &amp; Pantau Status Layanan Surat Akun Anda">
+            <i class="fas fa-file-signature me-1"></i>Layanan Surat
+            <span id="badgeNotifSuratSayaDash" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size: 0.58rem;">0</span>
+          </button>
           <button type="button" id="btnNotifAdmindukSayaDash" data-module-access="layanan-adminduk-module" onclick="bukaHalamanLain('layanan-adminduk-module')" class="btn btn-outline-primary btn-sm rounded-pill fw-bold position-relative shadow-sm flex-shrink-0" style="display: none; font-size: 0.68rem; padding: 3px 8px; white-space: nowrap;" title="Status &amp; Notifikasi Layanan Adminduk Akun Anda">
             <i class="fas fa-id-card me-1"></i>Adminduk Saya
             <span id="badgeNotifAdmindukSayaDash" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size: 0.58rem;">0</span>
@@ -4056,7 +4062,17 @@
           </div>
         </div>
 
-        <!-- 12. Layanan Adminduk -->
+        <!-- 12A. Layanan Surat (Warga & Lembaga - Terhubung Register Surat) -->
+        <div class="col" id="cardMenuLayananSurat" data-module-access="layanan-surat-module" onclick="bukaHalamanLain('layanan-surat-module')">
+          <div class="menu-card menu-card-compact border-success border-opacity-25 position-relative" style="--hover-color: #16a34a;">
+            <span id="badgeCardLayananSurat" class="position-absolute top-0 end-0 m-2 badge rounded-pill bg-danger d-none" style="font-size:0.65rem;">0</span>
+            <div class="icon-wrapper shadow-sm" style="background:#dcfce7; color:#15803d;"><i class="fas fa-file-signature"></i></div>
+            <h6 class="fw-bold mb-1 text-success">Layanan Surat</h6>
+            <p class="text-muted mb-0" style="font-size:0.75rem;">Ajukan Surat Keterangan Online (Terkoneksi ke Register Surat), Pantau Status &amp; Unduh File.</p>
+          </div>
+        </div>
+
+        <!-- 12B. Layanan Adminduk -->
         <div class="col" id="cardMenuLayananAdminduk" data-module-access="layanan-adminduk-module" onclick="bukaHalamanLain('layanan-adminduk-module')">
           <div class="menu-card menu-card-compact border-primary border-opacity-25 position-relative" style="--hover-color: #2563eb;">
             <span id="badgeCardLayananAdminduk" class="position-absolute top-0 end-0 m-2 badge rounded-pill bg-danger d-none" style="font-size:0.65rem;">0</span>
@@ -7567,15 +7583,14 @@
 <!-- Modal Tambah / Edit Data Buku BPD -->
 <div class="modal fade" id="modalFormBukuBpd" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content border-0 shadow-lg rounded-4">
+    <form id="formBukuBpd" onsubmit="simpanBukuBpdUI_(event)" class="modal-content border-0 shadow-lg rounded-4">
       <div class="modal-header bg-primary text-white">
         <h5 class="modal-title fw-bold" id="modalTitleBukuBpd">
           <i class="fas fa-book-medical me-2"></i>Tambah Catatan Buku BPD
         </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
-      <form id="formBukuBpd" onsubmit="simpanBukuBpdUI_(event)">
-        <div class="modal-body p-4">
+      <div class="modal-body p-4" style="overflow-y: auto; max-height: calc(100vh - 180px);">
           <input type="hidden" id="bpd_f_id">
           <input type="hidden" id="bpd_f_jenis_buku">
           <input type="hidden" id="bpd_f_file_url">
@@ -7680,15 +7695,14 @@
               <div class="small mt-1" id="bpd_f_file_status">Belum ada lampiran dipilih.</div>
             </div>
           </div>
-        </div>
-        <div class="modal-footer bg-light">
-          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
-          <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
-            <i class="fas fa-save me-1"></i> Simpan Catatan
-          </button>
-        </div>
-      </form>
-    </div>
+      </div>
+      <div class="modal-footer bg-light">
+        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+          <i class="fas fa-save me-1"></i> Simpan Catatan
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -13040,7 +13054,9 @@
       <!-- TAB 2: LAYANAN SURAT KETERANGAN (TERINTEGRASI KE REGISTER SURAT)    -->
       <!-- =================================================================== -->
       <div id="wrg-pane-surat" class="wrg-tab-pane d-none">
-        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+        <div id="wrg_surat_mount">
+          <div id="rsm_layanan_surat_shared_card">
+            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
           <div class="card-header bg-success text-white py-3">
             <h5 class="mb-0 fw-bold"><i class="fas fa-file-signature me-2"></i>Pengajuan Surat Keterangan Online</h5>
             <small class="opacity-75">Permohonan Anda langsung tercatat otomatis ke Buku Register Surat <span data-desa-sync="desa-title">Desa Situraja Utara</span>.</small>
@@ -13229,6 +13245,8 @@
                 <tr><td colspan="7" class="text-center py-3 text-muted">Belum ada riwayat permohonan surat untuk NIK Anda.</td></tr>
               </tbody>
             </table>
+          </div>
+            </div>
           </div>
         </div>
       </div>
@@ -13626,6 +13644,27 @@
         </div>
       </div>
       <div id="standalone_adminduk_mount"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODUL KHUSUS SUB MENU LAYANAN SURAT TERPISAH (WARGA & LEMBAGA)        -->
+    <!-- ===================================================================== -->
+    <div id="layanan-surat-module" class="container py-4 module-section d-none">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom gap-2">
+        <div>
+          <h3 class="fw-bold text-success mb-1">
+            <i class="fas fa-file-signature me-2"></i>Layanan Surat Keterangan Mandiri
+          </h3>
+          <p class="text-muted small mb-0">Menu terpisah untuk Warga &amp; Lembaga &mdash; permohonan terhubung langsung ke <b>Register Surat Desa</b> dan dapat dipantau status serta file hasilnya.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2" id="lay_srt_user_badge">-</span>
+          <button type="button" class="btn btn-warning shadow-sm rounded-pill px-4 fw-bold" onclick="kembaliKeHalamanSebelumnya()" title="Kembali ke halaman sebelumnya">
+            <i class="fas fa-arrow-left me-2"></i> Kembali
+          </button>
+        </div>
+      </div>
+      <div id="standalone_surat_mount"></div>
     </div>
 
         <!-- ===================================================================== -->
@@ -30766,6 +30805,7 @@
 
     function isCoreWargaModule_(moduleId) {
       return moduleId === 'warga-module' ||
+        moduleId === 'layanan-surat-module' ||
         moduleId === 'layanan-adminduk-module' ||
         moduleId === 'profil-user-module' ||
         moduleId === 'umkm-module';
@@ -30795,9 +30835,9 @@
         if (moduleId === 'profil-user-module' && ra.allowedModules.indexOf('profil-user-module') !== -1) return true;
         if (ra.allowedModules.indexOf(moduleId) === -1) {
           // Graceful bridge untuk sesi lama pra-V3 sebelum login ulang / sinkronisasi
-          if (moduleId === 'layanan-adminduk-module' && !ra.cfgVersion) {
+          if ((moduleId === 'layanan-adminduk-module' || moduleId === 'layanan-surat-module') && Number(ra.cfgVersion || 0) < 5) {
             var rKeyLegacy = String(ra.roleKey || userData.roleKey || '').toUpperCase().trim();
-            if (rKeyLegacy === 'LEMBAGA_DESA' || rKeyLegacy === 'KADER_POSYANDU') {
+            if (/^(LEMBAGA_|KADER_|TP_PKK|KETUA_|KPM_|BIDAN_|KARANG_TARUNA|SATLINMAS|KELOMPOK_TANI|WARGA)/.test(rKeyLegacy)) {
               return true;
             }
           }
@@ -30991,7 +31031,7 @@
         (moduleId === 'aset-sipades-module' && cekBolehAksesSipades_(u)) ||
         (moduleId === 'pasar-module' && cekBolehAksesPasar_(u)) ||
         moduleId === 'umkm-module' || moduleId === 'profil-user-module' ||
-        moduleId === 'warga-module' || moduleId === 'layanan-adminduk-module'
+        moduleId === 'warga-module' || moduleId === 'layanan-adminduk-module' || moduleId === 'layanan-surat-module'
       );
       var canCreate = !!(canEdit || moduleId === 'aspirasi-module' || (moduleId === 'register-module' && !!priv.nonWarga));
       var canDelete = !!(
@@ -31774,6 +31814,7 @@
           'sidak-module': 'PageSidak.html',
           'manajemen-user-module': 'PageManajemenUser.html',
           'profil-user-module': 'PageProfilUser.html',
+          'layanan-surat-module': 'PageWarga.html',
           'layanan-adminduk-module': 'PageWarga.html',
           'setting-module': 'PageSetting.html',
           'infografis-module': 'PageDashboard.html',
@@ -32098,6 +32139,8 @@
         if (typeof muatProfilPenggunaUI_ === 'function') muatProfilPenggunaUI_(false);
       } else if (moduleId === 'warga-module') {
         if (typeof inisialisasiPortalWarga === 'function') inisialisasiPortalWarga();
+      } else if (moduleId === 'layanan-surat-module') {
+        if (typeof bukaSubmenuLayananSuratModule_ === 'function') bukaSubmenuLayananSuratModule_();
       } else if (moduleId === 'layanan-adminduk-module') {
         if (typeof bukaSubmenuLayananAdmindukModule_ === 'function') bukaSubmenuLayananAdmindukModule_();
       } else if (moduleId === 'berita-galeri-module') {
@@ -37238,7 +37281,7 @@
         (mId === 'aset-sipades-module' && p.sipades) ||
         (mId === 'pasar-module' && p.pasarAdmin) ||
         mId === 'umkm-module' || mId === 'profil-user-module' ||
-        mId === 'warga-module' || mId === 'layanan-adminduk-module'
+        mId === 'warga-module' || mId === 'layanan-adminduk-module' || mId === 'layanan-surat-module'
       );
       var canCreate = !!(canEdit || mId === 'aspirasi-module' || (mId === 'register-module' && p.nonWarga));
       var canDelete = !!(
@@ -37533,7 +37576,7 @@
     }
 
     function terapkanPresetChecklistRole_(prefix, mode) {
-      var wargaAllowed = { 'warga-module': true, 'layanan-adminduk-module': true, 'profil-user-module': true, 'umkm-module': true };
+      var wargaAllowed = { 'warga-module': true, 'layanan-surat-module': true, 'layanan-adminduk-module': true, 'profil-user-module': true, 'umkm-module': true };
       if (mode === 'READ_ONLY_ALL') {
         document.querySelectorAll('.' + prefix + '-mod-cb').forEach(function(cb) {
           if (cb.disabled) return;
@@ -37567,7 +37610,7 @@
       }
       document.querySelectorAll('.' + prefix + '-mod-cb').forEach(function(cb) {
         if (cb.disabled) return;
-        if (mode === 'FULL_STAFF') cb.checked = (cb.value !== 'warga-module');
+        if (mode === 'FULL_STAFF') cb.checked = (cb.value !== 'warga-module' && cb.value !== 'layanan-surat-module' && cb.value !== 'layanan-adminduk-module');
         else if (mode === 'WARGA_ONLY') cb.checked = !!wargaAllowed[cb.value];
         else cb.checked = false;
         onToggleModulRoleSetting_(cb, prefix);
@@ -37647,7 +37690,7 @@
     }
 
     function setPortalWargaOnlyEditorSetting_() {
-      var allowed = { 'warga-module': true, 'layanan-adminduk-module': true, 'profil-user-module': true, 'umkm-module': true };
+      var allowed = { 'warga-module': true, 'layanan-surat-module': true, 'layanan-adminduk-module': true, 'profil-user-module': true, 'umkm-module': true };
       document.querySelectorAll('.rolemat-mod-cb').forEach(function(cb) {
         if (cb.disabled) return;
         cb.checked = !!allowed[cb.value];
@@ -38748,7 +38791,7 @@
         (x.ket && x.ket.toLowerCase().includes(kw)) ||
         (x.jenis && x.jenis.toLowerCase().includes(kw))
       );
-      return found ? (found.subkode || found.kode || '') : '';
+      return found ? (extractAngkaKodeKlasifikasi_(found.subkode) || extractAngkaKodeKlasifikasi_(found.jenis) || extractAngkaKodeKlasifikasi_(found.kode) || '') : '';
     }
 
     function handleJenisSuratDinamisChange() {
@@ -44559,6 +44602,13 @@
       }
     }
 
+    function extractAngkaKodeKlasifikasi_(val) {
+      return String(val === undefined || val === null ? '' : val)
+        .replace(/[^0-9.]/g, '')
+        .replace(/\.{2,}/g, '.')
+        .replace(/^\.+|\.+$/g, '');
+    }
+
     function skorCocokKlasifikasi_(x, tokens) {
       if (!tokens || tokens.length === 0) return 1;
       const kode = String(x.kode || '').toLowerCase().trim();
@@ -44635,9 +44685,12 @@
         return;
       }
       tbody.innerHTML = pageSlice.map(item => {
-        const kodePilih = escAdmHtml_(escapeJs(item.subkode || item.kode || ''));
+        const col1 = extractAngkaKodeKlasifikasi_(item.kode);
+        const col2 = extractAngkaKodeKlasifikasi_(item.jenis);
+        const col3 = extractAngkaKodeKlasifikasi_(item.subkode);
+        const kodePilih = escAdmHtml_(escapeJs(col3 || col2 || col1 || ''));
         const labelPilih = escAdmHtml_(escapeJs(item.subjenis || item.jenis || ''));
-        return ('\n        <tr>\n          <td class="fw-bold text-success">' + escAdmHtml_(item.kode || '-') + '</td>\n          <td>' + escAdmHtml_(item.jenis || '-') + '</td>\n          <td class="fw-bold text-primary">' + escAdmHtml_(item.subkode || item.kode || '-') + '</td>\n          <td>' + escAdmHtml_(item.subjenis || '-') + '</td>\n          <td class="small text-muted">' + escAdmHtml_(item.ket || '-') + '</td>\n          <td><button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="pilihKodeMasuk(\'' + kodePilih + '\', \'' + labelPilih + '\')">Pilih</button></td>\n        </tr>\n      ');
+        return ('\n        <tr>\n          <td class="fw-bold text-success">' + escAdmHtml_(col1 || '-') + '</td>\n          <td class="fw-semibold text-secondary">' + escAdmHtml_(col2 || '-') + '</td>\n          <td class="fw-bold text-primary">' + escAdmHtml_(col3 || '-') + '</td>\n          <td>' + escAdmHtml_(item.subjenis || '-') + '</td>\n          <td class="small text-muted">' + escAdmHtml_(item.ket || '-') + '</td>\n          <td><button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="pilihKodeMasuk(\'' + kodePilih + '\', \'' + labelPilih + '\')">Pilih</button></td>\n        </tr>\n      ');
       }).join('');
     }
 
@@ -44723,15 +44776,16 @@
     }
 
     function pilihKodeMasuk(kode, label) {
+      const kodeClean = extractAngkaKodeKlasifikasi_(kode) || String(kode || '').trim();
       if (typeof window.__KLASIFIKASI_TARGET_CB__ === 'function') {
         const cb = window.__KLASIFIKASI_TARGET_CB__;
         window.__KLASIFIKASI_TARGET_CB__ = null;
-        cb(kode, label || '');
+        cb(kodeClean, label || '');
         closeModalSafe('modalKlasifikasi');
         return;
       }
       const el = document.getElementById('f_indexsurat');
-      if (el) el.value = kode;
+      if (el) el.value = kodeClean;
       if (typeof updateNomorSuratVisual === 'function') updateNomorSuratVisual();
       closeModalSafe('modalKlasifikasi');
     }
@@ -79663,7 +79717,9 @@
         renderDynamicExtraFieldsBpd_(sch, {});
       }
 
-      if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+      if (typeof openModalSafe === 'function') {
+        openModalSafe(modalEl);
+      } else if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
       }
     }
@@ -83525,7 +83581,7 @@
         '.pkj-report-paper{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px;}' +
         '.pkj-report-banner{background:#6699cc;color:#0f172a;border:1px solid #334155;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:0;}' +
         '.pkj-banner-left{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:90px;}' +
-        '.pkj-banner-left img{width:38px;height:38px;background:#fff;border-radius:50%;padding:2px;border:1px solid #1e293b;object-fit:contain;display:block;margin:0 auto;}' +
+        '.pkj-banner-left img{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto;}' +
         '.pkj-banner-pokja{font-size:10px;font-weight:700;margin-top:2px;letter-spacing:0.3px;}' +
         '.pkj-banner-center{text-align:center;line-height:1.25;}' +
         '.pkj-pdf-table{width:100%;border-collapse:collapse;font-size:10px;color:#0f172a;}' +
@@ -83765,7 +83821,7 @@
         '.pkj-report-paper{width:100%;}' +
         '.pkj-report-banner{background:#6699cc !important;color:#0f172a;border:1px solid #1e293b;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;}' +
         '.pkj-banner-left{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:85px;}' +
-        '.pkj-banner-left img{width:38px;height:38px;background:#fff;border-radius:50%;padding:2px;border:1px solid #1e293b;object-fit:contain;display:block;margin:0 auto;}' +
+        '.pkj-banner-left img{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto;}' +
         '.pkj-banner-pokja{font-size:9px;font-weight:700;margin-top:2px;letter-spacing:0.3px;}' +
         '.pkj-banner-center{text-align:center;line-height:1.25;}' +
         '.pkj-pdf-table{width:100%;border-collapse:collapse;font-size:8px;table-layout:auto;}' +
@@ -85244,40 +85300,8 @@
         }
 
         // Prefill form Warga dari profil akun aktif & Data Penduduk
-        var setIfEmpty = function(id, val) {
-          var el = document.getElementById(id);
-          if (el && !el.value && val) el.value = val;
-        };
-        setIfEmpty('wrg_srt_nik', nik);
-        setIfEmpty('wrg_srt_nama', nama !== 'Warga Desa' ? nama : '');
-        setIfEmpty('wrg_srt_hp', hp);
-        setIfEmpty('wrg_srt_alamat', alamatPenduduk || alamat);
-        setIfEmpty('wrg_srt_rt', rtUser);
-        setIfEmpty('wrg_srt_rw', rwUser);
-        setIfEmpty('wrg_bt_nama', nama !== 'Warga Desa' ? nama : '');
-        setIfEmpty('wrg_bt_nik', nik);
-        setIfEmpty('wrg_bt_hp', hp);
-        setIfEmpty('wrg_bt_alamat', alamatLengkap || alamat);
-        setIfEmpty('wrg_asp_nama', nama !== 'Warga Desa' ? nama : '');
-        setIfEmpty('wrg_asp_alamat', alamatLengkap || alamat);
-        setIfEmpty('wrg_ikm_nama', nama !== 'Warga Desa' ? nama : '');
-
-        if (typeof muatReferensiAlamatDusunPenduduk_ === 'function') muatReferensiAlamatDusunPenduduk_(false);
-        if (nik && nik.length === 16 && typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.cariNIK === 'function') {
-          google.script.run.withSuccessHandler(function(resNik) {
-            var m = (resNik && resNik.found) ? ((Array.isArray(resNik.matches) && resNik.matches.length > 0) ? resNik.matches[0] : resNik.data) : null;
-            if (!m) return;
-            var adrSrt = m.alamat || m.dusun || '';
-            var adrLeng = (typeof formatAlamatLengkapPendudukClient_ === 'function')
-              ? formatAlamatLengkapPendudukClient_(m.alamat, m.dusun, m.rt, m.rw)
-              : [adrSrt, (m.rt || m.rw) ? ('RT ' + (m.rt || '-') + '/RW ' + (m.rw || '-')) : ''].filter(Boolean).join(' ');
-            setIfEmpty('wrg_srt_alamat', adrSrt || adrLeng);
-            setIfEmpty('wrg_srt_rt', m.rt);
-            setIfEmpty('wrg_srt_rw', m.rw);
-            setIfEmpty('wrg_bt_alamat', adrLeng);
-            setIfEmpty('wrg_asp_alamat', adrLeng);
-          }).cariNIK(nik);
-        }
+        mountLayananSuratIntoHost_('wrg_surat_mount');
+        prefillFormSuratDariAkun_(u, false);
 
         // Pastikan logo & identitas website diterapkan ke header Portal Warga
         if (window.WEBSITE_SETTING && typeof terapkanSettingWebsite === 'function') {
@@ -85307,7 +85331,10 @@
       if (pane) pane.classList.remove('d-none');
 
       if (tabKey === 'dash') muatDashboardWargaReadOnly();
-      else if (tabKey === 'surat') muatRiwayatSuratWargaUI();
+      else if (tabKey === 'surat') {
+        mountLayananSuratIntoHost_('wrg_surat_mount');
+        muatRiwayatSuratWargaUI();
+      }
       else if (tabKey === 'adminduk') {
         mountLayananAdmindukIntoHost_('wrg_adminduk_mount');
         muatRiwayatLayananAdmindukSaya_(true);
@@ -85736,8 +85763,12 @@
         return;
       }
 
+      var curAkunWrg = getCurrentUserWrg_();
       var detailObj = {
         sumber_pengajuan: 'PORTAL_WARGA',
+        pengaju_id: (curAkunWrg && curAkunWrg.id) ? String(curAkunWrg.id) : '',
+        pengaju_role: (curAkunWrg && (curAkunWrg.roleName || curAkunWrg.role)) ? String(curAkunWrg.roleName || curAkunWrg.role) : '',
+        pengaju_lembaga: (curAkunWrg && curAkunWrg.lembaga && curAkunWrg.lembaga !== '-') ? String(curAkunWrg.lembaga) : ((curAkunWrg && curAkunWrg.jenisAkun) || 'Warga'),
         no_hp_pemohon: hp || '-',
         metode_pengambilan: metodeAmbil,
         status_kawin: document.getElementById('wrg_srt_kawin')?.value || '-',
@@ -85899,24 +85930,92 @@
       }
     }
 
+    function prefillFormSuratDariAkun_(userObj, force) {
+      var u = userObj || getCurrentUserWrg_();
+      var nama = (u && u.nama) ? u.nama : 'Warga Desa';
+      var nik = (u && u.nik) ? String(u.nik).replace(/[^0-9]/g, '') : '';
+      var hp = (u && u.noHp) ? String(u.noHp) : '';
+      var alamat = (u && u.alamat) ? String(u.alamat) : '';
+      var alamatPenduduk = (u && (u.alamatPenduduk || u.dusunPenduduk)) ? String(u.alamatPenduduk || u.dusunPenduduk) : '';
+      var alamatLengkap = (u && u.alamatLengkapPenduduk) ? String(u.alamatLengkapPenduduk) : (typeof formatAlamatLengkapPendudukClient_ === 'function' ? formatAlamatLengkapPendudukClient_(u && u.alamatPenduduk, u && u.dusunPenduduk, u && u.rtPenduduk, u && u.rwPenduduk) : '') || alamat;
+      var rtUser = (u && u.rtPenduduk) ? String(u.rtPenduduk) : '';
+      var rwUser = (u && u.rwPenduduk) ? String(u.rwPenduduk) : '';
+      var setVal = function(id, val) {
+        var el = document.getElementById(id);
+        if (el && (force || !el.value) && val) el.value = val;
+      };
+      setVal('wrg_srt_nik', nik);
+      setVal('wrg_srt_nama', nama !== 'Warga Desa' ? nama : '');
+      setVal('wrg_srt_hp', hp);
+      setVal('wrg_srt_alamat', alamatPenduduk || alamat);
+      setVal('wrg_srt_rt', rtUser);
+      setVal('wrg_srt_rw', rwUser);
+      setVal('wrg_bt_nama', nama !== 'Warga Desa' ? nama : '');
+      setVal('wrg_bt_nik', nik);
+      setVal('wrg_bt_hp', hp);
+      setVal('wrg_bt_alamat', alamatLengkap || alamat);
+      setVal('wrg_asp_nama', nama !== 'Warga Desa' ? nama : '');
+      setVal('wrg_asp_alamat', alamatLengkap || alamat);
+      setVal('wrg_ikm_nama', nama !== 'Warga Desa' ? nama : '');
+      if (typeof muatReferensiAlamatDusunPenduduk_ === 'function') muatReferensiAlamatDusunPenduduk_(false);
+      if (nik && nik.length === 16 && typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.cariNIK === 'function') {
+        google.script.run.withSuccessHandler(function(resNik) {
+          var m = (resNik && resNik.found) ? ((Array.isArray(resNik.matches) && resNik.matches.length > 0) ? resNik.matches[0] : resNik.data) : null;
+          if (!m) return;
+          var adrSrt = m.alamat || m.dusun || '';
+          var adrLeng = (typeof formatAlamatLengkapPendudukClient_ === 'function')
+            ? formatAlamatLengkapPendudukClient_(m.alamat, m.dusun, m.rt, m.rw)
+            : [adrSrt, (m.rt || m.rw) ? ('RT ' + (m.rt || '-') + '/RW ' + (m.rw || '-')) : ''].filter(Boolean).join(' ');
+          setVal('wrg_srt_alamat', adrSrt || adrLeng);
+          setVal('wrg_srt_rt', m.rt);
+          setVal('wrg_srt_rw', m.rw);
+          setVal('wrg_bt_alamat', adrLeng);
+          setVal('wrg_asp_alamat', adrLeng);
+        }).cariNIK(nik);
+      }
+    }
+
+    function mountLayananSuratIntoHost_(hostId) {
+      var host = document.getElementById(hostId);
+      var card = document.getElementById('rsm_layanan_surat_shared_card');
+      if (!host || !card) return;
+      if (card.parentNode !== host) {
+        host.innerHTML = '';
+        host.appendChild(card);
+      }
+    }
+
+    function bukaSubmenuLayananSuratModule_() {
+      var u = getCurrentUserWrg_();
+      var badgeEl = document.getElementById('lay_srt_user_badge');
+      if (badgeEl) {
+        badgeEl.textContent = u
+          ? ((u.nama || u.username || 'Akun') + ' (' + (u.roleName || u.jabatan || u.role || 'Pengguna') + ')')
+          : 'Tamu';
+      }
+      mountLayananSuratIntoHost_('standalone_surat_mount');
+      prefillFormSuratDariAkun_(u, false);
+      updateInfoJenisSuratWarga_();
+      muatRiwayatSuratWargaUI();
+    }
+
     function muatRiwayatSuratWargaUI() {
       var tbody = document.getElementById('wrg_tabel_riwayat_surat');
       if (!tbody) return;
       var nik = (document.getElementById('wrg_srt_nik')?.value || '').replace(/[^0-9]/g, '').trim();
-      if (!nik) {
-        try {
-          var raw = SafeStorage.getItem('currentUser');
-          var u = raw ? JSON.parse(raw) : null;
-          if (u && u.nik) nik = String(u.nik).replace(/[^0-9]/g, '');
-        } catch (e) {}
+      var uAkun = getCurrentUserWrg_();
+      if (!nik && uAkun && uAkun.nik) {
+        nik = String(uAkun.nik).replace(/[^0-9]/g, '');
       }
-      if (!nik || nik.length < 8) {
+      var isNonWargaAkun = !!(uAkun && typeof window.isAkunWargaKhusus_ === 'function' && !window.isAkunWargaKhusus_(uAkun));
+      if (!isNonWargaAkun && (!nik || nik.length < 8)) {
         tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3 text-muted">Masukkan NIK Anda pada formulir di atas lalu klik Refresh untuk melihat riwayat surat Anda.</td></tr>';
         return;
       }
 
       if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.ambilRiwayatSuratWarga === 'function') {
         tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3 text-success"><div class="spinner-border spinner-border-sm me-2"></div>Memuat riwayat surat Anda...</td></tr>';
+        var tokSrt = (typeof SafeStorage !== 'undefined' && SafeStorage.getItem) ? (SafeStorage.getItem('sessionToken') || '') : '';
         google.script.run
           .withSuccessHandler(function(list) {
             renderRiwayatSuratWargaTable_(Array.isArray(list) ? list : []);
@@ -85924,7 +86023,7 @@
           .withFailureHandler(function() {
             tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3 text-danger">Gagal memuat riwayat surat.</td></tr>';
           })
-          .ambilRiwayatSuratWarga(nik);
+          .ambilRiwayatSuratWarga(nik, tokSrt);
       } else {
         renderRiwayatSuratWargaTable_(window.__WRG_DEMO_SURAT__ || []);
       }
@@ -85932,6 +86031,13 @@
 
     function renderRiwayatSuratWargaTable_(list) {
       window.__WRG_RIWAYAT_SURAT_LIST__ = Array.isArray(list) ? list : [];
+      var activeCnt = window.__WRG_RIWAYAT_SURAT_LIST__.filter(function(it) {
+        var stU = String(it && it.status || '').toUpperCase();
+        return stU === 'MENUNGGU' || stU === 'DIPROSES' || stU === 'DITOLAK';
+      }).length;
+      if (typeof updateBadgeElemsMulti_ === 'function') {
+        updateBadgeElemsMulti_(['badgeCardLayananSurat', 'badgeNotifSuratSayaDash'], activeCnt);
+      }
       var tbody = document.getElementById('wrg_tabel_riwayat_surat');
       if (!tbody) return;
       if (!list || list.length === 0) {
@@ -88425,6 +88531,8 @@
     window.muatRiwayatAspirasiWarga_ = muatRiwayatAspirasiWarga_;
     window.updateBadgeElemsMulti_ = updateBadgeElemsMulti_;
     window.toggleJenisAdmindukCustom_ = toggleJenisAdmindukCustom_;
+    window.mountLayananSuratIntoHost_ = mountLayananSuratIntoHost_;
+    window.bukaSubmenuLayananSuratModule_ = bukaSubmenuLayananSuratModule_;
     window.mountLayananAdmindukIntoHost_ = mountLayananAdmindukIntoHost_;
     window.bukaSubmenuLayananAdmindukModule_ = bukaSubmenuLayananAdmindukModule_;
     window.autofillLayananAdmindukNik_ = autofillLayananAdmindukNik_;
