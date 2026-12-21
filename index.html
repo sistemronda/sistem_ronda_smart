@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261222005920"></script>
-  <script src="./gas-shim.js?v=20261222005920"></script>
+  <script src="./config.js?v=20261222014240"></script>
+  <script src="./gas-shim.js?v=20261222014240"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -5129,6 +5129,7 @@
           <div class="tab-content">
             <!-- TAB 1: DATA ARSIP TABEL -->
             <div class="tab-pane show active" id="content-arsip" style="display:block;">
+              <div id="reg_arsip_persyaratan_adminduk_wrap" class="mb-3 d-none"></div>
               <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
                 <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center border-bottom gap-2">
                   <h5 id="judulArsipRegister" class="mb-0 fw-bold text-dark"><i class="fas fa-list me-2 text-success"></i>Buku Register Arsip</h5>
@@ -7389,8 +7390,8 @@
                         <th class="text-center" width="4%">No</th>
                         <th width="11%">Jenjang &amp; Status</th>
                         <th width="21%">Nama Sekolah, NPSN/NSS &amp; Alamat</th>
-                        <th width="20%">Legalitas (SK Izin / Akreditasi) &amp; Tanah</th>
-                        <th width="16%">Kepala Sekolah, PTK &amp; Kontak</th>
+                        <th width="20%">Legalitas (SK Izin / Akreditasi), Tanah &amp; Bangunan</th>
+                        <th width="16%">Kepala Sekolah, PTK (L/P), Staf &amp; Foto</th>
                         <th width="18%">Rincian Murid (L / P / Kelas) &amp; Ruang</th>
                         <th class="text-center" width="10%">Aksi</th>
                       </tr>
@@ -24844,7 +24845,14 @@
                   <span class="input-group-text">m²</span>
                 </div>
               </div>
-              <div class="col-md-8">
+              <div class="col-md-4">
+                <label class="small fw-bold text-secondary">Luas Bangunan</label>
+                <div class="input-group input-group-sm">
+                  <input type="text" id="pend_luas_bangunan" class="form-control" placeholder="Cth: 650">
+                  <span class="input-group-text">m²</span>
+                </div>
+              </div>
+              <div class="col-md-4">
                 <label class="small fw-bold text-secondary">Status Tanah</label>
                 <select id="pend_status_tanah" class="form-select form-select-sm fw-semibold">
                   <option value="Milik Sendiri / SHM">Milik Sendiri / SHM</option>
@@ -24862,29 +24870,105 @@
             <!-- 3. Kepala Sekolah, Kontak, PTK & Ruang Kelas -->
             <h6 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-chalkboard-teacher me-2 text-warning"></i>3. Pimpinan, Kontak, Tenaga Pengajar &amp; Ruang Kelas</h6>
             <div class="row g-3 mb-4">
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label class="small fw-bold text-secondary">Nama Kepala Sekolah</label>
                 <input type="text" id="pend_kepsek" class="form-control fw-semibold" placeholder="Nama lengkap beserta gelar">
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label class="small fw-bold text-secondary">Nomor Telpon</label>
                 <input type="text" id="pend_telepon" class="form-control" placeholder="Cth: (0261) ... / 0812...">
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label class="small fw-bold text-secondary">Email</label>
                 <input type="email" id="pend_email" class="form-control" placeholder="Cth: sekolah@domain.sch.id">
               </div>
-              <div class="col-md-4 col-6">
-                <label class="small fw-bold text-secondary">Jumlah Guru / Tenaga Pengajar</label>
-                <input type="number" id="pend_jml_guru" class="form-control text-center fw-bold" min="0" value="0">
-              </div>
-              <div class="col-md-4 col-6">
-                <label class="small fw-bold text-secondary">Jumlah Staf (TU / Tendik)</label>
-                <input type="number" id="pend_jml_staf" class="form-control text-center fw-bold" min="0" value="0">
-              </div>
-              <div class="col-md-4 col-12">
+              <div class="col-md-3">
                 <label class="small fw-bold text-secondary">Jumlah Ruang Kelas</label>
                 <input type="number" id="pend_jml_ruang_kelas" class="form-control text-center fw-bold" min="0" value="0">
+              </div>
+
+              <div class="col-md-4">
+                <div class="p-2 px-3 rounded-3 border bg-light h-100">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small fw-bold text-primary">Jumlah Guru / Pengajar</span>
+                    <span class="badge bg-primary" id="pend_badge_total_guru">Total: 0</span>
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <label class="text-muted" style="font-size:11px;">Laki-laki (L)</label>
+                      <input type="number" id="pend_guru_l" class="form-control form-control-sm text-center fw-bold" min="0" value="0" oninput="hitungTotalPtkPendidikan_()">
+                    </div>
+                    <div class="col-6">
+                      <label class="text-muted" style="font-size:11px;">Perempuan (P)</label>
+                      <input type="number" id="pend_guru_p" class="form-control form-control-sm text-center fw-bold" min="0" value="0" oninput="hitungTotalPtkPendidikan_()">
+                    </div>
+                  </div>
+                  <input type="hidden" id="pend_jml_guru" value="0">
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="p-2 px-3 rounded-3 border bg-light h-100">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small fw-bold text-success">Jumlah Staf TU</span>
+                    <span class="badge bg-success" id="pend_badge_total_staf_tu">Total: 0</span>
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <label class="text-muted" style="font-size:11px;">Laki-laki (L)</label>
+                      <input type="number" id="pend_staf_tu_l" class="form-control form-control-sm text-center fw-bold" min="0" value="0" oninput="hitungTotalPtkPendidikan_()">
+                    </div>
+                    <div class="col-6">
+                      <label class="text-muted" style="font-size:11px;">Perempuan (P)</label>
+                      <input type="number" id="pend_staf_tu_p" class="form-control form-control-sm text-center fw-bold" min="0" value="0" oninput="hitungTotalPtkPendidikan_()">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="p-2 px-3 rounded-3 border bg-light h-100">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small fw-bold text-warning-emphasis">Jumlah Staf Kebersihan</span>
+                    <span class="badge bg-warning text-dark" id="pend_badge_total_staf_kebersihan">Total: 0</span>
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <label class="text-muted" style="font-size:11px;">Laki-laki (L)</label>
+                      <input type="number" id="pend_staf_kebersihan_l" class="form-control form-control-sm text-center fw-bold" min="0" value="0" oninput="hitungTotalPtkPendidikan_()">
+                    </div>
+                    <div class="col-6">
+                      <label class="text-muted" style="font-size:11px;">Perempuan (P)</label>
+                      <input type="number" id="pend_staf_kebersihan_p" class="form-control form-control-sm text-center fw-bold" min="0" value="0" oninput="hitungTotalPtkPendidikan_()">
+                    </div>
+                  </div>
+                  <input type="hidden" id="pend_jml_staf" value="0">
+                </div>
+              </div>
+            </div>
+
+            <!-- 3B. Dokumentasi 2 Foto Sekolah -->
+            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3"><i class="fas fa-camera me-2 text-primary"></i>Foto Sekolah (2 Foto)</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="card p-3 border-dashed bg-light text-center h-100">
+                  <label class="small fw-bold text-secondary mb-1">Foto Sekolah 1 (Tampak Depan / Utama)</label>
+                  <input type="file" id="pend_foto1_file" accept="image/*" class="form-control form-control-sm mb-2" onchange="handleUploadFileGeneric(this, 'pend_foto1_url', 'pend_foto1_name', 'pend_foto1_preview', 'pend_foto1_info', 'Lembaga_Pendidikan')">
+                  <img id="pend_foto1_preview" src="" alt="Foto Sekolah 1" referrerpolicy="no-referrer" class="img-fluid rounded border shadow-sm mx-auto d-none" style="max-height:140px; object-fit:cover;">
+                  <div id="pend_foto1_info" class="small text-muted mt-1">Belum ada Foto Sekolah 1 diunggah.</div>
+                  <input type="hidden" id="pend_foto1_url">
+                  <input type="hidden" id="pend_foto1_name">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="card p-3 border-dashed bg-light text-center h-100">
+                  <label class="small fw-bold text-secondary mb-1">Foto Sekolah 2 (Lingkungan / Ruang Kelas)</label>
+                  <input type="file" id="pend_foto2_file" accept="image/*" class="form-control form-control-sm mb-2" onchange="handleUploadFileGeneric(this, 'pend_foto2_url', 'pend_foto2_name', 'pend_foto2_preview', 'pend_foto2_info', 'Lembaga_Pendidikan')">
+                  <img id="pend_foto2_preview" src="" alt="Foto Sekolah 2" referrerpolicy="no-referrer" class="img-fluid rounded border shadow-sm mx-auto d-none" style="max-height:140px; object-fit:cover;">
+                  <div id="pend_foto2_info" class="small text-muted mt-1">Belum ada Foto Sekolah 2 diunggah.</div>
+                  <input type="hidden" id="pend_foto2_url">
+                  <input type="hidden" id="pend_foto2_name">
+                </div>
               </div>
             </div>
 
@@ -39567,6 +39651,7 @@
             <label class="small fw-bold text-dark">Keterangan Adminduk <span class="text-danger">*</span></label>
             <input type="text" name="adminduk_keterangan" id="adminduk_keterangan" class="form-control" placeholder="Contoh: Pembuatan KK Baru / Akta Kematian / Akta Kelahiran / Perubahan Data" required>
           </div>
+          <div class="col-md-12" id="adm_form_persyaratan_host"></div>
 
           <div class="col-md-12">
             <div class="card border-danger-subtle bg-white shadow-sm">
@@ -39826,6 +39911,9 @@
           syncToggleModeF201Adminduk_(window.__MODE_NIK_ADMINDUK_AUTO__ !== false);
         }
         var selAdmJns = document.getElementById('adminduk_jenis');
+        if (typeof renderPersyaratanAdmindukWidgetInto_ === 'function') {
+          renderPersyaratanAdmindukWidgetInto_('adm_form_persyaratan_host', 'adm_form_syarat', (selAdmJns && selAdmJns.value) || 'Kartu Keluarga', { startOpen: true });
+        }
         if (selAdmJns && typeof onChangeJenisAdmindukF102_ === 'function') {
           onChangeJenisAdmindukF102_(selAdmJns.value);
         }
@@ -39988,7 +40076,7 @@
           const img = new Image();
           img.onload = function() {
             const subLow = String(subfolder || '').toLowerCase();
-            const isDocRes = /(adminduk|ektp|ktp|kk|berkas_perangkat|rekening)/i.test(subLow);
+            const isDocRes = /(adminduk|ektp|ktp|kk|berkas_perangkat|rekening|lembaga_pendidikan)/i.test(subLow);
             const isSppdRes = (subLow.indexOf('sppd') !== -1);
             const maxDim = isDocRes ? 1400 : (isSppdRes ? 340 : 380);
             const jpgQ = isDocRes ? 0.82 : (isSppdRes ? 0.42 : 0.45);
@@ -43202,6 +43290,7 @@
       try { if (typeof updateNomorSuratVisual === 'function') updateNomorSuratVisual(); } catch (eN) {}
       try { if (typeof muatDaftarKlasifikasiDariServer === 'function') muatDaftarKlasifikasiDariServer(); } catch (eK) {}
       try { if (typeof muatPreviewNomorOtomatisSurat === 'function') muatPreviewNomorOtomatisSurat(true); } catch (eP) {}
+      try { if (typeof syncBannerPersyaratanRegisterAdminduk_ === 'function') syncBannerPersyaratanRegisterAdminduk_(currentKategoriRegister); } catch (eAdmB) {}
       muatUlangTabelSurat(currentKategoriRegister);
     }
 
@@ -43233,6 +43322,7 @@
       }
 
       toggleTabCetakVisibilitas(kat);
+      try { if (typeof syncBannerPersyaratanRegisterAdminduk_ === 'function') syncBannerPersyaratanRegisterAdminduk_(kat); } catch (eAdmB2) {}
 
       muatUlangTabelSurat(kat);
       if (typeof muatPreviewNomorOtomatisSurat === 'function') muatPreviewNomorOtomatisSurat(true);
@@ -45549,9 +45639,273 @@
     }
 
     // =========================================================================
+    // CATATAN PERSYARATAN ADMINDUK INTERAKTIF (HALAMAN ADMINDUK & LAYANAN ADMINDUK)
+    // =========================================================================
+    var ADMINDUK_PERSYARATAN_CATALOG_ = {
+      KK: {
+        key: 'KK',
+        shortLabel: 'Kartu Keluarga',
+        title: 'Persyaratan Kartu Keluarga (KK)',
+        color: 'primary',
+        items: [
+          'Formulir Permohonan Kartu Keluarga F-1.01;',
+          'Kartu Keluarga Asli;',
+          'Surat Nikah (bagi yang menikah)/Catatan Pernikahan dari KUA, Akta Cerai (bagi yang bercerai), Akta Kematian (bagi pasangan yang meninggal), SPTJM Perkawinan F-1.05 (apabila tidak memiliki surat nikah), Keterangan Belum Menikah (bagi yang belum menikah);',
+          'SK Pensiun (bagi perubahan pekerjaan Pensiunan);',
+          'SK PNS/ASN (bagi yang merubah menjadi ASN);',
+          'Keterangan Bekerja (untuk perubahan pekerjaan menjadi Karyawan Swasta);',
+          'Ijazah Terakhir (untuk perubahan pendidikan atau kesalahan nama);',
+          'Akta Kelahiran (untuk perubahan nama/tanggal lahir/nama orang tua);',
+          'Paklaring (untuk perubahan pekerjaan dari Karyawan Swasta);',
+          'Surat Kelahiran / SPTJM Kelahiran F-2.03 (untuk penambahan Kelahiran);',
+          'Akta Kematian (bagi yang merubah data/pisah KK);',
+          'SKPWNI/Surat Pindah (untuk pindahan dari luar desa/kota/provinsi);'
+        ]
+      },
+      EKTP: {
+        key: 'EKTP',
+        shortLabel: 'eKTP',
+        title: 'Persyaratan eKTP (Pemula / Rusak / Hilang)',
+        color: 'success',
+        subgroups: [
+          {
+            subtitle: 'eKTP Pemula',
+            items: [
+              'Kartu Keluarga',
+              'Formulir Permohonan F-1.02'
+            ]
+          },
+          {
+            subtitle: 'eKTP Rusak',
+            items: [
+              'eKTP Lama/Rusak',
+              'Formulir Permohonan F-1.02',
+              'Kartu Keluarga'
+            ]
+          },
+          {
+            subtitle: 'eKTP Hilang',
+            items: [
+              'Surat Keterangan Hilang dari Polsek',
+              'Formulir Permohonan F-1.02',
+              'Kartu Keluarga'
+            ]
+          }
+        ]
+      },
+      AKTA_LAHIR: {
+        key: 'AKTA_LAHIR',
+        shortLabel: 'Akta Kelahiran',
+        title: 'Persyaratan Akta Kelahiran',
+        color: 'info',
+        items: [
+          'Formulir Permohonan F-2.01',
+          'Kartu Keluarga sudah tercantum nama pemohon/bayi;',
+          'eKTP orang tua/Akta Kematian bagi yang meninggal;',
+          'Surat Nikah Orang Tua/Kutipan Pernikahan dari KUA;',
+          'eKTP 2 orang saksi;',
+          'Surat Kelahiran/SPTJM Kelahiran F-2.03;',
+          'Akta Kelahiran Anak ke-1,2, dst.;',
+          'Surat Pernyataan ASI orang tua (bagi Akta Kelahiran ASI bayi);',
+          'Surat Pernyataan ASI Dewasa (bagi pemohon dewasa);'
+        ]
+      },
+      AKTA_MATI: {
+        key: 'AKTA_MATI',
+        shortLabel: 'Akta Kematian',
+        title: 'Persyaratan Akta Kematian',
+        color: 'dark',
+        items: [
+          'Formulir Permohonan F-2.01;',
+          'eKTP dan Kartu Keluarga Yang Meninggal;',
+          'Surat kematian dari Desa;',
+          'eKTP Pelapor;',
+          'eKTP 2 orang Saksi;'
+        ]
+      },
+      SKPWNI: {
+        key: 'SKPWNI',
+        shortLabel: 'SKPWNI',
+        title: 'Persyaratan SKPWNI (Surat Keterangan Pindah WNI)',
+        color: 'warning',
+        items: [
+          'Formulir Permohonan F-1.03;',
+          'Kartu Keluarga Pemohon;',
+          'eKTP Pemohon;',
+          'Alamat Tujuan Lengkap;',
+          'Akta Cerai (apabila pindah salah satu);'
+        ]
+      }
+    };
+
+    var ADMINDUK_PERSYARATAN_ORDER_ = ['KK', 'EKTP', 'AKTA_LAHIR', 'AKTA_MATI', 'SKPWNI'];
+
+    function escPersyaratanAdm_(s) {
+      return String(s === undefined || s === null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function mapJenisLayananKeKeyPersyaratanAdm_(jenisVal) {
+      var s = String(jenisVal || '').trim().toLowerCase();
+      if (!s) return 'KK';
+      if (ADMINDUK_PERSYARATAN_CATALOG_[String(jenisVal || '').trim()]) {
+        return String(jenisVal || '').trim();
+      }
+      if (/skpwni|\bpindah\b/.test(s)) return 'SKPWNI';
+      if (/kematian|\bmati\b/.test(s)) return 'AKTA_MATI';
+      if (/kelahiran|\blahir\b/.test(s)) return 'AKTA_LAHIR';
+      if (/ektp|e-ktp|ktp-el|\bktp\b/.test(s)) return 'EKTP';
+      if (/\bkk\b|kartu\s+keluarga/.test(s)) return 'KK';
+      return '';
+    }
+
+    function buildBodyPersyaratanAdmindukHtml_(key, prefixId) {
+      var cat = ADMINDUK_PERSYARATAN_CATALOG_[key];
+      if (!cat) {
+        return '<div class="small text-muted fst-italic py-1">Silakan pilih salah satu tab persyaratan di atas (<b>Kartu Keluarga</b>, <b>eKTP</b>, <b>Akta Kelahiran</b>, <b>Akta Kematian</b>, atau <b>SKPWNI</b>) untuk membaca rincian berkas persyaratan yang harus disiapkan.</div>';
+      }
+      var contentHtml = '';
+      if (Array.isArray(cat.subgroups)) {
+        contentHtml = '<div class="row g-2">'
+          + cat.subgroups.map(function(sg) {
+              return '<div class="col-md-4">'
+                + '  <div class="p-2 px-3 rounded-3 border bg-light h-100">'
+                + '    <div class="fw-bold text-success small mb-1"><i class="fas fa-id-card me-1"></i>' + escPersyaratanAdm_(sg.subtitle) + ' :</div>'
+                + '    <ol class="mb-0 ps-3 small text-dark" style="line-height:1.5;">'
+                + sg.items.map(function(it) { return '<li>' + escPersyaratanAdm_(it) + '</li>'; }).join('')
+                + '    </ol>'
+                + '  </div>'
+                + '</div>';
+            }).join('')
+          + '</div>';
+      } else if (Array.isArray(cat.items)) {
+        contentHtml = '<ol class="mb-0 ps-3 small text-dark" style="line-height:1.55;">'
+          + cat.items.map(function(it) { return '<li>' + escPersyaratanAdm_(it) + '</li>'; }).join('')
+          + '</ol>';
+      }
+      return ''
+        + '<div class="d-flex flex-wrap justify-content-between align-items-center mb-2 pb-1 border-bottom gap-2">'
+        + '  <div class="fw-bold text-dark small"><i class="fas fa-clipboard-check text-primary me-1"></i>' + escPersyaratanAdm_(cat.title) + '</div>'
+        + '</div>'
+        + contentHtml
+        + '<div class="text-end mt-2 pt-2 border-top">'
+        + '  <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-3 py-1 fw-semibold" onclick="togglePersyaratanAdmindukPanel_(\'' + escPersyaratanAdm_(prefixId) + '\', false)">'
+        + '    <i class="fas fa-times me-1"></i>Tutup Catatan Persyaratan'
+        + '  </button>'
+        + '</div>';
+    }
+
+    function updateToggleBtnPersyaratanAdm_(prefixId, isOpen) {
+      var btn = document.getElementById(prefixId + '_toggle_btn');
+      if (!btn) return;
+      btn.innerHTML = isOpen
+        ? '<i class="fas fa-chevron-up me-1"></i>Tutup'
+        : '<i class="fas fa-book-open me-1"></i>Baca Persyaratan';
+      btn.className = isOpen
+        ? 'btn btn-xs btn-outline-secondary rounded-pill px-3 fw-bold'
+        : 'btn btn-xs btn-primary rounded-pill px-3 fw-bold';
+    }
+
+    function togglePersyaratanAdmindukPanel_(prefixId, forceOpen) {
+      var bodyEl = document.getElementById(prefixId + '_body');
+      if (!bodyEl) return;
+      var willOpen = (forceOpen === true || forceOpen === false) ? forceOpen : bodyEl.classList.contains('d-none');
+      bodyEl.classList.toggle('d-none', !willOpen);
+      updateToggleBtnPersyaratanAdm_(prefixId, willOpen);
+    }
+
+    function setKategoriPersyaratanAdminduk_(prefixId, keyOrJenis, autoOpen) {
+      var key = mapJenisLayananKeKeyPersyaratanAdm_(keyOrJenis);
+      var cardEl = document.getElementById(prefixId + '_card');
+      if (!cardEl) return;
+      var effectiveKey = key || cardEl.getAttribute('data-active-key') || 'KK';
+      cardEl.setAttribute('data-active-key', effectiveKey);
+
+      cardEl.querySelectorAll('.adm-syarat-tab-btn').forEach(function(btn) {
+        var bKey = btn.getAttribute('data-syarat-key');
+        var isAct = (bKey === effectiveKey);
+        btn.classList.toggle('btn-primary', isAct);
+        btn.classList.toggle('text-white', isAct);
+        btn.classList.toggle('btn-outline-primary', !isAct);
+      });
+
+      var badgeEl = document.getElementById(prefixId + '_active_badge');
+      var cat = ADMINDUK_PERSYARATAN_CATALOG_[effectiveKey];
+      if (badgeEl) badgeEl.textContent = cat ? cat.shortLabel : 'Pilih Jenis';
+
+      var bodyEl = document.getElementById(prefixId + '_body');
+      if (bodyEl) {
+        bodyEl.innerHTML = buildBodyPersyaratanAdmindukHtml_(effectiveKey, prefixId);
+        if (autoOpen === true && key) {
+          bodyEl.classList.remove('d-none');
+          updateToggleBtnPersyaratanAdm_(prefixId, true);
+        }
+      }
+    }
+
+    function renderPersyaratanAdmindukWidgetInto_(hostId, prefixId, jenisOrKey, opts) {
+      var host = document.getElementById(hostId);
+      if (!host) return;
+      opts = opts || {};
+      var key = mapJenisLayananKeKeyPersyaratanAdm_(jenisOrKey) || 'KK';
+      var startOpen = opts.startOpen !== false;
+      var existing = document.getElementById(prefixId + '_card');
+      if (existing && existing.parentNode === host) {
+        setKategoriPersyaratanAdminduk_(prefixId, key, opts.autoOpen !== undefined ? opts.autoOpen : false);
+        return;
+      }
+      var pillsHtml = ADMINDUK_PERSYARATAN_ORDER_.map(function(k) {
+        var item = ADMINDUK_PERSYARATAN_CATALOG_[k];
+        var isAct = (k === key);
+        return '<button type="button" class="btn btn-xs adm-syarat-tab-btn rounded-pill px-2 py-1 fw-semibold '
+          + (isAct ? 'btn-primary text-white' : 'btn-outline-primary')
+          + '" data-syarat-key="' + k + '" onclick="setKategoriPersyaratanAdminduk_(\'' + escPersyaratanAdm_(prefixId) + '\', \'' + k + '\', true)">'
+          + escPersyaratanAdm_(item.shortLabel)
+          + '</button>';
+      }).join(' ');
+
+      var catInit = ADMINDUK_PERSYARATAN_CATALOG_[key] || ADMINDUK_PERSYARATAN_CATALOG_.KK;
+      host.innerHTML = ''
+        + '<div id="' + escPersyaratanAdm_(prefixId) + '_card" data-active-key="' + escPersyaratanAdm_(key) + '" class="card border-info-subtle shadow-sm rounded-3 overflow-hidden">'
+        + '  <div class="card-header bg-info-subtle bg-opacity-50 py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">'
+        + '    <div class="d-flex flex-wrap align-items-center gap-2">'
+        + '      <span class="fw-bold text-dark small"><i class="fas fa-list-check text-primary me-1"></i>Catatan Persyaratan Adminduk</span>'
+        + '      <span id="' + escPersyaratanAdm_(prefixId) + '_active_badge" class="badge bg-primary">' + escPersyaratanAdm_(catInit.shortLabel) + '</span>'
+        + '    </div>'
+        + '    <div class="d-flex flex-wrap align-items-center gap-1">'
+        + '      ' + pillsHtml
+        + '      <button type="button" id="' + escPersyaratanAdm_(prefixId) + '_toggle_btn" class="btn btn-xs ' + (startOpen ? 'btn-outline-secondary' : 'btn-primary') + ' rounded-pill px-3 fw-bold ms-1" onclick="togglePersyaratanAdmindukPanel_(\'' + escPersyaratanAdm_(prefixId) + '\')">'
+        + (startOpen ? '<i class="fas fa-chevron-up me-1"></i>Tutup' : '<i class="fas fa-book-open me-1"></i>Baca Persyaratan')
+        + '      </button>'
+        + '    </div>'
+        + '  </div>'
+        + '  <div id="' + escPersyaratanAdm_(prefixId) + '_body" class="card-body bg-white p-3 ' + (startOpen ? '' : 'd-none') + '">'
+        + buildBodyPersyaratanAdmindukHtml_(key, prefixId)
+        + '  </div>'
+        + '</div>';
+    }
+
+    function syncBannerPersyaratanRegisterAdminduk_(kat) {
+      var wrap = document.getElementById('reg_arsip_persyaratan_adminduk_wrap');
+      if (!wrap) return;
+      var isAdm = (String(kat || '').trim() === 'Register Adminduk');
+      wrap.classList.toggle('d-none', !isAdm);
+      if (isAdm) {
+        renderPersyaratanAdmindukWidgetInto_('reg_arsip_persyaratan_adminduk_wrap', 'reg_arsip_adm_syarat', 'KK', { startOpen: true });
+      }
+    }
+
+    // =========================================================================
     // CETAK FORMULIR F-1.02 (PENDAFTARAN PERISTIWA KEPENDUDUKAN - OTOMATIS DARI ADMINDUK)
     // =========================================================================
     function onChangeJenisAdmindukF102_(jenisVal) {
+      if (typeof setKategoriPersyaratanAdminduk_ === 'function') {
+        setKategoriPersyaratanAdminduk_('adm_form_syarat', jenisVal, true);
+      }
       var jLow = String(jenisVal || '').toLowerCase();
       var selF201 = document.getElementById('adm_f201_jenis_pelaporan');
       if (selF201) {
@@ -46240,6 +46594,12 @@
       }
     }
 
+    window.ADMINDUK_PERSYARATAN_CATALOG_ = ADMINDUK_PERSYARATAN_CATALOG_;
+    window.mapJenisLayananKeKeyPersyaratanAdm_ = mapJenisLayananKeKeyPersyaratanAdm_;
+    window.renderPersyaratanAdmindukWidgetInto_ = renderPersyaratanAdmindukWidgetInto_;
+    window.togglePersyaratanAdmindukPanel_ = togglePersyaratanAdmindukPanel_;
+    window.setKategoriPersyaratanAdminduk_ = setKategoriPersyaratanAdminduk_;
+    window.syncBannerPersyaratanRegisterAdminduk_ = syncBannerPersyaratanRegisterAdminduk_;
     window.onChangeJenisAdmindukF102_ = onChangeJenisAdmindukF102_;
     window.deteksiPermohonanDanSyaratF102_ = deteksiPermohonanDanSyaratF102_;
     window.renderDanCetakFormulirF102_ = renderDanCetakFormulirF102_;
@@ -78958,7 +79318,7 @@
           .withSuccessHandler(rows => {
             dataLembagaPendidikanList = (Array.isArray(rows) ? rows : []).map(r => {
               const out = Array.isArray(r) ? r.slice() : [];
-              while (out.length < 26) out.push('');
+              while (out.length < 35) out.push('');
               out[25] = getRowTahunAjaranPend_(out);
               return out;
             });
@@ -79015,6 +79375,45 @@
       });
     }
 
+    function getEffectivePtkPendidikan_(r) {
+      const nInt = v => Math.max(0, Math.floor(Number(v || 0)) || 0);
+      const hasGuruDetail = String(r && r[27] !== undefined ? r[27] : '').trim() !== '' || String(r && r[28] !== undefined ? r[28] : '').trim() !== '';
+      const guruL = nInt(r && r[27]);
+      const guruP = nInt(r && r[28]);
+      const guruLegacy = nInt(r && r[17]);
+      const guruTotal = (hasGuruDetail && (guruL + guruP > 0 || guruLegacy === 0)) ? (guruL + guruP) : guruLegacy;
+
+      const hasStafDetail = [29, 30, 31, 32].some(idx => String(r && r[idx] !== undefined ? r[idx] : '').trim() !== '');
+      const stafTuL = nInt(r && r[29]);
+      const stafTuP = nInt(r && r[30]);
+      const stafKebL = nInt(r && r[31]);
+      const stafKebP = nInt(r && r[32]);
+      const stafTuTotal = stafTuL + stafTuP;
+      const stafKebTotal = stafKebL + stafKebP;
+      const stafLegacy = nInt(r && r[18]);
+      const stafTotal = (hasStafDetail && (stafTuTotal + stafKebTotal > 0 || stafLegacy === 0)) ? (stafTuTotal + stafKebTotal) : stafLegacy;
+      return { guruL, guruP, guruTotal, stafTuL, stafTuP, stafTuTotal, stafKebL, stafKebP, stafKebTotal, stafTotal };
+    }
+
+    function hitungTotalPtkPendidikan_() {
+      const valNum = id => Math.max(0, Math.floor(Number(document.getElementById(id)?.value || 0)) || 0);
+      const gL = valNum('pend_guru_l');
+      const gP = valNum('pend_guru_p');
+      const tuL = valNum('pend_staf_tu_l');
+      const tuP = valNum('pend_staf_tu_p');
+      const kbL = valNum('pend_staf_kebersihan_l');
+      const kbP = valNum('pend_staf_kebersihan_p');
+      const totGuru = gL + gP;
+      const totTu = tuL + tuP;
+      const totKeb = kbL + kbP;
+      const totStaf = totTu + totKeb;
+      if (document.getElementById('pend_jml_guru')) document.getElementById('pend_jml_guru').value = String(totGuru);
+      if (document.getElementById('pend_jml_staf')) document.getElementById('pend_jml_staf').value = String(totStaf);
+      if (document.getElementById('pend_badge_total_guru')) document.getElementById('pend_badge_total_guru').textContent = 'Total: ' + totGuru;
+      if (document.getElementById('pend_badge_total_staf_tu')) document.getElementById('pend_badge_total_staf_tu').textContent = 'Total: ' + totTu;
+      if (document.getElementById('pend_badge_total_staf_kebersihan')) document.getElementById('pend_badge_total_staf_kebersihan').textContent = 'Total: ' + totKeb;
+    }
+
     function renderRekapLembagaPendidikanCards_() {
       const box = document.getElementById('rekapKartuPendidikan');
       if (!box) return;
@@ -79027,8 +79426,9 @@
         const j = String(r[2] || '').trim();
         if (perJenjang[j] !== undefined) perJenjang[j]++;
         if (String(r[7] || '').trim().toLowerCase() === 'negeri') totalNegeri++; else totalSwasta++;
-        totalGuru += Math.max(0, Number(r[17] || 0) || 0);
-        totalStaf += Math.max(0, Number(r[18] || 0) || 0);
+        const ptk = getEffectivePtkPendidikan_(r);
+        totalGuru += ptk.guruTotal;
+        totalStaf += ptk.stafTotal;
         const det = parseDetailKelasPend_(r[19]);
         const sumL = det.length > 0 ? det.reduce((a, b) => a + b.laki, 0) : (Number(r[20] || 0) || 0);
         const sumP = det.length > 0 ? det.reduce((a, b) => a + b.perempuan, 0) : (Number(r[21] || 0) || 0);
@@ -79111,6 +79511,15 @@
           ? detKelas.slice(0, 3).map(k => `<span class="badge bg-light text-dark border me-1 mb-1">${escHtmlPend_(k.kelas)}: L ${k.laki} / P ${k.perempuan}</span>`).join('')
             + (detKelas.length > 3 ? `<span class="badge bg-secondary-subtle text-dark mb-1">+${detKelas.length - 3} kelas</span>` : '')
           : '<span class="text-muted small">Belum ada rincian kelas</span>';
+        const ptk = getEffectivePtkPendidikan_(r);
+        const luasBgnStr = String(r[26] || '').trim();
+        const f1Raw = String(r[33] || '').trim();
+        const f2Raw = String(r[34] || '').trim();
+        const f1Url = (f1Raw && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(f1Raw) : f1Raw;
+        const f2Url = (f2Raw && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(f2Raw) : f2Raw;
+        const fotosHtml = (f1Url || f2Url)
+          ? `<div class="d-flex gap-1 mt-1">${f1Url ? `<img src="${escHtmlPend_(f1Url)}" referrerpolicy="no-referrer" alt="Foto 1" class="rounded border shadow-sm" style="width:36px;height:28px;object-fit:cover;cursor:pointer;" onclick="lihatDetailLembagaPendidikan('${idSafe}')">` : ''}${f2Url ? `<img src="${escHtmlPend_(f2Url)}" referrerpolicy="no-referrer" alt="Foto 2" class="rounded border shadow-sm" style="width:36px;height:28px;object-fit:cover;cursor:pointer;" onclick="lihatDetailLembagaPendidikan('${idSafe}')">` : ''}</div>`
+          : '';
 
         return `
           <tr>
@@ -79129,13 +79538,17 @@
             <td>
               <div class="small"><b>Izin Ops:</b> ${escHtmlPend_(r[8] || '-')}${tglIzin ? ' <span class="text-muted">(' + escHtmlPend_(tglIzin) + ')</span>' : ''}</div>
               <div class="small"><b>Akreditasi:</b> ${escHtmlPend_(r[10] || '-')}${tglAkred ? ' <span class="text-muted">(' + escHtmlPend_(tglAkred) + ')</span>' : ''}</div>
-              <div class="small mt-1"><span class="badge bg-warning-subtle text-dark border">${escHtmlPend_(r[13] || '-')} &bull; ${escHtmlPend_(r[12] || '0')} m²</span></div>
+              <div class="small mt-1"><span class="badge bg-warning-subtle text-dark border">Tanah: ${escHtmlPend_(r[12] || '0')} m² (${escHtmlPend_(r[13] || '-')})</span></div>
+              ${luasBgnStr ? `<div class="small mt-1"><span class="badge bg-info-subtle text-dark border">Bangunan: ${escHtmlPend_(luasBgnStr)} m²</span></div>` : ''}
             </td>
             <td>
               <div class="small fw-bold text-dark">${escHtmlPend_(r[16] || '-')}</div>
-              <div class="small">Guru: <b>${escHtmlPend_(r[17] || '0')}</b> &bull; Staf: <b>${escHtmlPend_(r[18] || '0')}</b></div>
+              <div class="small">Guru: <b>${ptk.guruTotal}</b> <span class="text-muted">(L:${ptk.guruL}/P:${ptk.guruP})</span></div>
+              <div class="small">Staf TU: <b>${ptk.stafTuTotal}</b> <span class="text-muted">(L:${ptk.stafTuL}/P:${ptk.stafTuP})</span></div>
+              <div class="small">Kebersihan: <b>${ptk.stafKebTotal}</b> <span class="text-muted">(L:${ptk.stafKebL}/P:${ptk.stafKebP})</span></div>
               <div class="small text-muted">${escHtmlPend_(telp || '-')}</div>
               ${r[15] ? `<div class="small text-primary text-truncate" style="max-width:170px;" title="${escHtmlPend_(r[15])}">${escHtmlPend_(r[15])}</div>` : ''}
+              ${fotosHtml}
             </td>
             <td>
               <div class="small mb-1">
@@ -79278,11 +79691,42 @@
       selEl.value = val;
     }
 
+    function resetPreviewFotoSekolah_(idx) {
+      const urlEl = document.getElementById('pend_foto' + idx + '_url');
+      const nameEl = document.getElementById('pend_foto' + idx + '_name');
+      const prevEl = document.getElementById('pend_foto' + idx + '_preview');
+      const infoEl = document.getElementById('pend_foto' + idx + '_info');
+      if (urlEl) urlEl.value = '';
+      if (nameEl) nameEl.value = '';
+      if (prevEl) { prevEl.src = ''; prevEl.classList.add('d-none'); prevEl.style.display = 'none'; }
+      if (infoEl) infoEl.innerHTML = 'Belum ada Foto Sekolah ' + idx + ' diunggah.';
+    }
+
+    function setPreviewFotoSekolah_(idx, rawUrl) {
+      const url = String(rawUrl || '').trim();
+      const urlEl = document.getElementById('pend_foto' + idx + '_url');
+      const prevEl = document.getElementById('pend_foto' + idx + '_preview');
+      const infoEl = document.getElementById('pend_foto' + idx + '_info');
+      if (urlEl) urlEl.value = url;
+      if (!url) return;
+      const direct = (typeof getDirectImageUrl === 'function') ? getDirectImageUrl(url) : url;
+      if (prevEl) {
+        prevEl.src = direct;
+        prevEl.classList.remove('d-none');
+        prevEl.style.display = 'block';
+      }
+      if (infoEl) {
+        infoEl.innerHTML = `<a href="${escHtmlPend_(url)}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark text-decoration-none"><i class="fas fa-image me-1"></i> Foto Sekolah ${idx} Tersimpan</a>`;
+      }
+    }
+
     function bukaModalLembagaPendidikan(idEdit) {
       const form = document.getElementById('formLembagaPendidikan');
       if (form) form.reset();
       if (document.getElementById('pend_id')) document.getElementById('pend_id').value = '';
       if (document.getElementById('pend_no')) document.getElementById('pend_no').value = '';
+      resetPreviewFotoSekolah_(1);
+      resetPreviewFotoSekolah_(2);
 
       const titleEl = document.getElementById('titleModalLembagaPendidikan');
       const taEl = document.getElementById('pend_tahun_ajaran');
@@ -79307,13 +79751,26 @@
           document.getElementById('pend_sk_akreditasi').value = r[10] || '';
           document.getElementById('pend_tgl_akreditasi').value = normalizeDatePend_(r[11]);
           document.getElementById('pend_luas_tanah').value = r[12] || '';
+          if (document.getElementById('pend_luas_bangunan')) document.getElementById('pend_luas_bangunan').value = r[26] || '';
           ensureSelectOptionPend_(document.getElementById('pend_status_tanah'), r[13] || 'Milik Sendiri / SHM');
           document.getElementById('pend_telepon').value = String(r[14] || '').replace(/^'/, '');
           document.getElementById('pend_email').value = r[15] || '';
           document.getElementById('pend_kepsek').value = r[16] || '';
-          document.getElementById('pend_jml_guru').value = r[17] || '0';
-          document.getElementById('pend_jml_staf').value = r[18] || '0';
+          const ptk = getEffectivePtkPendidikan_(r);
+          const hasGuruDetail = String(r[27] || '').trim() !== '' || String(r[28] || '').trim() !== '';
+          if (document.getElementById('pend_guru_l')) document.getElementById('pend_guru_l').value = String(hasGuruDetail ? ptk.guruL : ptk.guruTotal);
+          if (document.getElementById('pend_guru_p')) document.getElementById('pend_guru_p').value = String(ptk.guruP);
+          if (document.getElementById('pend_staf_tu_l')) document.getElementById('pend_staf_tu_l').value = String(ptk.stafTuL);
+          if (document.getElementById('pend_staf_tu_p')) document.getElementById('pend_staf_tu_p').value = String(ptk.stafTuP);
+          if (document.getElementById('pend_staf_kebersihan_l')) document.getElementById('pend_staf_kebersihan_l').value = String(ptk.stafKebL);
+          if (document.getElementById('pend_staf_kebersihan_p')) document.getElementById('pend_staf_kebersihan_p').value = String(ptk.stafKebP);
+          hitungTotalPtkPendidikan_();
+          if (!hasGuruDetail && ptk.guruTotal > 0 && document.getElementById('pend_badge_total_guru')) {
+            document.getElementById('pend_badge_total_guru').textContent = 'Total: ' + ptk.guruTotal;
+          }
           document.getElementById('pend_jml_ruang_kelas').value = r[23] || '0';
+          setPreviewFotoSekolah_(1, r[33]);
+          setPreviewFotoSekolah_(2, r[34]);
 
           const det = parseDetailKelasPend_(r[19]);
           if (det.length > 0) {
@@ -79327,6 +79784,7 @@
         if (titleEl) titleEl.innerHTML = '<i class="fas fa-graduation-cap me-2"></i>Tambah Data Lembaga Pendidikan Desa';
         if (taEl) taEl.value = defaultTaActive;
         if (document.getElementById('pend_jenjang')) document.getElementById('pend_jenjang').value = 'SD';
+        hitungTotalPtkPendidikan_();
         const tpl = TEMPLATE_KELAS_JENJANG_PEND_['SD'];
         renderBarisKelasPendidikan_(tpl.map(k => ({ kelas: k, laki: 0, perempuan: 0 })));
         if (document.getElementById('pend_jml_ruang_kelas')) document.getElementById('pend_jml_ruang_kelas').value = String(tpl.length);
@@ -79336,10 +79794,14 @@
     }
 
     function simpanLembagaPendidikanUI() {
+      hitungTotalPtkPendidikan_();
       const kelasArr = kumpulkanBarisKelasPendidikan_();
       const totalL = kelasArr.reduce((a, b) => a + b.laki, 0);
       const totalP = kelasArr.reduce((a, b) => a + b.perempuan, 0);
       const tahunAjaranClean = normalisasiTahunAjaranPend_(document.getElementById('pend_tahun_ajaran')?.value, '');
+      const valNumStr = id => String(Math.max(0, Math.floor(Number(document.getElementById(id)?.value || 0)) || 0));
+      const f1Val = (document.getElementById('pend_foto1_url')?.value || '').trim();
+      const f2Val = (document.getElementById('pend_foto2_url')?.value || '').trim();
 
       const payload = {
         id: document.getElementById('pend_id')?.value || '',
@@ -79356,13 +79818,26 @@
         skAkreditasi: (document.getElementById('pend_sk_akreditasi')?.value || '').trim(),
         tanggalAkreditasi: document.getElementById('pend_tgl_akreditasi')?.value || '',
         luasTanah: (document.getElementById('pend_luas_tanah')?.value || '').trim(),
+        luasBangunan: (document.getElementById('pend_luas_bangunan')?.value || '').trim(),
         statusTanah: (document.getElementById('pend_status_tanah')?.value || '').trim(),
         nomorTelpon: (document.getElementById('pend_telepon')?.value || '').trim(),
         email: (document.getElementById('pend_email')?.value || '').trim(),
         namaKepalaSekolah: (document.getElementById('pend_kepsek')?.value || '').trim(),
-        jumlahGuru: document.getElementById('pend_jml_guru')?.value || '0',
-        jumlahStaf: document.getElementById('pend_jml_staf')?.value || '0',
-        jumlahRuangKelas: document.getElementById('pend_jml_ruang_kelas')?.value || '0',
+        jmlGuruL: valNumStr('pend_guru_l'),
+        jmlGuruP: valNumStr('pend_guru_p'),
+        jumlahGuru: valNumStr('pend_jml_guru'),
+        jmlStafTuL: valNumStr('pend_staf_tu_l'),
+        jmlStafTuP: valNumStr('pend_staf_tu_p'),
+        jmlStafKebersihanL: valNumStr('pend_staf_kebersihan_l'),
+        jmlStafKebersihanP: valNumStr('pend_staf_kebersihan_p'),
+        jumlahStaf: valNumStr('pend_jml_staf'),
+        jumlahRuangKelas: valNumStr('pend_jml_ruang_kelas'),
+        fotoSekolah1Url: f1Val,
+        fotoSekolah1Base64: f1Val.startsWith('data:') ? f1Val : '',
+        fotoSekolah1Name: (document.getElementById('pend_foto1_name')?.value || 'Foto1_Sekolah.jpg').trim(),
+        fotoSekolah2Url: f2Val,
+        fotoSekolah2Base64: f2Val.startsWith('data:') ? f2Val : '',
+        fotoSekolah2Name: (document.getElementById('pend_foto2_name')?.value || 'Foto2_Sekolah.jpg').trim(),
         detailKelas: kelasArr,
         detailMuridKelasJson: JSON.stringify(kelasArr),
         sessionToken: getSessionTokenPend_()
@@ -79436,7 +79911,10 @@
           payload.luasTanah, payload.statusTanah, payload.nomorTelpon, payload.email,
           payload.namaKepalaSekolah, payload.jumlahGuru, payload.jumlahStaf, payload.detailMuridKelasJson,
           String(totalL), String(totalP), String(totalL + totalP), payload.jumlahRuangKelas,
-          new Date().toISOString().slice(0, 19).replace('T', ' '), payload.tahunAjaran
+          new Date().toISOString().slice(0, 19).replace('T', ' '), payload.tahunAjaran,
+          payload.luasBangunan, payload.jmlGuruL, payload.jmlGuruP,
+          payload.jmlStafTuL, payload.jmlStafTuP, payload.jmlStafKebersihanL, payload.jmlStafKebersihanP,
+          payload.fotoSekolah1Url, payload.fotoSekolah2Url
         ];
         const idx = dataLembagaPendidikanList.findIndex(x => String(x[0]) === String(finalId));
         if (idx >= 0) dataLembagaPendidikanList[idx] = row; else dataLembagaPendidikanList.push(row);
@@ -79540,7 +80018,7 @@
             if (existingKeys.has(k)) return;
             existingKeys.add(k);
             const copy = r.slice();
-            while (copy.length < 26) copy.push('');
+            while (copy.length < 35) copy.push('');
             copy[0] = 'PDD-' + Date.now().toString().slice(-5) + '-' + (++added);
             copy[25] = targetTa;
             dataLembagaPendidikanList.push(copy);
@@ -79592,6 +80070,19 @@
             </tr>`).join('')
         : '<tr><td colspan="5" class="text-center text-muted small py-2">Belum ada rincian jumlah murid per kelas.</td></tr>';
 
+      const ptk = getEffectivePtkPendidikan_(r);
+      const luasBgnDet = String(r[26] || '').trim();
+      const f1DetRaw = String(r[33] || '').trim();
+      const f2DetRaw = String(r[34] || '').trim();
+      const f1DetUrl = (f1DetRaw && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(f1DetRaw) : f1DetRaw;
+      const f2DetUrl = (f2DetRaw && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(f2DetRaw) : f2DetRaw;
+      const fotoGalleryDetHtml = (f1DetUrl || f2DetUrl)
+        ? `<div class="row g-2 mb-3">
+            ${f1DetUrl ? `<div class="col-md-6"><div class="border rounded-3 p-2 bg-light text-center"><div class="small fw-bold text-secondary mb-1">Foto Sekolah 1</div><a href="${escHtmlPend_(f1DetRaw)}" target="_blank" rel="noopener noreferrer"><img src="${escHtmlPend_(f1DetUrl)}" referrerpolicy="no-referrer" alt="Foto Sekolah 1" class="img-fluid rounded shadow-sm" style="max-height:170px;object-fit:cover;"></a></div></div>` : ''}
+            ${f2DetUrl ? `<div class="col-md-6"><div class="border rounded-3 p-2 bg-light text-center"><div class="small fw-bold text-secondary mb-1">Foto Sekolah 2</div><a href="${escHtmlPend_(f2DetRaw)}" target="_blank" rel="noopener noreferrer"><img src="${escHtmlPend_(f2DetUrl)}" referrerpolicy="no-referrer" alt="Foto Sekolah 2" class="img-fluid rounded shadow-sm" style="max-height:170px;object-fit:cover;"></a></div></div>` : ''}
+          </div>`
+        : '';
+
       box.innerHTML = `
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
           <div>
@@ -79606,6 +80097,7 @@
             </button>
           </div>
         </div>
+        ${fotoGalleryDetHtml}
         <table class="table table-bordered table-sm align-middle mb-3">
           <tr><th class="bg-light" width="34%">Tahun Ajaran</th><td class="fw-bold text-primary">${escHtmlPend_(taVal)}</td></tr>
           <tr><th class="bg-light">Nama Sekolah / Lembaga</th><td class="fw-bold fs-6 text-primary">${escHtmlPend_(r[3] || '-')}</td></tr>
@@ -79613,10 +80105,11 @@
           <tr><th class="bg-light">Titik Koordinat</th><td><span class="font-monospace">${escHtmlPend_(koor || '-')}</span> ${mapBtn}</td></tr>
           <tr><th class="bg-light">SK &amp; Tgl. Izin Operasional</th><td>${escHtmlPend_(r[8] || '-')} ${tglIzin ? '(Tgl: <b>' + escHtmlPend_(tglIzin) + '</b>)' : ''}</td></tr>
           <tr><th class="bg-light">SK &amp; Tgl. Akreditasi</th><td>${escHtmlPend_(r[10] || '-')} ${tglAkred ? '(Tgl: <b>' + escHtmlPend_(tglAkred) + '</b>)' : ''}</td></tr>
-          <tr><th class="bg-light">Luas &amp; Status Tanah</th><td><b>${escHtmlPend_(r[12] || '0')} m²</b> &bull; Status: <b>${escHtmlPend_(r[13] || '-')}</b></td></tr>
+          <tr><th class="bg-light">Luas Tanah, Bangunan &amp; Status</th><td>Luas Tanah: <b>${escHtmlPend_(r[12] || '0')} m²</b> &bull; Luas Bangunan: <b>${escHtmlPend_(luasBgnDet || '0')} m²</b> &bull; Status: <b>${escHtmlPend_(r[13] || '-')}</b></td></tr>
           <tr><th class="bg-light">Kontak (Nomor Telpon / Email)</th><td>Telp: <b>${escHtmlPend_(telp || '-')}</b> &bull; Email: <b>${escHtmlPend_(r[15] || '-')}</b></td></tr>
           <tr><th class="bg-light">Nama Kepala Sekolah</th><td class="fw-bold">${escHtmlPend_(r[16] || '-')}</td></tr>
-          <tr><th class="bg-light">Tenaga Pengajar &amp; Staf</th><td>Guru / Pengajar: <b>${escHtmlPend_(r[17] || '0')} Orang</b> &bull; Staf: <b>${escHtmlPend_(r[18] || '0')} Orang</b></td></tr>
+          <tr><th class="bg-light">Guru / Tenaga Pengajar</th><td>Total: <b>${ptk.guruTotal} Orang</b> (Laki-laki: <b>${ptk.guruL}</b> &bull; Perempuan: <b>${ptk.guruP}</b>)</td></tr>
+          <tr><th class="bg-light">Staf TU &amp; Staf Kebersihan</th><td>Staf TU: <b>${ptk.stafTuTotal}</b> (L: <b>${ptk.stafTuL}</b> / P: <b>${ptk.stafTuP}</b>) &bull; Staf Kebersihan: <b>${ptk.stafKebTotal}</b> (L: <b>${ptk.stafKebL}</b> / P: <b>${ptk.stafKebP}</b>) &bull; Total Staf: <b>${ptk.stafTotal}</b></td></tr>
           <tr><th class="bg-light">Jumlah Ruang Kelas</th><td><b>${escHtmlPend_(r[23] || '0')} Ruang</b></td></tr>
         </table>
         <h6 class="fw-bold text-primary mb-2"><i class="fas fa-users me-1"></i>Rincian Jumlah Murid Laki-laki &amp; Perempuan Per Kelas</h6>
@@ -79682,10 +80175,13 @@
       const headers = [
         'No', 'Tahun Ajaran', 'Jenjang Pendidikan', 'Nama Sekolah', 'Alamat Sekolah', 'Titik Koordinat',
         'NPSN / NSS', 'Status', 'SK Izin Operasional', 'Tanggal Izin Operasional',
-        'SK Akreditasi', 'Tanggal Akreditasi', 'Luas Tanah (m2)', 'Status Tanah',
-        'Nomor Telpon', 'Email', 'Nama Kepala Sekolah', 'Jumlah Guru Tenaga Pengajar',
-        'Jumlah Staf', 'Jumlah Murid Laki-laki', 'Jumlah Murid Perempuan',
-        'Total Murid', 'Jumlah Ruang Kelas', 'Rincian Murid Per Kelas (L/P)'
+        'SK Akreditasi', 'Tanggal Akreditasi', 'Luas Tanah (m2)', 'Luas Bangunan (m2)', 'Status Tanah',
+        'Nomor Telpon', 'Email', 'Nama Kepala Sekolah',
+        'Guru Laki-laki', 'Guru Perempuan', 'Total Guru',
+        'Staf TU Laki-laki', 'Staf TU Perempuan', 'Staf Kebersihan Laki-laki', 'Staf Kebersihan Perempuan', 'Total Staf',
+        'Jumlah Murid Laki-laki', 'Jumlah Murid Perempuan',
+        'Total Murid', 'Jumlah Ruang Kelas', 'Rincian Murid Per Kelas (L/P)',
+        'Foto Sekolah 1', 'Foto Sekolah 2'
       ];
       const aoa = [headers];
       const aoaKelas = [['No', 'Tahun Ajaran', 'Jenjang', 'Nama Sekolah', 'NPSN/NSS', 'Kelas / Kelompok', 'Murid Laki-laki (L)', 'Murid Perempuan (P)', 'Jumlah (L+P)']];
@@ -79696,12 +80192,16 @@
         const totL = det.length > 0 ? det.reduce((a, b) => a + b.laki, 0) : (Number(r[20] || 0) || 0);
         const totP = det.length > 0 ? det.reduce((a, b) => a + b.perempuan, 0) : (Number(r[21] || 0) || 0);
         const rincianStr = det.map(k => `${k.kelas} (L:${k.laki}, P:${k.perempuan})`).join('; ');
+        const ptk = getEffectivePtkPendidikan_(r);
         aoa.push([
           i + 1, taVal, r[2] || '', r[3] || '', r[4] || '', r[5] || '',
           String(r[6] || '').replace(/^'/, ''), r[7] || '', r[8] || '', String(r[9] || '').replace(/^'/, ''),
-          r[10] || '', String(r[11] || '').replace(/^'/, ''), r[12] || '', r[13] || '',
-          String(r[14] || '').replace(/^'/, ''), r[15] || '', r[16] || '', Number(r[17] || 0) || 0,
-          Number(r[18] || 0) || 0, totL, totP, totL + totP, Number(r[23] || 0) || 0, rincianStr
+          r[10] || '', String(r[11] || '').replace(/^'/, ''), r[12] || '', r[26] || '', r[13] || '',
+          String(r[14] || '').replace(/^'/, ''), r[15] || '', r[16] || '',
+          ptk.guruL, ptk.guruP, ptk.guruTotal,
+          ptk.stafTuL, ptk.stafTuP, ptk.stafKebL, ptk.stafKebP, ptk.stafTotal,
+          totL, totP, totL + totP, Number(r[23] || 0) || 0, rincianStr,
+          r[33] || '', r[34] || ''
         ]);
         det.forEach(k => {
           aoaKelas.push([i + 1, taVal, r[2] || '', r[3] || '', String(r[6] || '').replace(/^'/, ''), k.kelas, k.laki, k.perempuan, k.laki + k.perempuan]);
@@ -79750,19 +80250,25 @@
         const det = parseDetailKelasPend_(r[19]);
         const l = det.length > 0 ? det.reduce((a, b) => a + b.laki, 0) : (Number(r[20] || 0) || 0);
         const p = det.length > 0 ? det.reduce((a, b) => a + b.perempuan, 0) : (Number(r[21] || 0) || 0);
-        const guru = Number(r[17] || 0) || 0;
-        const staf = Number(r[18] || 0) || 0;
+        const ptk = getEffectivePtkPendidikan_(r);
+        const guru = ptk.guruTotal;
+        const staf = ptk.stafTotal;
         const ruang = Number(r[23] || 0) || 0;
         sumGuru += guru; sumStaf += staf; sumL += l; sumP += p; sumRuang += ruang;
         const rincian = det.map(k => `${escHtmlPend_(k.kelas)}: L ${k.laki}/P ${k.perempuan}`).join('<br>') || '-';
+        const f1Pr = (r[33] && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(r[33]) : (r[33] || '');
+        const f2Pr = (r[34] && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(r[34]) : (r[34] || '');
+        const fotoPrHtml = (f1Pr || f2Pr)
+          ? '<br>' + [f1Pr, f2Pr].filter(Boolean).map(u => `<img src="${escHtmlPend_(u)}" referrerpolicy="no-referrer" style="width:42px;height:30px;object-fit:cover;border:1px solid #999;margin:2px 2px 0 0;">`).join('')
+          : '';
         return `
           <tr>
             <td align="center">${i + 1}</td>
             <td align="center"><b>${escHtmlPend_(r[2] || '-')}</b><br>${escHtmlPend_(r[7] || '-')}<br><small>TA ${escHtmlPend_(taVal)}</small></td>
-            <td><b>${escHtmlPend_(r[3] || '-')}</b><br>NPSN/NSS: ${escHtmlPend_(String(r[6] || '').replace(/^'/, '') || '-')}<br>${escHtmlPend_(r[4] || '-')}${r[5] ? '<br>Koord: ' + escHtmlPend_(r[5]) : ''}</td>
-            <td>Izin Ops: ${escHtmlPend_(r[8] || '-')} (${escHtmlPend_(String(r[9] || '').replace(/^'/, '') || '-')})<br>Akreditasi: ${escHtmlPend_(r[10] || '-')} (${escHtmlPend_(String(r[11] || '').replace(/^'/, '') || '-')})<br>Tanah: ${escHtmlPend_(r[12] || '0')} m² (${escHtmlPend_(r[13] || '-')})</td>
+            <td><b>${escHtmlPend_(r[3] || '-')}</b><br>NPSN/NSS: ${escHtmlPend_(String(r[6] || '').replace(/^'/, '') || '-')}<br>${escHtmlPend_(r[4] || '-')}${r[5] ? '<br>Koord: ' + escHtmlPend_(r[5]) : ''}${fotoPrHtml}</td>
+            <td>Izin Ops: ${escHtmlPend_(r[8] || '-')} (${escHtmlPend_(String(r[9] || '').replace(/^'/, '') || '-')})<br>Akreditasi: ${escHtmlPend_(r[10] || '-')} (${escHtmlPend_(String(r[11] || '').replace(/^'/, '') || '-')})<br>Tanah: ${escHtmlPend_(r[12] || '0')} m² (${escHtmlPend_(r[13] || '-')})<br>Bangunan: ${escHtmlPend_(r[26] || '0')} m²</td>
             <td><b>${escHtmlPend_(r[16] || '-')}</b><br>Telp: ${escHtmlPend_(String(r[14] || '').replace(/^'/, '') || '-')}<br>${escHtmlPend_(r[15] || '')}</td>
-            <td align="center">${guru} / ${staf}</td>
+            <td>Guru: <b>${guru}</b> (L:${ptk.guruL}/P:${ptk.guruP})<br>TU: <b>${ptk.stafTuTotal}</b> (L:${ptk.stafTuL}/P:${ptk.stafTuP})<br>Keb: <b>${ptk.stafKebTotal}</b> (L:${ptk.stafKebL}/P:${ptk.stafKebP})</td>
             <td>${rincian}<br><b>Total L: ${l}, P: ${p} (${l + p})</b></td>
             <td align="center"><b>${ruang}</b></td>
           </tr>`;
@@ -79832,6 +80338,8 @@
       w.document.close();
       setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 250);
     }
+    window.hitungTotalPtkPendidikan_ = hitungTotalPtkPendidikan_;
+    window.getEffectivePtkPendidikan_ = getEffectivePtkPendidikan_;
     window.toggleRekeningDetailWrap_ = toggleRekeningDetailWrap_;
     window.onKepemilikanRekeningPerangkatChange_ = onKepemilikanRekeningPerangkatChange_;
     window.onKepemilikanRekeningLembagaChange_ = onKepemilikanRekeningLembagaChange_;
@@ -88092,6 +88600,7 @@
         + '      </div>'
         + '    </div>'
         + '  </div>'
+        + '  <div class="col-12" id="wrg_adm_persyaratan_host"></div>'
         + '  <div class="col-lg-5">'
         + '    <div class="card border-0 shadow-sm rounded-4 h-100">'
         + '      <div class="card-header bg-primary text-white py-3 rounded-top-4">'
@@ -88284,6 +88793,9 @@
       } else {
         wrap.classList.add('d-none');
       }
+      if (typeof window.setKategoriPersyaratanAdminduk_ === 'function') {
+        window.setKategoriPersyaratanAdminduk_('wrg_adm_syarat', sel.value, true);
+      }
     }
 
     function autofillFormAdmindukDariAkun_(force) {
@@ -88314,6 +88826,9 @@
         autofillFormAdmindukDariAkun_(false);
       }
       renderSyaratAdmindukList_();
+      if (typeof window.renderPersyaratanAdmindukWidgetInto_ === 'function') {
+        window.renderPersyaratanAdmindukWidgetInto_('wrg_adm_persyaratan_host', 'wrg_adm_syarat', safeValById_('adm_jenis') || 'Kartu Keluarga (KK)', { startOpen: true });
+      }
       renderTabelRiwayatAdmindukPemohon_();
     }
 
