@@ -200,11 +200,12 @@
       pengelolaanpasar: 'pasar-module', 'pengelolaan-pasar': 'pasar-module', sipade: 'pasar-module', 'bku-pad': 'pasar-module',
       adminduk: 'layanan-adminduk-module', 'layanan-adminduk': 'layanan-adminduk-module', layananadminduk: 'layanan-adminduk-module', 'detail-persyaratan': 'layanan-adminduk-module',
       kesejahteraan: 'kesejahteraan-module', disabilitas: 'kesejahteraan-module', rutilahu: 'kesejahteraan-module',
-      peta: 'peta-desa-module', petadesa: 'peta-desa-module', 'peta-desa': 'peta-desa-module', 'peta-batas': 'peta-desa-module'
+      peta: 'peta-desa-module', petadesa: 'peta-desa-module', 'peta-desa': 'peta-desa-module', 'peta-batas': 'peta-desa-module',
+      bpd: 'buku-bpd-module', bukubpd: 'buku-bpd-module', 'buku-bpd': 'buku-bpd-module'
     };
     var directModules = [
       'dashboard-page', 'infografis-module', 'register-module', 'register-nikah-module',
-      'buku-module', 'pemerintahan-module', 'peta-desa-module', 'pertanahan-module', 'dokumentasi-module',
+      'buku-module', 'pemerintahan-module', 'buku-bpd-module', 'peta-desa-module', 'pertanahan-module', 'dokumentasi-module',
       'hukum-module', 'aspirasi-module', 'sitasya-module', 'berita-galeri-module',
       'manajemen-user-module', 'profil-user-module', 'setting-module', 'warga-module',
       'layanan-adminduk-module', 'absensi-module', 'umkm-module', 'pasar-module', 'kesejahteraan-module'
