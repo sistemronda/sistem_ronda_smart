@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261223010700"></script>
-  <script src="./gas-shim.js?v=20261223010700"></script>
+  <script src="./config.js?v=20261223011726"></script>
+  <script src="./gas-shim.js?v=20261223011726"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -17320,7 +17320,7 @@
         <div id="psr_tanah_kas_panel" class="d-none">
           <div id="psr_tkd_sync_warning" class="alert alert-warning border-warning small py-2 px-3 mb-3 d-none">
             <i class="fas fa-exclamation-triangle me-1"></i>
-            <b>Backend Apps Script Perlu Diperbarui:</b> Server saat ini belum memuat <code>Code.gs</code> &amp; <code>Pasar.gs</code> versi Tanah Kas Desa terbaru. Salin ulang <b>Code.gs</b>, <b>Pasar.gs</b>, dan <b>KeamananSpreadsheet.gs</b> ke editor Google Apps Script lalu klik <b>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy</b>.
+            <b>Backend Apps Script Perlu Diperbarui:</b> Server saat ini belum memuat <code>Code.gs</code>, <code>Pasar.gs</code>, dan <code>AsetSipades.gs</code> versi Tanah Kas Desa terbaru. Salin ulang <b>Code.gs</b>, <b>Pasar.gs</b>, <b>AsetSipades.gs</b>, <b>BukuUmum.gs</b>, dan <b>KeamananSpreadsheet.gs</b> ke editor Google Apps Script lalu klik <b>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy</b>.
           </div>
           <div class="row g-2 mb-3">
             <div class="col-md-3 col-6">
@@ -108609,7 +108609,7 @@ function showTanahKasRpcError_(res, fallbackMsg) {
         + '<p class="mb-2"><b>Pesan server:</b> <code>' + escPasar_(msg) + '</code></p>'
         + '<p class="mb-1">Fungsi Tanah Kas Desa sudah ditambahkan di proyek lokal, tetapi Web App Google Apps Script yang aktif masih menjalankan versi lama.</p>'
         + '<ol class="mb-0 ps-3">'
-        + '<li>Salin file <b>Code.gs</b>, <b>Pasar.gs</b>, dan <b>KeamananSpreadsheet.gs</b> ke editor Google Apps Script.</li>'
+        + '<li>Salin file <b>Code.gs</b>, <b>Pasar.gs</b>, <b>AsetSipades.gs</b>, <b>BukuUmum.gs</b>, dan <b>KeamananSpreadsheet.gs</b> ke editor Google Apps Script.</li>'
         + '<li>Klik <b>Deploy &rarr; Manage deployments &rarr; Edit (ikon pensil) &rarr; Version: New version &rarr; Deploy</b>.</li>'
         + '</ol></div>'
     });
