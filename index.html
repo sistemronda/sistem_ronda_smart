@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261223000820"></script>
-  <script src="./gas-shim.js?v=20261223000820"></script>
+  <script src="./config.js?v=20261223010700"></script>
+  <script src="./gas-shim.js?v=20261223010700"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -15265,6 +15265,9 @@
                   <option value="Cicilan / DP">Cicilan / DP</option>
                   <option value="Belum Bayar">Belum Bayar</option>
                 </select>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" onclick="imporAsetDariModulDesaUI_('TKD')">
+                  <i class="fas fa-sync-alt me-1"></i> Sinkron dari Tanah Kas Desa
+                </button>
                 <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="exportExcelSewaTanahSipades_()">
                   <i class="fas fa-file-excel me-1"></i> Export Excel
                 </button>
@@ -17359,6 +17362,9 @@
                 <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
                 <input type="text" id="psr_tkd_search" class="form-control" placeholder="Cari ID, penyewa, no TKD, alamat..." oninput="renderTabelTanahKasPasar()">
               </div>
+              <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="sinkronTanahKasKeAsetUI()" title="Sinkronkan seluruh data Sewa Tanah Kas Desa ke Aset Desa (SIPADES KIB A &amp; Sewa Tanah) dan Buku Tanah Kas">
+                <i class="fas fa-sync-alt me-1"></i> Sinkron Aset Desa
+              </button>
               <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold" onclick="cetakDaftarTanahKasPasar()">
                 <i class="fas fa-print me-1"></i> Cetak Daftar
               </button>
@@ -17593,6 +17599,15 @@
             </div>
           </div>
           <div class="row g-3">
+            <div class="col-12">
+              <div class="p-2 px-3 rounded-3 border bg-primary bg-opacity-10 border-primary-subtle">
+                <label class="form-label small fw-bold text-primary mb-1"><i class="fas fa-link me-1"></i> Tautkan dengan Aset Tanah Desa (KIB A SIPADES — Opsional)</label>
+                <select id="psr_tkd_id_aset" class="form-select form-select-sm fw-semibold" onchange="onChangeLinkAsetTkdPasar_(this.value)">
+                  <option value="">-- Otomatis Buat / Cocokkan Aset KIB A di SIPADES --</option>
+                </select>
+                <div class="form-text" style="font-size:0.71rem;">Setiap data Sewa Tanah Kas Desa otomatis disinkronkan ke <b>Aset Desa (KIB A &amp; Daftar Sewa Tanah SIPADES)</b> serta <b>Buku Tanah Kas Desa</b>.</div>
+              </div>
+            </div>
             <div class="col-md-4">
               <label class="form-label small fw-bold">Blok Kios <span class="text-danger">*</span></label>
               <select id="psr_kios_blok" class="form-select fw-bold" required>
@@ -18576,6 +18591,15 @@
             <option value="Lainnya">
           </datalist>
           <div class="row g-3">
+            <div class="col-12">
+              <div class="p-2 px-3 rounded-3 border bg-primary bg-opacity-10 border-primary-subtle">
+                <label class="form-label small fw-bold text-primary mb-1"><i class="fas fa-link me-1"></i> Tautkan dengan Aset Tanah Desa (KIB A SIPADES — Opsional)</label>
+                <select id="psr_tkd_id_aset" class="form-select form-select-sm fw-semibold" onchange="onChangeLinkAsetTkdPasar_(this.value)">
+                  <option value="">-- Otomatis Buat / Cocokkan Aset KIB A di SIPADES --</option>
+                </select>
+                <div class="form-text" style="font-size:0.71rem;">Setiap data Sewa Tanah Kas Desa otomatis disinkronkan ke <b>Aset Desa (KIB A &amp; Daftar Sewa Tanah SIPADES)</b> serta <b>Buku Tanah Kas Desa</b>.</div>
+              </div>
+            </div>
             <div class="col-md-4">
               <label class="form-label small fw-bold">ID Tanah Kas Desa</label>
               <input type="text" id="psr_tkd_id" class="form-control fw-bold font-monospace" placeholder="Otomatis (cth: TKD-2026-001)">
@@ -20163,6 +20187,14 @@
                   <option value="KEKERINGAN">Kekeringan</option>
                   <option value="PERGERAKAN_TANAH">Pergerakan Tanah</option>
                   <option value="EVAKUASI">Posko &amp; Titik Evakuasi</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="small fw-bold text-secondary">Fokus Area Peta Saat Cetak</label>
+                <select id="pc_fokus_area" class="form-select form-select-sm fw-bold border-primary-subtle">
+                  <option value="BATAS_DESA" selected>Fokus Penuh Wilayah Batas Desa</option>
+                  <option value="FIT_SEMUA">Sesuaikan Semua Wilayah &amp; Zona Aktif</option>
+                  <option value="CURRENT_VIEW">Sesuaikan Tampilan Peta Saat Ini</option>
                 </select>
               </div>
               <div class="mb-2">
@@ -96879,7 +96911,7 @@ var rnFotoCatinState_ = window.rnFotoCatinState_ || { rn_cp: { base64: '', url: 
           .withSuccessHandler(res => {
             if (typeof hideLoaderSafe === 'function') hideLoaderSafe();
             Swal.fire('Sinkronisasi SIPADES', (res && res.message) || 'Selesai', res && res.success ? 'success' : 'warning');
-            if (res && res.imported > 0) muatDataSipades(true);
+            if (res && res.success) muatDataSipades(true);
           })
           .withFailureHandler(err => { if (typeof hideLoaderSafe === 'function') hideLoaderSafe(); Swal.fire('Error', err && err.message ? err.message : String(err), 'error'); })
           .imporAsetDariModulDesaSipades(getTokenSipades_(), sumber);
@@ -97799,11 +97831,13 @@ var rnFotoCatinState_ = window.rnFotoCatinState_ || { rn_cp: { base64: '', url: 
           : '<span class="text-muted small">-</span>';
         const luasNum = Math.max(0, Number(r[11] || 0) || 0);
         const sisaNum = Math.max(0, Number(r[19] || 0) || 0);
+        const isTkdSync = String(r[0] || '').indexOf('SWT-TKD-') === 0;
         return `<tr>
           <td class="text-center fw-bold">${idx + 1}</td>
           <td>
             <div class="fw-bold text-dark">${escSip_(r[3] || '-')}</div>
             <small class="text-muted font-monospace">${escSip_(r[4] || '-')}</small>
+            ${isTkdSync ? '<div><span class="badge bg-info-subtle text-primary border border-info-subtle" style="font-size:0.65rem;"><i class="fas fa-sync-alt me-1"></i>Sync Sewa TKD</span></div>' : ''}
           </td>
           <td>
             <div class="fw-bold text-primary">${escSip_(r[6] || '-')}</div>
@@ -108694,6 +108728,7 @@ function renderTabelTanahKasPasar() {
     return '<tr>'
       + '<td class="text-center fw-bold">' + (idx + 1) + '</td>'
       + '<td><code>' + escPasar_(t.id) + '</code><div class="text-muted fw-semibold" style="font-size:0.72rem;">Thn ' + escPasar_(t.tahunStatusAktif || t.tahunSewa || '-') + '</div></td>'
+      + (t.asetTersinkron ? ('<div class="mt-1"><span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:0.68rem;"><i class="fas fa-link me-1"></i>Aset KIB A: ' + escPasar_(t.asetNoRegister || t.idAsetSipades) + '</span></div>') : '<div class="mt-1"><span class="badge bg-light text-secondary border" style="font-size:0.68rem;">Belum Sync Aset</span></div>') + '</td>'
       + '<td><div class="fw-bold text-dark">' + escPasar_(t.noTanahKas || '-') + '</div>'
       + '<div class="text-muted small"><i class="fas fa-map-marker-alt text-success me-1"></i>' + escPasar_(t.alamatTanah || '-') + '</div>'
       + (t.keterangan ? ('<div class="text-secondary" style="font-size:0.71rem;">' + escPasar_(t.keterangan) + '</div>') : '') + '</td>'
@@ -108756,10 +108791,51 @@ function onChangeAwalBayarTanahKas_() {
 window.onChangeAwalBayarTanahKas_ = onChangeAwalBayarTanahKas_;
 window.updatePreviewAwalTanahKas_ = updatePreviewAwalTanahKas_;
 
+function populateSelectAsetKibATanahKas_(selectedId) {
+  var sel = document.getElementById('psr_tkd_id_aset');
+  if (!sel) return;
+  var list = (dataPasarBundle && Array.isArray(dataPasarBundle.asetTanahList)) ? dataPasarBundle.asetTanahList : [];
+  var opts = '<option value="">-- Otomatis Buat / Cocokkan Aset KIB A di SIPADES --</option>'
+    + list.map(function (a) {
+      var lbl = '[' + (a.noRegister || a.idAset) + '] ' + (a.namaBarang || 'Tanah Kas Desa') + (a.luasM2 ? (' (' + a.luasM2 + ' m²)') : '');
+      return '<option value="' + escPasar_(a.idAset) + '">' + escPasar_(lbl) + '</option>';
+    }).join('');
+  sel.innerHTML = opts;
+  sel.value = selectedId || '';
+}
+
+function onChangeLinkAsetTkdPasar_(idAset) {
+  if (!idAset || !dataPasarBundle) return;
+  var a = (dataPasarBundle.asetTanahList || []).filter(function (x) { return x.idAset === idAset; })[0];
+  if (!a) return;
+  var setIfEmpty = function (id, val) {
+    var el = document.getElementById(id);
+    if (el && !String(el.value || '').trim() && val) el.value = val;
+  };
+  setIfEmpty('psr_tkd_nomor', a.noSertifikat || a.noRegister);
+  setIfEmpty('psr_tkd_alamat', a.alamat);
+  if (a.luasM2 > 0) setIfEmpty('psr_tkd_luas', a.luasM2);
+  setIfEmpty('psr_tkd_peruntukan', a.penggunaan);
+}
+window.onChangeLinkAsetTkdPasar_ = onChangeLinkAsetTkdPasar_;
+
+function sinkronTanahKasKeAsetUI() {
+  runPasarRpc_('sinkronTanahKasPasarDenganAsetServer', [], function (res) {
+    if (!res || !res.success) {
+      showTanahKasRpcError_(res, 'Gagal menyinkronkan Tanah Kas Desa dengan Aset Desa.');
+      return;
+    }
+    if (typeof Swal !== 'undefined') Swal.fire('Sinkronisasi Berhasil', res.message || 'Tanah Kas Desa tersinkron dengan Aset Desa (SIPADES)!', 'success');
+    muatDataPasar(false);
+  });
+}
+window.sinkronTanahKasKeAsetUI = sinkronTanahKasKeAsetUI;
+
 function bukaModalTanahKasPasar(idTkd) {
   var t = idTkd && dataPasarBundle
     ? (dataPasarBundle.tanahKasList || []).filter(function (x) { return x.id === idTkd; })[0]
     : null;
+  populateSelectAsetKibATanahKas_(t ? (t.idAsetSipades || '') : '');
   var titleEl = document.getElementById('modalTanahKasPasarTitle');
   var awalWrap = document.getElementById('psr_tkd_awal_bayar_wrap');
   var thAktif = (dataPasarBundle && dataPasarBundle.tahunAktif && dataPasarBundle.tahunAktif !== 'SEMUA')
@@ -108825,7 +108901,8 @@ function simpanTanahKasPasarUI() {
     alamatTanah: document.getElementById('psr_tkd_alamat').value,
     peruntukan: document.getElementById('psr_tkd_peruntukan').value,
     nilaiSewa: document.getElementById('psr_tkd_nilai').value,
-    keterangan: document.getElementById('psr_tkd_ket').value
+    keterangan: document.getElementById('psr_tkd_ket').value,
+    idAsetSipades: (document.getElementById('psr_tkd_id_aset') || {}).value || ''
   };
   if (!origId) {
     payload.awalMode = document.getElementById('psr_tkd_awal_mode').value;
@@ -116618,10 +116695,10 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       });
       petaDesaState_.mapFramed = true;
       if (petaDesaState_.engine === 'maplibre') {
-        map.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: 48, pitch: instant ? 0 : (petaDesaState_.visualMode === '3d-satelit' ? 50 : 0), duration: instant ? 0 : 850 });
+        map.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: 36, pitch: instant ? 0 : (petaDesaState_.visualMode === '3d-satelit' ? 50 : 0), duration: instant ? 0 : 850 });
       } else if (petaDesaState_.engine === 'leaflet') {
-        if (instant) map.fitBounds([[minLat, minLng], [maxLat, maxLng]], { padding: [36, 36], animate: false });
-        else map.flyToBounds([[minLat, minLng], [maxLat, maxLng]], { padding: [36, 36], animate: true, duration: 0.85 });
+        if (instant) map.fitBounds([[minLat, minLng], [maxLat, maxLng]], { padding: [28, 28], animate: false, maxZoom: 18 });
+        else map.flyToBounds([[minLat, minLng], [maxLat, maxLng]], { padding: [28, 28], animate: true, duration: 0.85, maxZoom: 18 });
       }
     }
 
@@ -117700,6 +117777,32 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       var modeC = String(document.getElementById('pc_mode_peta')?.value || 'GABUNGAN').toUpperCase();
       document.getElementById('pc_bencana_filter_wrap')?.classList.toggle('d-none', modeC === 'WILAYAH');
 
+      var selFokus = document.getElementById('pc_fokus_area');
+      if (selFokus) {
+        var curFokusVal = selFokus.value || 'BATAS_DESA';
+        var optHtml = ''
+          + '<option value="BATAS_DESA">Fokus Penuh Wilayah Batas Desa</option>'
+          + '<option value="FIT_SEMUA">Sesuaikan Semua Wilayah &amp; Zona Aktif</option>'
+          + '<option value="CURRENT_VIEW">Sesuaikan Tampilan Peta Saat Ini</option>';
+        var subs = (petaDesaState_.features || []).filter(function(f) {
+          return f.geometryType === 'Polygon' && f.tipe !== 'BATAS_DESA';
+        });
+        if (subs.length) {
+          optHtml += '<optgroup label="Fokus Wilayah / Zona Spesifik">'
+            + subs.map(function(s) {
+              var pfx = s.tipe === 'RAWAN_BENCANA' ? '[BENCANA] ' : '';
+              return '<option value="FEATURE:' + escPeta_(s.id) + '">' + escPeta_(pfx + s.nama) + '</option>';
+            }).join('')
+            + '</optgroup>';
+        }
+        selFokus.innerHTML = optHtml;
+        if (Array.prototype.some.call(selFokus.options, function(o) { return o.value === curFokusVal; })) {
+          selFokus.value = curFokusVal;
+        } else {
+          selFokus.value = 'BATAS_DESA';
+        }
+      }
+
       var tbTk = document.getElementById('tabelKartometrikPetaBody');
       var tks = petaDesaState_.features.filter(function(f) { return f.tipe === 'TITIK_KARTOMETRIK'; });
       var cTk = document.getElementById('pc_tk_count');
@@ -117812,7 +117915,88 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       }
     }
 
-    function buildProjectorForExportCanvas_(W, H, bundle) {
+    function kumpulkanTitikFokusCetakPeta_(fokusMode, bundle) {
+      var mode = String(fokusMode || 'BATAS_DESA');
+      var collectCoords = function(list) {
+        var out = [];
+        (list || []).forEach(function(f) {
+          if (!f) return;
+          var coords = f.geometry ? f.geometry.coordinates : f.coordinates;
+          var gType = f.geometry ? f.geometry.type : f.geometryType;
+          if (gType === 'Point' && Array.isArray(coords) && coords.length >= 2) {
+            out.push([Number(coords[0]), Number(coords[1])]);
+          } else if (gType === 'Polygon' && Array.isArray(coords)) {
+            var ring = Array.isArray(coords[0]) && Array.isArray(coords[0][0]) ? coords[0] : coords;
+            (ring || []).forEach(function(pt) {
+              if (Array.isArray(pt) && pt.length >= 2) out.push([Number(pt[0]), Number(pt[1])]);
+            });
+          } else if (Array.isArray(coords)) {
+            coords.forEach(function(pt) {
+              if (Array.isArray(pt) && pt.length >= 2) out.push([Number(pt[0]), Number(pt[1])]);
+            });
+          }
+        });
+        return out.filter(function(p) { return !isNaN(p[0]) && !isNaN(p[1]); });
+      };
+
+      if (mode.indexOf('FEATURE:') === 0) {
+        var fid = mode.slice('FEATURE:'.length);
+        var target = (petaDesaState_.features || []).find(function(x) { return x.id === fid; });
+        var ptsF = collectCoords(target ? [target] : []);
+        if (ptsF.length) return ptsF;
+      }
+
+      if (mode === 'BATAS_DESA') {
+        var desaFeat = (petaDesaState_.features || []).find(function(x) { return x.tipe === 'BATAS_DESA'; });
+        var ptsDesa = collectCoords(desaFeat ? [desaFeat] : []);
+        if (ptsDesa.length >= 3) return ptsDesa;
+        var adminPolys = (petaDesaState_.features || []).filter(function(x) { return x.geometryType === 'Polygon' && x.tipe !== 'RAWAN_BENCANA'; });
+        var ptsAdmin = collectCoords(adminPolys);
+        if (ptsAdmin.length >= 2) return ptsAdmin;
+      }
+
+      var allVisible = [].concat((bundle && bundle.polyFeatures) || [], (bundle && bundle.pointFeatures) || []);
+      var ptsAll = collectCoords(allVisible);
+      if (ptsAll.length) return ptsAll;
+      return collectCoords(petaDesaState_.features || []);
+    }
+
+    function hitungBboxDariTitikPeta_(pts) {
+      if (!Array.isArray(pts) || !pts.length) return null;
+      var minLng = 999, maxLng = -999, minLat = 999, maxLat = -999;
+      pts.forEach(function(p) {
+        if (p[0] < minLng) minLng = p[0];
+        if (p[0] > maxLng) maxLng = p[0];
+        if (p[1] < minLat) minLat = p[1];
+        if (p[1] > maxLat) maxLat = p[1];
+      });
+      if (minLng > maxLng || minLat > maxLat) return null;
+      return { minLng: minLng, maxLng: maxLng, minLat: minLat, maxLat: maxLat };
+    }
+
+    function terapkanFokusCetakKePetaAktif_(fokusMode, bundle) {
+      if (String(fokusMode || '') === 'CURRENT_VIEW') return false;
+      var map = petaDesaState_.map;
+      if (!map) return false;
+      var pts = kumpulkanTitikFokusCetakPeta_(fokusMode, bundle);
+      var bb = hitungBboxDariTitikPeta_(pts);
+      if (!bb) return false;
+      petaDesaState_.mapFramed = true;
+      var isSinglePt = (Math.abs(bb.maxLng - bb.minLng) < 1e-6 && Math.abs(bb.maxLat - bb.minLat) < 1e-6);
+      if (petaDesaState_.engine === 'maplibre') {
+        if (isSinglePt) map.jumpTo({ center: [bb.minLng, bb.minLat], zoom: 17, pitch: 0, bearing: 0 });
+        else map.fitBounds([[bb.minLng, bb.minLat], [bb.maxLng, bb.maxLat]], { padding: 34, pitch: 0, bearing: 0, duration: 0, maxZoom: 18 });
+        return true;
+      }
+      if (petaDesaState_.engine === 'leaflet') {
+        if (isSinglePt) map.setView([bb.minLat, bb.minLng], 17, { animate: false });
+        else map.fitBounds([[bb.minLat, bb.minLng], [bb.maxLat, bb.maxLng]], { padding: [26, 26], animate: false, maxZoom: 18 });
+        return true;
+      }
+      return false;
+    }
+
+    function buildProjectorForExportCanvas_(W, H, bundle, fokusMode) {
       var map = petaDesaState_.map;
       if (map && petaDesaState_.engine === 'leaflet' && typeof map.latLngToContainerPoint === 'function') {
         var sz = map.getSize();
@@ -117829,26 +118013,13 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
           return { x: pt.x, y: pt.y };
         };
       }
-      var minLng = 999, maxLng = -999, minLat = 999, maxLat = -999;
-      (bundle.polyFeatures || []).forEach(function(pf) {
-        (pf.geometry.coordinates[0] || []).forEach(function(c) {
-          if (c[0] < minLng) minLng = c[0];
-          if (c[0] > maxLng) maxLng = c[0];
-          if (c[1] < minLat) minLat = c[1];
-          if (c[1] > maxLat) maxLat = c[1];
-        });
-      });
-      (bundle.pointFeatures || []).forEach(function(pt) {
-        var c = pt.geometry.coordinates;
-        if (c[0] < minLng) minLng = c[0];
-        if (c[0] > maxLng) maxLng = c[0];
-        if (c[1] < minLat) minLat = c[1];
-        if (c[1] > maxLat) maxLat = c[1];
-      });
+      var ptsFocus = kumpulkanTitikFokusCetakPeta_(fokusMode || 'BATAS_DESA', bundle);
+      var bb = hitungBboxDariTitikPeta_(ptsFocus);
+      var minLng = bb ? bb.minLng : 108.01, maxLng = bb ? bb.maxLng : 108.04, minLat = bb ? bb.minLat : -6.845, maxLat = bb ? bb.maxLat : -6.825;
       if (minLng >= maxLng || minLat >= maxLat) {
-        minLng = 108.01; maxLng = 108.04; minLat = -6.845; maxLat = -6.825;
+        minLng -= 0.002; maxLng += 0.002; minLat -= 0.002; maxLat += 0.002;
       }
-      var pad = 42;
+      var pad = 34;
       var spanX = Math.max(1e-6, maxLng - minLng);
       var spanY = Math.max(1e-6, maxLat - minLat);
       var scaleProj = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
@@ -117862,8 +118033,8 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       };
     }
 
-    function drawVectorOverlaysToExportCanvas_(ctx, scale, W, H, bundle) {
-      var proj = buildProjectorForExportCanvas_(W, H, bundle);
+    function drawVectorOverlaysToExportCanvas_(ctx, scale, W, H, bundle, fokusMode) {
+      var proj = buildProjectorForExportCanvas_(W, H, bundle, fokusMode);
       var polys = bundle.polyFeatures || [];
       var pts = bundle.pointFeatures || [];
       var labelsToDraw = [];
@@ -118125,12 +118296,16 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
 
     function captureMapSnapshotAsync_(callback, captureOpt) {
       var wsEl = document.getElementById('petaDesaWorkspaceRow');
+      var mapCol = document.getElementById('petaDesaMapCol');
+      var rightCol = document.getElementById('petaDesaRightCol');
       var cEl = document.getElementById('petaDesaMapCanvas');
       var wasHidden = wsEl ? wsEl.classList.contains('d-none') : false;
       var hadCss3d = cEl ? cEl.classList.contains('peta-css-3d-tilt') : false;
+      var hadRightColOpen = rightCol ? !rightCol.classList.contains('d-none') : false;
       var prevTab = petaDesaState_.activeTab;
 
       var opt = captureOpt || {};
+      var fokusMode = opt.fokusMode || String(document.getElementById('pc_fokus_area')?.value || 'BATAS_DESA');
       if (!opt.domainMode) {
         if (prevTab === 'kartometrik') {
           var mCetak = String(document.getElementById('pc_mode_peta')?.value || 'GABUNGAN').toUpperCase();
@@ -118145,11 +118320,44 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       }
       var exportBundle = computeRenderLayerBundlePeta_(opt);
 
+      var savedView = null;
+      if (petaDesaState_.map && fokusMode !== 'CURRENT_VIEW') {
+        try {
+          if (petaDesaState_.engine === 'leaflet' && typeof petaDesaState_.map.getCenter === 'function') {
+            savedView = { engine: 'leaflet', center: petaDesaState_.map.getCenter(), zoom: petaDesaState_.map.getZoom() };
+          } else if (petaDesaState_.engine === 'maplibre' && typeof petaDesaState_.map.getCenter === 'function') {
+            savedView = {
+              engine: 'maplibre',
+              center: petaDesaState_.map.getCenter(),
+              zoom: petaDesaState_.map.getZoom(),
+              pitch: petaDesaState_.map.getPitch(),
+              bearing: petaDesaState_.map.getBearing()
+            };
+          }
+        } catch (eSv) {}
+      }
+
       if (wasHidden && wsEl) wsEl.classList.remove('d-none');
       if (hadCss3d && cEl) cEl.classList.remove('peta-css-3d-tilt');
+      if (hadRightColOpen && mapCol && rightCol) {
+        rightCol.classList.add('d-none');
+        mapCol.classList.remove('col-lg-8');
+        mapCol.classList.add('col-12');
+      }
       resizeActiveMapPeta_();
 
       var finalizeSnapshot = function(dataUrl) {
+        if (savedView && petaDesaState_.map) {
+          try {
+            if (savedView.engine === 'leaflet') petaDesaState_.map.setView(savedView.center, savedView.zoom, { animate: false });
+            else if (savedView.engine === 'maplibre') petaDesaState_.map.jumpTo({ center: savedView.center, zoom: savedView.zoom, pitch: savedView.pitch, bearing: savedView.bearing });
+          } catch (eRs) {}
+        }
+        if (hadRightColOpen && mapCol && rightCol) {
+          rightCol.classList.remove('d-none');
+          mapCol.classList.remove('col-12');
+          mapCol.classList.add('col-lg-8');
+        }
         if (hadCss3d && cEl) cEl.classList.add('peta-css-3d-tilt');
         if (wasHidden && wsEl) wsEl.classList.add('d-none');
         if (prevTab === 'kartometrik') renderUlangLayerPetaDesa_();
@@ -118168,7 +118376,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         drawCartographicGridBgPeta_(ctx, scale, W, H, isRoad);
 
         var finishDraw = function() {
-          drawVectorOverlaysToExportCanvas_(ctx, scale, W, H, exportBundle);
+          drawVectorOverlaysToExportCanvas_(ctx, scale, W, H, exportBundle, fokusMode);
           var out = '';
           try { out = comp.toDataURL('image/png'); } catch (eOut) { out = ''; }
           finalizeSnapshot(out);
@@ -118231,11 +118439,9 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       renderUlangLayerPetaDesa_(opt);
       setTimeout(function() {
         resizeActiveMapPeta_();
-        if (!petaDesaState_.mapFramed || (petaDesaState_.map && typeof petaDesaState_.map.getSize === 'function' && petaDesaState_.map.getSize().x > 50 && Math.abs(petaDesaState_.map.getCenter().lat - (-6.8350)) < 1e-4 && Math.abs(petaDesaState_.map.getCenter().lng - 108.0250) < 1e-4)) {
-          fokusKeDesaPetaDesa_(false, true);
-        }
+        var reFocused = terapkanFokusCetakKePetaAktif_(fokusMode, exportBundle);
         requestAnimationFrame(function() {
-          setTimeout(runComposite, wasHidden ? 180 : 60);
+          setTimeout(runComposite, (wasHidden || reFocused) ? 320 : 60);
         });
       }, wasHidden ? 120 : 30);
     }
