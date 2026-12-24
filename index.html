@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261223011726"></script>
-  <script src="./gas-shim.js?v=20261223011726"></script>
+  <script src="./config.js?v=20261224215745"></script>
+  <script src="./gas-shim.js?v=20261224215745"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -7720,6 +7720,23 @@
                 <!-- Ringkasan Garapan Sawah Kelompok Tani (Poktan) -->
                 <div id="poktanSummaryBanner" class="alert alert-success border border-success-subtle py-2 px-3 mb-3 d-none"></div>
 
+                <!-- Panel Pratinjau Gambar / PDF Langsung di Halaman Lembaga -->
+                <div id="lmb_inline_viewer_panel" class="card border-primary shadow-sm rounded-4 mb-3 d-none">
+                  <div class="card-header bg-primary-subtle border-primary-subtle py-2 px-3 d-flex justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2 text-truncate">
+                      <i class="fas fa-image text-primary"></i>
+                      <span class="fw-bold text-primary text-truncate" id="lmb_inline_viewer_title">Pratinjau Media Lembaga</span>
+                      <span class="badge bg-white text-dark border" id="lmb_inline_viewer_sub"></span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                      <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold" onclick="tutupGambarLembagaInline_('page')">
+                        <i class="fas fa-times me-1"></i>Tutup
+                      </button>
+                    </div>
+                  </div>
+                  <div class="card-body p-3 bg-light text-center" id="lmb_inline_viewer_body"></div>
+                </div>
+
                 <!-- Filter & Pencarian By Name By Address -->
                 <div class="row g-2 mb-3 bg-light p-2 rounded-3 border">
                   <div class="col-md-3">
@@ -7767,7 +7784,7 @@
                         <th width="18%">Identitas, e-KTP &amp; Ibu/JKN/Pendidikan</th>
                         <th width="11%">Jabatan</th>
                         <th width="15%">Alamat (By Address)</th>
-                        <th width="14%">SK &amp; Masa Berakhir (BPD/PKK 8 Thn, KPM 1 Thn, Lainnya 5 Thn)</th>
+                        <th width="14%" id="th_lmb_sk_masa">SK (Kades / Bupati BPD) &amp; Masa Berakhir</th>
                         <th width="8%">No. HP</th>
                         <th class="text-center" width="6%">Status</th>
                         <th class="text-center" width="7%">Aksi</th>
@@ -8116,6 +8133,21 @@
     <!-- Banner Khusus (Keuangan Saldo / Sinkron Anggota Lembaga) -->
     <div id="bpdSpecialBanner" class="alert alert-info border border-info-subtle py-2 px-3 mb-3 d-none"></div>
 
+    <!-- Panel Pratinjau Gambar / Lampiran SK Bupati Langsung di Halaman Buku BPD -->
+    <div id="bpd_inline_viewer_panel" class="card border-primary shadow-sm rounded-4 mb-3 d-none">
+      <div class="card-header bg-primary-subtle border-primary-subtle py-2 px-3 d-flex justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 text-truncate">
+          <i class="fas fa-eye text-primary"></i>
+          <span class="fw-bold text-primary text-truncate" id="bpd_inline_viewer_title">Pratinjau Lampiran Buku BPD</span>
+          <span class="badge bg-white text-dark border" id="bpd_inline_viewer_sub"></span>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold flex-shrink-0" onclick="bpdTutupMediaInline_('page')">
+          <i class="fas fa-times me-1"></i>Tutup
+        </button>
+      </div>
+      <div class="card-body p-3 bg-light text-center" id="bpd_inline_viewer_body"></div>
+    </div>
+
     <!-- Filter & Pencarian -->
     <div class="row g-2 mb-3 bg-light p-2 rounded-3 border">
       <div class="col-md-3">
@@ -8267,6 +8299,13 @@
                 </button>
               </div>
               <div class="small mt-1" id="bpd_f_file_status">Belum ada lampiran dipilih.</div>
+              <div id="bpd_modal_inline_viewer_panel" class="card border-info shadow-sm rounded-3 mt-2 d-none">
+                <div class="card-header bg-info-subtle py-1 px-2 d-flex justify-content-between align-items-center">
+                  <span class="small fw-bold text-dark text-truncate" id="bpd_modal_inline_viewer_title">Pratinjau Lampiran</span>
+                  <button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="bpdTutupMediaInline_('modal')"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="card-body p-2 bg-light text-center" id="bpd_modal_inline_viewer_body"></div>
+              </div>
             </div>
           </div>
       </div>
@@ -12573,9 +12612,9 @@
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
         <div>
           <h3 class="fw-bold text-dark mb-1">
-            <i class="fas fa-cogs me-2 text-secondary"></i>Setting Website, Kop Surat, Wilayah &amp; Role Akses
+            <i class="fas fa-cogs me-2 text-secondary"></i>Setting Website, Kop Surat, Wilayah, Role &amp; Panduan Sistem
           </h3>
-          <p class="text-muted small mb-0">Pengaturan identitas aplikasi, kop surat resmi, master Wilayah Kadus, serta manajemen Role Akses Pengguna &amp; hak modul.</p>
+          <p class="text-muted small mb-0">Pengaturan identitas aplikasi, kop surat resmi, master Wilayah Kadus, Role Akses Pengguna, keamanan, serta README &amp; Tutorial penggunaan sistem.</p>
         </div>
         <button type="button" class="btn btn-warning shadow-sm rounded-pill px-4 mt-3 mt-md-0 fw-bold" onclick="kembaliKeHalamanSebelumnya()" title="Kembali ke halaman sebelumnya">
           <i class="fas fa-arrow-left me-2"></i> Kembali
@@ -12602,6 +12641,11 @@
         <li class="nav-item flex-fill text-center">
           <button class="nav-link w-100" id="tab-set-keamanan" data-bs-target="#pane-set-keamanan" type="button" onclick="showTabSafe(this); muatStatusKeamananSistemSetting();">
             <i class="fas fa-lock me-2"></i>4. Keamanan Sistem &amp; Spreadsheet
+          </button>
+        </li>
+        <li class="nav-item flex-fill text-center">
+          <button class="nav-link w-100" id="tab-set-panduan" data-bs-target="#pane-set-panduan" type="button" onclick="showTabSafe(this); initPanduanSistemSetting_();">
+            <i class="fas fa-book-reader me-2"></i>5. README &amp; Tutorial Sistem
           </button>
         </li>
       </ul>
@@ -13231,6 +13275,70 @@
                 <div class="text-center py-5 text-muted small">
                   <i class="fas fa-spinner fa-spin me-2"></i> Memuat status keamanan Spreadsheet &amp; Google Drive...
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: README & TUTORIAL SISTEM LENGKAP -->
+        <div class="tab-pane fade" id="pane-set-panduan" role="tabpanel">
+          <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-primary bg-gradient text-white py-3 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2">
+              <div>
+                <h5 class="fw-bold mb-0"><i class="fas fa-book-open me-2 text-warning"></i>README &amp; Tutorial Penggunaan Sistem</h5>
+                <small class="text-white-50">Dokumentasi teknis arsitektur, keamanan, integrasi data, serta panduan operasional langkah demi langkah seluruh modul.</small>
+              </div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <span id="panduan_env_badge" class="badge bg-white text-primary border rounded-pill px-3 py-2 fw-bold">Mode Sistem</span>
+                <button type="button" class="btn btn-light btn-sm rounded-pill fw-bold px-3 shadow-sm" onclick="toggleSemuaBabTutorialSetting_(true)">
+                  <i class="fas fa-folder-open me-1"></i> Buka Semua
+                </button>
+                <button type="button" class="btn btn-outline-light btn-sm rounded-pill fw-bold px-3" onclick="toggleSemuaBabTutorialSetting_(false)">
+                  <i class="fas fa-compress-alt me-1"></i> Ringkas
+                </button>
+                <button type="button" class="btn btn-warning text-dark btn-sm rounded-pill fw-bold px-3 shadow-sm" onclick="cetakPanduanSistemSetting_()">
+                  <i class="fas fa-print me-1"></i> Cetak / PDF
+                </button>
+              </div>
+            </div>
+            <div class="card-body p-3 p-md-4 bg-light bg-opacity-50">
+              <!-- Bar Pencarian & Navigasi Sub-Tab -->
+              <div class="row g-2 align-items-center bg-white p-3 rounded-4 border shadow-xs mb-3">
+                <div class="col-lg-6">
+                  <ul class="nav nav-pills gap-2" id="panduanSubTabs" role="tablist">
+                    <li class="nav-item">
+                      <button type="button" class="nav-link active fw-bold rounded-pill px-3 py-1" id="btnSubTabReadme" onclick="pilihSubTabPanduanSetting_('readme')">
+                        <i class="fas fa-file-code me-1"></i> README &amp; Arsitektur (<span id="countPanduanReadme">0</span> Bagian)
+                      </button>
+                    </li>
+                    <li class="nav-item">
+                      <button type="button" class="nav-link fw-bold rounded-pill px-3 py-1" id="btnSubTabTutorial" onclick="pilihSubTabPanduanSetting_('tutorial')">
+                        <i class="fas fa-graduation-cap me-1"></i> Tutorial Penggunaan (<span id="countPanduanTutorial">0</span> Bab)
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-lg-6">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="panduanSearchInput" class="form-control" placeholder="Cari topik: BPD SK Bupati, Foto e-KTP, SIPADES, SITASYA, SIDAK, Backup, OTP, Role..." oninput="filterPanduanSistemSetting_()">
+                    <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('panduanSearchInput').value=''; filterPanduanSistemSetting_();" title="Reset pencarian">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="panduanSearchInfo" class="small text-muted fw-semibold mb-2"></div>
+
+              <!-- Konten Sub-Tab A: README Sistem -->
+              <div id="panduanSectionReadme">
+                <div id="panduanReadmeContainer" class="row g-3"></div>
+              </div>
+
+              <!-- Konten Sub-Tab B: Tutorial Sistem Per Modul -->
+              <div id="panduanSectionTutorial" class="d-none">
+                <div id="panduanTutorialContainer" class="accordion"></div>
               </div>
             </div>
           </div>
@@ -25171,15 +25279,15 @@
                       </select>
                     </div>
                     <div class="col-md-4">
-                      <label class="small fw-bold text-secondary">Nomor SK Pemberhentian</label>
+                      <label class="small fw-bold text-secondary" id="lmb_no_sk_pemb_label">Nomor SK Pemberhentian</label>
                       <input type="text" id="lmb_no_sk_pemberhentian" class="form-control form-control-sm" placeholder="Opsional: No. SK Pemberhentian">
                     </div>
                     <div class="col-md-4">
-                      <label class="small fw-bold text-secondary">Tanggal SK Pemberhentian</label>
+                      <label class="small fw-bold text-secondary" id="lmb_tgl_sk_pemb_label">Tanggal SK Pemberhentian</label>
                       <input type="date" id="lmb_tgl_sk_pemberhentian" class="form-control form-control-sm">
                     </div>
                     <div class="col-md-4">
-                      <label class="small fw-bold text-secondary"><i class="fas fa-file-pdf text-danger me-1"></i>File PDF SK Pemberhentian</label>
+                      <label class="small fw-bold text-secondary" id="lmb_file_sk_pemb_label"><i class="fas fa-file-pdf text-danger me-1"></i>File PDF SK Pemberhentian</label>
                       <input type="file" id="lmb_file_sk_pemberhentian_file" accept="application/pdf,.pdf,image/*" class="form-control form-control-sm" onchange="handleUploadPdfAutoConvertGeneric_(this, 'lmb_file_sk_pemberhentian_url', 'lmb_file_sk_pemberhentian_name', 'lmb_file_sk_pemberhentian_info', 'SK_Lembaga_Desa', 'SK_Pemberhentian')">
                       <input type="hidden" id="lmb_file_sk_pemberhentian_url">
                       <input type="hidden" id="lmb_file_sk_pemberhentian_name">
@@ -25189,7 +25297,7 @@
                 </div>
               </div>
 
-              <!-- SK Kepala Desa & Masa Berakhir Jabatan (BPD 8 Tahun / Lembaga Lain 5 Tahun / Bidan Desa Surat Tugas Puskesmas) -->
+              <!-- SK Kepala Desa / SK Bupati (BPD) & Masa Berakhir Jabatan (BPD 8 Tahun / Lembaga Lain 5 Tahun / Bidan Desa Surat Tugas Puskesmas) -->
               <div class="col-12 mt-2"><hr class="my-1"><small class="fw-bold text-primary" id="lmb_sk_section_title"><i class="fas fa-file-contract me-1"></i>Data SK Kepala Desa, Masa Bakti (Otomatis +5 Tahun) &amp; Foto</small></div>
               <div class="col-md-4" id="lmb_wrap_nosk">
                 <label class="small fw-bold text-secondary" id="lmb_nosk_label">Nomor SK Kepala Desa</label>
@@ -25220,7 +25328,7 @@
               <div class="col-md-6">
                 <label class="small fw-bold text-secondary"><i class="fas fa-camera text-primary me-1"></i>Upload Foto Pengurus (JPG/PNG)</label>
                 <div class="d-flex align-items-center gap-2 p-2 bg-white rounded-3 border">
-                  <img id="lmb_foto_preview" src="" alt="Foto Pengurus" referrerpolicy="no-referrer" class="rounded-circle border shadow-sm d-none" style="width:48px;height:48px;object-fit:cover;">
+                  <img id="lmb_foto_preview" src="" alt="Foto Pengurus" referrerpolicy="no-referrer" class="rounded-circle border shadow-sm d-none" style="width:48px;height:48px;object-fit:cover;cursor:pointer;" title="Klik untuk melihat foto langsung" onclick="if(this.src && typeof window.lihatGambarLembagaInline_==='function'){window.lihatGambarLembagaInline_(encodeURIComponent(document.getElementById('lmb_foto_url')?.value || this.src), encodeURIComponent(document.getElementById('lmb_nama')?.value || 'Foto Pengurus'), encodeURIComponent('Foto Pengurus Lembaga'), 'image', 'modal');}">
                   <div class="flex-grow-1">
                     <input type="file" id="lmb_foto_file" accept="image/*" class="form-control form-control-sm" onchange="handleUploadFileGeneric(this, 'lmb_foto_url', 'lmb_foto_name', 'lmb_foto_preview', 'lmb_foto_info', 'Foto_Lembaga_Desa')">
                     <div id="lmb_foto_info" class="small text-muted mt-1">Foto profil pengurus lembaga.</div>
@@ -25235,13 +25343,22 @@
               <div class="col-md-6">
                 <label class="small fw-bold text-secondary"><i class="fas fa-id-card text-info me-1"></i>Upload Foto e-KTP (JPG/PNG)</label>
                 <div class="d-flex align-items-center gap-2 p-2 bg-white rounded-3 border">
-                  <img id="lmb_foto_ektp_preview" src="" alt="Foto e-KTP" referrerpolicy="no-referrer" class="rounded border shadow-sm d-none" style="width:68px;height:44px;object-fit:cover;">
+                  <img id="lmb_foto_ektp_preview" src="" alt="Foto e-KTP" referrerpolicy="no-referrer" class="rounded border shadow-sm d-none" style="width:68px;height:44px;object-fit:cover;cursor:pointer;" title="Klik untuk melihat Foto e-KTP langsung" onclick="if(this.src && typeof window.lihatGambarLembagaInline_==='function'){window.lihatGambarLembagaInline_(encodeURIComponent(document.getElementById('lmb_foto_ektp_url')?.value || this.src), encodeURIComponent(document.getElementById('lmb_nama')?.value || 'Foto e-KTP'), encodeURIComponent('Foto e-KTP Pengurus Lembaga'), 'image', 'modal');}">
                   <div class="flex-grow-1">
                     <input type="file" id="lmb_foto_ektp_file" accept="image/*" class="form-control form-control-sm" onchange="handleUploadFileGeneric(this, 'lmb_foto_ektp_url', 'lmb_foto_ektp_name', 'lmb_foto_ektp_preview', 'lmb_foto_ektp_info', 'Foto_eKTP_Lembaga')">
                     <div id="lmb_foto_ektp_info" class="small text-muted mt-1">Upload foto e-KTP pengurus/anggota lembaga (JPG/PNG).</div>
                   </div>
                   <input type="hidden" id="lmb_foto_ektp_url">
                   <input type="hidden" id="lmb_foto_ektp_name">
+                </div>
+              </div>
+              <div class="col-12 d-none" id="lmb_modal_inline_viewer_panel">
+                <div class="card border-info shadow-sm rounded-3">
+                  <div class="card-header bg-info-subtle py-1 px-3 d-flex justify-content-between align-items-center">
+                    <span class="small fw-bold text-dark text-truncate" id="lmb_modal_inline_viewer_title">Pratinjau Dokumen / Foto</span>
+                    <button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="if(typeof tutupGambarLembagaInline_==='function') tutupGambarLembagaInline_('modal');"><i class="fas fa-times me-1"></i>Tutup</button>
+                  </div>
+                  <div class="card-body p-2 bg-light text-center" id="lmb_modal_inline_viewer_body"></div>
                 </div>
               </div>
               <div class="col-md-6">
@@ -29499,7 +29616,7 @@
           <th style="width:10%;">Tempat, Tgl Lahir</th>
           <th style="width:8%;">Jabatan</th>
           <th style="width:11%;">Alamat (RT/RW)</th>
-          <th style="width:10%;">SK / Surat Tugas &amp; Tgl</th>
+          <th id="lmb_print_th_sk" style="width:10%;">SK / Surat Tugas &amp; Tgl</th>
           <th style="text-align:center; width:7%;">Berakhir / Tgl Pindah</th>
           <th style="width:7%;">No. HP</th>
           <th style="text-align:center; width:5%;">Status</th>
@@ -32375,7 +32492,8 @@
         'tab-set-website': '#tab-set-website',
         'tab-set-kadus': '#tab-set-kadus',
         'tab-set-role': '#tab-set-role',
-        'tab-set-keamanan': '#tab-set-keamanan'
+        'tab-set-keamanan': '#tab-set-keamanan',
+        'tab-set-panduan': '#tab-set-panduan'
       }
     };
 
@@ -39973,7 +40091,497 @@
       box.innerHTML = html;
     }
 
+    // =========================================================================
+    // TAB 5 SETTING ADMIN: README & TUTORIAL SISTEM LENGKAP (IN-APP DOCS)
+    // =========================================================================
+    var __PANDUAN_SUBTAB_ACTIVE__ = 'readme';
+
+    function getPanduanRuntimeInfoSetting_() {
+      var isWebStandalone = !!(window.__WEB_APP_BRIDGE__ || window.__WEB_RPC_CALL__ || document.querySelector('meta[name="rsm-csrf-token"]'));
+      var isGas = !isWebStandalone && !!(typeof google !== 'undefined' && google.script && google.script.run);
+      var appName = (window.WEBSITE_SETTING && window.WEBSITE_SETTING.nama_aplikasi) || 'SISTEM RONDA SMART';
+      var desaName = (window.WEBSITE_SETTING && window.WEBSITE_SETTING.nama_desa) || 'DESA SITURAJA UTARA';
+      return {
+        isGas: isGas,
+        modeLabel: isGas
+          ? 'Mode Cloud (Google Apps Script + Sheets + Drive)'
+          : 'Mode Web Standalone (PHP 8.x + MariaDB)',
+        appName: appName,
+        desaName: desaName
+      };
+    }
+
+    function getPanduanReadmeSections_() {
+      return [
+        {
+          id: 'rd-arsitektur',
+          icon: 'fa-layer-group text-primary',
+          badge: 'Arsitektur Dual-Mode',
+          title: '1. Ringkasan Arsitektur & Komponen Sistem',
+          keywords: 'arsitektur php mariadb gas sheets drive mvc rpc tabel modul',
+          items: [
+            '<b>Mode Web Standalone (PHP 8.x + MariaDB)</b>: berjalan mandiri tanpa Node/Composer dengan <code>public/</code> (<code>index.php</code>, <code>api.php</code>, <code>file.php</code>, <code>router.php</code>), <code>app/Core/</code> (PDO <code>Db.php</code>, <code>Security.php</code>, <code>RpcDispatcher.php</code>, <code>Storage.php</code>, <code>Cache.php</code>, <code>PdfService.php</code>, <code>Mailer.php</code>), <b>28 modul Service</b> (<b>321 rute RPC terdaftar</b>), dan <b>101 tabel MariaDB</b>.',
+            '<b>Mode Cloud Google Apps Script (GAS V8)</b>: memakai <b>32 file <code>.gs</code></b> dan <b>58 file <code>.html</code></b> dengan basis data Google Sheets dan unggahan berkas terstruktur di Google Drive.',
+            '<b>Frontend Terpadu</b>: Bootstrap 5.3, FontAwesome 6.4, SweetAlert2, Leaflet (peta batas desa & pertanahan), Chart.js/Canvas infografis, QRCode.js, serta SheetJS (<code>xlsx</code>) dan jsPDF/html2canvas.'
+          ]
+        },
+        {
+          id: 'rd-direktori',
+          icon: 'fa-folder-tree text-success',
+          badge: 'Struktur Proyek',
+          title: '2. Struktur Direktori & Master Data Bawaan',
+          keywords: 'direktori folder public storage config database scripts tests seed wilayah sipades',
+          items: [
+            '<code>public/</code>: Web root publik (<code>index.php</code>, gateway <code>api.php</code>, endpoint berkas privat <code>file.php</code>, aset statis).',
+            '<code>app/Services/</code> &amp; <code>app/Views/</code>: Logika layanan domain (Auth, Kependudukan, RegisterSurat, LembagaDesa, BukuBpd, AsetSipades, Pasar, UMKM, Sitasya, Sidak, dll.) serta template tampilan HTML/JS tersinkron via <code>scripts/sync_views.php</code>.',
+            '<code>database/</code>: Skema lengkap <code>schema.sql</code> (101 tabel), migrator <code>migrate.php</code>, serta seed terkompresi <code>seeds/master_wilayah_sipades.sql.gz</code> (<b>4.036 kode barang SIPADES</b> &amp; <b>83.762+ wilayah Indonesia</b>).',
+            '<code>storage/</code> &amp; <code>config/</code>: Penyimpanan berkas privat di luar <code>public/</code> (terproteksi <code>.htaccess</code>), backup <code>.sql.gz</code>, log audit keamanan, <code>.env</code>, dan daftar folder sensitif.'
+          ]
+        },
+        {
+          id: 'rd-keamanan',
+          icon: 'fa-shield-alt text-danger',
+          badge: 'Keamanan Berlapis',
+          title: '3. Mekanisme Keamanan, Autentikasi & Privasi Berkas',
+          keywords: 'keamanan password argon2id csrf httponly hmac rbac pagematrix upload file.php rate limit otp',
+          items: [
+            '<b>Password &amp; Rate-Limit</b>: Hashing Argon2id (dengan migrasi transparan dari hash GAS <code>v2$</code>/<code>v3$</code>), kebijakan password kuat, dan kunci sementara (lockout DB) setelah <b>5x gagal login</b> serta pembatasan pada cek NIK, OTP, aspirasi, dan survei.',
+            '<b>Sesi &amp; Anti-CSRF</b>: Cookie <code>HttpOnly</code> + <code>SameSite=Lax</code> (<code>SR4_SID</code>), timeout idle <b>30 menit</b>, batas sesi maks. <b>12 jam</b>, epoch pencabutan sesi global, serta token <code>X-CSRF-Token</code> Double-Submit + validasi DB.',
+            '<b>RBAC + PageMatrix &amp; Segel HMAC-SHA256</b>: Otorisasi peran + izin tab + aksi (<code>view/create/edit/delete/export</code>) diverifikasi di server (<code>RpcDispatcher</code> / <code>Auth.gs</code>), disertai segel HMAC-SHA256 untuk mendeteksi manipulasi tabel <code>akun_pengguna</code> &amp; <code>setting_role_akses</code> di luar sistem.',
+            '<b>Proteksi Unggahan (<code>/file.php</code>) &amp; Anti-Injeksi</b>: Pemeriksaan magic-byte (<code>finfo</code>), blokir file PHP/HTML/SVG/skrip, otorisasi kepemilikan/role untuk berkas e-KTP/SK/NIK, netralisasi Formula Injection spreadsheet, dan query SQL terparameter PDO.'
+          ]
+        },
+        {
+          id: 'rd-role',
+          icon: 'fa-users-cog text-info',
+          badge: 'Hak Akses (RBAC)',
+          title: '4. Daftar Role Standar & Kewenangan Modul',
+          keywords: 'role admin kades sekdes kaur kasi kader bpd lembaga warga akses',
+          items: [
+            '<b>Administrator Utama (<code>ADMINISTRATOR</code>)</b>: Akses penuh seluruh modul, Verifikasi User, dan 5 Tab Setting Admin (terkunci aman agar admin tidak terkunci sendiri).',
+            '<b>Kepala Desa &amp; Sekretaris Desa</b>: Akses Menu Utama pemerintahan, persuratan (pengesahan/penandatanganan), kependudukan, buku administrasi, verifikasi user, dan pengaturan desa.',
+            '<b>Kaur TU &amp; Umum / Kaur Keuangan</b>: Akses administrasi desa, keuangan/APBDes, dan modul khusus Aset Desa <b>SIPADES 3.0.1</b>; Pengelola Pasar (<b>SIPADE</b>) sesuai penugasan role.',
+            '<b>Pengurus Lembaga / BPD / Kader PKK &amp; Posyandu / Warga</b>: Pengurus <code>BPD</code> mengelola Data Lembaga BNBA (<b>SK Bupati</b>) dan 10 Buku BPD (<code>BUKU_BPD</code>); Kader mengakses <b>SITASYA</b>/<b>SIDAK</b> sesuai izin; Akun <b>Warga</b> masuk ke <b>Portal Warga</b> (Layanan Surat, Adminduk, UMKM, Berita, IKM, Aspirasi).'
+          ]
+        },
+        {
+          id: 'rd-integrasi',
+          icon: 'fa-project-diagram text-warning',
+          badge: 'Sinkronisasi Data',
+          title: '5. Integrasi Otomatis Lintas Modul',
+          keywords: 'integrasi sinkron pejabat kades sekdes bpd bnba kadus penduduk adminduk layanan surat',
+          items: [
+            '<b>Pejabat Penandatangan &amp; Organigram</b>: Pembaruan nama Kepala Desa / Sekretaris Desa di Setting Website, Organigram Desa, maupun Parameter SIPADES otomatis tersinkron ke seluruh modul &amp; kop cetak.',
+            '<b>Organigram -&gt; Buku Aparat</b>: Data Perangkat Desa otomatis mengisi Buku Aparat Pemerintah Desa (Buku Administrasi Umum) dan daftar pegawai menu Absensi.',
+            '<b>Wilayah Kadus -&gt; Penduduk</b>: Master Dusun/RW/RT pada Setting Tab 2 menjaga konsistensi nama Dusun di Buku Induk Penduduk dan statistik.',
+            '<b>Lembaga BNBA (BPD) -&gt; Buku BPD</b>: Data anggota BPD pada menu Pemerintahan (dengan <b>SK Bupati</b> &amp; masa bakti otomatis <b>+8 tahun</b>) otomatis tersinkron dan terurut hierarki jabatan pada <b>Buku Data Anggota BPD</b>.',
+            '<b>Portal Warga -&gt; Register Surat / Adminduk</b>: Permohonan daring warga langsung memunculkan notifikasi di toolbar perangkat desa dan dapat diproses menjadi nomor register resmi.'
+          ]
+        },
+        {
+          id: 'rd-ops',
+          icon: 'fa-terminal text-dark',
+          badge: 'Operasional & Maintenance',
+          title: '6. Panduan Operasional, Backup & Pengujian',
+          keywords: 'backup restore migrate sync start php bat ps1 test keamanan',
+          items: [
+            '<b>Jalankan Aplikasi Web</b>: Eksekusi <code>scripts\\start-web.bat</code> atau <code>powershell -ExecutionPolicy Bypass -File scripts\\start-web.ps1</code>, lalu buka <code>http://127.0.0.1:8080</code>.',
+            '<b>Sinkronisasi View</b>: Setelah mengubah template HTML/JS di folder sumber GAS, jalankan <code>php scripts/sync_views.php</code> agar perubahan langsung aktif di <code>app/Views/</code>.',
+            '<b>Backup Database Terkompresi</b>: Gunakan tombol Backup pada Tab 4 Keamanan Sistem atau jalankan <code>php scripts/backup-db.php</code> (menghasilkan arsip <code>.sql.gz</code> dengan retensi otomatis di <code>storage/backups/</code>).',
+            '<b>Verifikasi Keamanan Otomatis</b>: Jalankan <code>php tests/security_and_rpc_test.php</code> dan <code>php tests/http_security_test.php</code> secara berkala maupun setelah pembaruan kode.'
+          ]
+        }
+      ];
+    }
+
+    function getPanduanTutorialChapters_() {
+      return [
+        {
+          id: 'tut-1',
+          num: 'Bab 1',
+          title: 'Aktivasi Admin Pertama, Pendaftaran Akun, OTP & Login',
+          badge: 'Akses Awal',
+          moduleTarget: 'manajemen-user-module',
+          keywords: 'setup admin pertama register otp login lupa password lockout idle timeout',
+          steps: [
+            '<b>Instalasi Baru (Setup Admin)</b>: Jika tabel/sheet akun belum memiliki Administrator aktif, buka halaman depan dan klik <b>Buat Admin</b> untuk membuat akun Administrator utama (tombol terkunci otomatis setelah admin pertama terbuat).',
+            '<b>Pendaftaran Akun Baru</b>: Warga, Pengurus Lembaga (RT/RW/PKK/Posyandu/BPD/dll.), maupun Perangkat Desa dapat mendaftar via tombol <b>Daftar Akun Baru</b> dengan NIK 16 digit, email aktif, No. HP/WA, dan password kuat (min. 8 karakter kombinasi huruf besar, huruf kecil, dan angka).',
+            '<b>Verifikasi OTP &amp; Persetujuan Admin</b>: Masukkan kode OTP 6 digit dari email (jika OTP diaktifkan). Setelah aktif/terverifikasi OTP, Admin/Sekdes/Verifikator menyetujui akun pada menu <b>Verifikasi &amp; Manajemen User</b> dan menetapkan Role Akses yang sesuai.',
+            '<b>Keamanan Login</b>: Gunakan Username / NIK / Email + Password. Salah password 5x beruntun memicu jeda penguncian keamanan, dan sesi otomatis logout setelah 30 menit tanpa aktivitas.'
+          ]
+        },
+        {
+          id: 'tut-2',
+          num: 'Bab 2',
+          title: 'Layanan Publik Cepat (Tanpa Login) & Portal Mandiri Warga',
+          badge: 'Pelayanan Warga',
+          moduleTarget: 'warga-module',
+          keywords: 'portal warga buku tamu survey ikm emoticon aspirasi berita layanan publik umkm',
+          steps: [
+            '<b>Layanan Publik Tanpa Login</b>: Pengunjung di halaman Login/Portal Publik dapat langsung mengisi <b>Buku Tamu</b>, <b>Survey Emoticon / IKM</b>, <b>Kotak Aspirasi</b>, serta melihat <b>Dashboard Publik</b> dan <b>UMKM Warga</b>.',
+            '<b>Portal Warga (Setelah Login Warga)</b>: Tersedia akses terpadu untuk <b>Dashboard Infografis</b> (read-only), pengajuan <b>Layanan Surat</b> (25 jenis surat keterangan), pengajuan <b>Layanan Adminduk</b> (KK/e-KTP/Akta + unggah syarat), <b>UMKM Saya</b>, <b>Pengumuman &amp; Berita</b>, <b>Buku Tamu</b>, dan <b>Survei IKM/Aspirasi</b>.',
+            '<b>Pemantauan Status</b>: Warga dapat melacak progres pengajuan surat/adminduk secara real-time, memperbaiki berkas bila diminta petugas, dan mengunduh dokumen hasil yang telah selesai.'
+          ]
+        },
+        {
+          id: 'tut-3',
+          num: 'Bab 3',
+          title: 'Menu Utama, Dashboard Infografis, Absensi Perangkat & Verifikasi User',
+          badge: 'Operasional Harian',
+          moduleTarget: 'absensi-module',
+          keywords: 'menu utama dashboard infografis absensi perangkat 100m foto koordinat verifikasi user',
+          steps: [
+            '<b>Menu Utama &amp; Notifikasi Toolbar</b>: Perangkat Desa melihat lencana notifikasi langsung di bar atas untuk <b>Surat Warga</b>, <b>Adminduk</b>, <b>Aspirasi</b>, dan <b>Verifikasi Pendaftar</b>, serta kartu hadir pegawai hari ini.',
+            '<b>Absensi Perangkat Desa</b>: Buka kartu <b>Absensi</b>, izinkan akses lokasi GPS (radius validasi di sekitar kantor desa sesuai pengaturan Absensi) dan kamera untuk mencatat presensi masuk/pulang beserta rekap kehadiran.',
+            '<b>Dashboard Infografis</b>: Klik tombol <b>Dashboard</b> di bar atas untuk meninjau grafik demografi, mutasi penduduk, pernikahan, ringkasan APBDes/Kas, realisasi PBB-P2, statistik Posyandu, dan nilai IKM.',
+            '<b>Verifikasi User</b>: Buka <b>Verifikasi</b> untuk menyetujui, menolak, mengaktifkan kembali, mengubah username, atau mengarahkan penetapan role pengguna.'
+          ]
+        },
+        {
+          id: 'tut-4',
+          num: 'Bab 4',
+          title: 'Register Surat (25 Jenis + Adminduk) & Register Pernikahan',
+          badge: 'Pelayanan Surat',
+          moduleTarget: 'register-module',
+          keywords: 'register surat skkb legalisir sppd nib kejadian adminduk permohonan warga nikah kua',
+          steps: [
+            '<b>Register Surat</b>: Pilih kategori buku di sisi kiri (<code>Surat Keterangan</code>, <code>SKKB</code>, <code>Legalisir</code>, <code>Surat Tugas</code>, <code>Sertifikat</code>, <code>Berita Acara</code>, <code>Kejadian</code>, <code>Adminduk</code>, <code>NIB</code>, atau <code>Template Manual</code>).',
+            '<b>Entry Otomatis NIK &amp; Pejabat TTD</b>: Gunakan pencarian NIK agar data pemohon terisi otomatis dari Database Penduduk. Pilih pejabat penandatangan (<b>Kepala Desa</b>, <b>a.n. Sekdes</b>, atau <b>u.b. Kasi Pemerintahan</b>), lalu klik <b>Simpan &amp; Cetak Surat</b> — nomor surat berurutan anti-ganda dibuat otomatis.',
+            '<b>Proses Permohonan Warga</b>: Buka tombol/tab permohonan online warga untuk menetapkan nomor register, memproses, atau mengunggah dokumen selesai agar dapat diunduh warga.',
+            '<b>Register Pernikahan</b>: Buka kartu <b>Register Pernikahan</b> untuk mendata N.A Kecamatan, biodata &amp; foto Calon Pengantin Pria/Wanita, orang tua, wali, jadwal akad, mas kawin, nomor KUA, dan pengambilan buku nikah.'
+          ]
+        },
+        {
+          id: 'tut-5',
+          num: 'Bab 5',
+          title: 'Kependudukan, Kartu Keluarga (KK), Mutasi & Laporan Statistik',
+          badge: 'Kependudukan',
+          moduleTarget: 'buku-module',
+          keywords: 'penduduk buku induk kk kartu keluarga pisah kk kelahiran datang pindah meninggal statistik',
+          steps: [
+            '<b>Buku Administrasi -&gt; Tab Penduduk</b>: Kelola 9 tampilan standar Kemendagri: <code>Buku Induk</code> (50+ kolom), <code>Database KK</code>, <code>Kelahiran (F-2.01)</code>, <code>Datang</code>, <code>Penduduk Sementara</code>, <code>Meninggal</code>, <code>Pindah (F-1.03)</code>, <code>Laporan Statistik Cetak/PDF</code>, dan <code>Laporan Mutasi Bulanan</code>.',
+            '<b>Aksi Cepat Penduduk &amp; KK</b>: Gunakan <b>+ Input Header KK</b>, <b>Pisah KK</b>, <b>Tambah Penduduk</b>, <b>Upload Database Penduduk</b> (impor Excel massal), dan <b>Export Excel</b>.',
+            '<b>Laporan Statistik Resmi</b>: Saring menurut Dusun/RW/RT lalu cetak 7 tabel rekap demografi otomatis lengkap dengan daftar usia pemilih/BNBA dan kop surat resmi.'
+          ]
+        },
+        {
+          id: 'tut-6',
+          num: 'Bab 6',
+          title: '12 Buku Administrasi Umum, Pembangunan & Keuangan APBDes',
+          badge: 'Tata Usaha & Keuangan',
+          moduleTarget: 'buku-module',
+          keywords: 'buku umum permendagri 47 peraturan kades tanah kas surat masuk keluar ekspedisi pembangunan apbdes kas umum',
+          steps: [
+            '<b>12 Buku Administrasi Umum (Permendagri 47/2016)</b>: Kelola Buku Perdes, Perberkades, Perkades, Kepkades, Inventaris &amp; Kekayaan, Aparat Pemerintah Desa (sinkron Organigram), Tanah Kas Desa, Data Tanah di Desa, Surat Masuk, Surat Keluar (termasuk unggah PDF), Ekspedisi, serta Lembaran &amp; Berita Desa.',
+            '<b>Buku Pembangunan Terintegrasi</b>: Catat di <b>Buku Rencana</b> -> laporkan progres di <b>Buku Realisasi</b> (0%, 50%, 100% + hingga 4 foto) -> otomatis tercatat pada <b>Buku Inventaris Hasil</b>.',
+            '<b>Keuangan Desa (APBDes &amp; BKU)</b>: Atur pagu 6 Bidang APBDes lintas sumber dana (PAD, DD, DBH, ADD), catat transaksi penerimaan/pengeluaran pada <b>Buku Kas Umum</b> (berikut bukti foto/berkas), lalu cetak rekap SILPA per tahun anggaran.'
+          ]
+        },
+        {
+          id: 'tut-7',
+          num: 'Bab 7',
+          title: 'Pemerintahan Desa, Organigram, Lembaga BNBA (BPD SK Bupati) & Pratinjau Foto Langsung',
+          badge: 'Pemerintahan & BPD',
+          moduleTarget: 'pemerintahan-module',
+          keywords: 'pemerintahan organigram profil visi misi lembaga bpd sk bupati pemberhentian 8 tahun ektp foto lihat langsung pendidikan masjid poskamling',
+          steps: [
+            '<b>Organigram &amp; Profil Desa</b>: Kelola data perangkat desa untuk membentuk bagan pohon Organigram otomatis (bisa diunduh PNG) dan melengkapi Profil Desa, Visi Misi, Lembaga Pendidikan (per Tahun Ajaran), Sarana Ibadah (Masjid), dan Poskamling Ronda.',
+            '<b>Data Lembaga Kemasyarakatan (BNBA)</b>: Pilih jenis lembaga (RT, RW, LPM, Karang Taruna, Posyandu, PKK, LINMAS, Poktan, <b>BPD</b>, KPM, Bidan Desa). Saat memilih <b>BPD</b>, seluruh kolom otomatis menggunakan label <b>Nomor SK Bupati</b>, <b>Tanggal SK Bupati</b>, <b>Upload PDF SK Bupati</b>, <b>SK Pemberhentian (Bupati)</b>, dan perhitungan masa bakti <b>+8 tahun otomatis</b> (PKK +8 thn, KPM +1 thn, lainnya +5 thn).',
+            '<b>Tampilan Gambar &amp; Dokumen Langsung (Lihat)</b>: Foto Pengurus dan Foto e-KTP tampil langsung sebagai pratinjau gambar di baris tabel Lembaga; menekan tombol <b>Lihat</b>, <b>SK Bupati</b>, atau <b>Foto</b> menampilkan gambar/PDF berukuran besar <b>langsung di dalam panel pratinjau halaman</b> maupun di dalam modal tanpa membuka tab baru.'
+          ]
+        },
+        {
+          id: 'tut-8',
+          num: 'Bab 8',
+          title: 'Administrasi & 10 Buku-Buku BPD (Permendagri No. 110/2016)',
+          badge: 'Khusus BPD',
+          moduleTarget: 'buku-bpd-module',
+          keywords: 'buku bpd anggota sk bupati agenda surat masuk keluar ekspedisi inventaris keuangan tamu kamera notulen aspirasi',
+          steps: [
+            '<b>10 Buku Resmi BPD</b>: Kelola Buku Agenda Surat Masuk, Agenda Surat Keluar, Ekspedisi, <b>Data Anggota BPD</b>, Inventaris, Keuangan, Buku Tamu (tersedia ambil foto kamera langsung), Notulen Rapat/Musdes, Aspirasi Masyarakat, dan Laporan Kinerja BPD.',
+            '<b>Sinkronisasi Anggota BPD Otomatis</b>: Tab <b>Buku Data Anggota BPD</b> menarik pengurus aktif <b>BPD</b> dari Data Lembaga BNBA, terurut sesuai jabatan (Ketua -> Wakil -> Sekretaris -> Ketua Bidang -> Anggota Bidang), menampilkan <b>No. SK Bupati &amp; Tgl Pengangkatan</b>.',
+            '<b>Pratinjau &amp; Cetak F4</b>: Tombol <b>Lihat</b> / <b>SK Bupati</b> / <b>Foto Tamu</b> membuka media langsung di halaman Buku BPD, dan tersedia cetak PDF F4 (lengkap tanda tangan Ketua &amp; Sekretaris BPD) maupun Export Excel.'
+          ]
+        },
+        {
+          id: 'tut-9',
+          num: 'Bab 9',
+          title: 'Peta Batas Desa 3D/Satelit & Pertanahan / PBB-P2',
+          badge: 'Wilayah & PBB',
+          moduleTarget: 'pertanahan-module',
+          keywords: 'peta batas desa satelit 3d polygon rw rt pertanahan pbb dhkp sppt kolektor setoran blok warkah',
+          steps: [
+            '<b>Peta Batas Desa 3D/Satelit</b>: Visualisasikan wilayah Desa/Dusun/RW/RT pada peta satelit interaktif Leaflet, kelola poligon batas wilayah, serta cetak peta beresolusi tinggi.',
+            '<b>Pertanahan &amp; DHKP PBB-P2</b>: Pantau total SPPT, target ketetapan, realisasi lunas vs belum lunas, filter per Tahun, Blok, Kolektor, maupun Setoran 1–9, catat warkah pertanahan, peta blok SPPT, dan cetak laporan rekap kolektor/setoran.'
+          ]
+        },
+        {
+          id: 'tut-10',
+          num: 'Bab 10',
+          title: 'Produk Hukum (JDIH), Dokumentasi Terpadu & Berita / Galeri Media',
+          badge: 'Publikasi & Arsip',
+          moduleTarget: 'hukum-module',
+          keywords: 'produk hukum jdih perdes perkades dokumentasi 8 foto asiwung berita pengumuman galeri video',
+          steps: [
+            '<b>Produk Hukum / JDIH</b>: Arsipkan Perdes, Perkades, Perberkades, dan Keputusan Kades beserta berkas PDF, cetak Buku Register Produk Hukum, atau bagikan tautan regulasi lewat WhatsApp.',
+            '<b>Dokumentasi Kegiatan &amp; Asiwung</b>: Simpan dokumentasi kegiatan pemerintahan hingga 8 foto, pantauan fisik 0%–100%, serta dokumentasi santunan kematian (Asiwung).',
+            '<b>Pengumuman, Berita &amp; Galeri Media</b>: Publikasikan berita dengan status <code>Tayang</code>/<code>Draf</code>, pin pengumuman (<code>Sematkan</code>), serta galeri foto dan video yang otomatis tampil pada Portal Warga dan Banner Headline Dashboard.'
+          ]
+        },
+        {
+          id: 'tut-11',
+          num: 'Bab 11',
+          title: 'Kesejahteraan, SITASYA (Posyandu) & SIDAK (TP-PKK)',
+          badge: 'Sosial & Kesehatan',
+          moduleTarget: 'sitasya-module',
+          keywords: 'kesejahteraan disabilitas rutilahu gps sitasya posyandu kader remaja kunjungan rumah sidak pkk pokja kas',
+          steps: [
+            '<b>Kesejahteraan Desa</b>: Kelola pendataan <b>Disabilitas</b> (terhubung pencarian NIK Database Penduduk) serta <b>Rutilahu</b> lengkap dengan titik GPS di peta dan 7 slot dokumentasi kondisi rumah 0%–100%.',
+            '<b>SITASYA (Posyandu Digital)</b>: Tersedia Daftar Kader (sinkron Lembaga Posyandu/PKK/KPM/Bidan), Kegiatan Posyandu (Angkrek I–VI &amp; posyandu desa), Posyandu Remaja, Kunjungan Rumah, Buku Tamu, dan Survei/Aspirasi.',
+            '<b>SIDAK (Sistem Data TP-PKK)</b>: Mengelola buku agenda Pokja I–IV, struktur pengurus TP-PKK, agenda surat PKK, Buku Kas PKK, dokumentasi kegiatan, dan mode lihat data Posyandu.'
+          ]
+        },
+        {
+          id: 'tut-12',
+          num: 'Bab 12',
+          title: 'UMKM Warga (Marketplace & Peta) & Pengelolaan Pasar (SIPADE)',
+          badge: 'Ekonomi & PADes',
+          moduleTarget: 'umkm-module',
+          keywords: 'umkm produk 5 foto qris checkout pesanan wa pasar sipade kios blok retribusi parkir wc bku hutang',
+          steps: [
+            '<b>UMKM &amp; Pasar Warga</b>: Pelaku UMKM dapat memajang produk hingga 5 foto, koordinat lokasi toko di peta, QRIS pembayaran, dan stok otomatis berkurang secara atomik saat pesanan masuk (lalu dapat dikonfirmasi/selesaikan atau kembalikan stok bila dibatalkan) serta terhubung pesan langsung ke WhatsApp.',
+            '<b>Pengelolaan Pasar Desa (SIPADE)</b>: Khusus Admin/Petugas Pasar untuk menetapkan target PADes tahunan, manajemen kios/blok (SIMKL), retribusi harian/WC/parkir, pencatatan BKU Pasar, dan pengendalian piutang pedagang.'
+          ]
+        },
+        {
+          id: 'tut-13',
+          num: 'Bab 13',
+          title: 'Manajemen Aset Desa (SIPADES 3.0.1) & Desain Banner Studio',
+          badge: 'Aset & Publikasi',
+          moduleTarget: 'aset-sipades-module',
+          keywords: 'sipades aset kode barang 4036 kemendagri kib a b c d e f 4 foto qr stiker banner kegiatan',
+          steps: [
+            '<b>Akses Ketat SIPADES 3.0.1</b>: Hanya muncul untuk peran berwenang (Administrator, Kepala Desa, Kaur TU &amp; Umum, Kaur Keuangan, atau role dengan hak <code>SIPADES</code>).',
+            '<b>Pengadaan &amp; 4.036 Kode Kemendagri</b>: Pilih barang dari katalog 4.036 kode Golongan 1–8 agar tipe KIB (`KIB A–F`/`Persediaan`/`ATB`) dan umur ekonomis terisi otomatis, unggah BAST serta hingga <b>4 foto aset</b>.',
+            '<b>Inventaris, Pemanfaatan, Kapitalisasi, Mutasi &amp; Label QR</b>: Pantau KIB A–F, catat pemanfaatan PADes &amp; kapitalisasi pemeliharaan, penghapusan/mutasi sesuai Permendagri 3/2024, impor data Tanah Kas/Pembangunan, serta cetak Buku Inventaris &amp; Stiker QR Aset.',
+            '<b>Desain Banner Studio</b>: Buat tampilan layar kegiatan 16:9 full screen dengan foto Kepala Desa, musik Indonesia Raya, dan slide materi presentasi acara desa.'
+          ]
+        },
+        {
+          id: 'tut-14',
+          num: 'Bab 14',
+          title: 'Panduan Lengkap Menu Setting (Tab 1 s.d. Tab 5), Cetak & Pemecahan Masalah',
+          badge: 'Pengaturan Sistem',
+          moduleTarget: '',
+          keywords: 'setting kop surat font margin f4 a4 kadus rw rt role pagematrix keamanan backup cetak pdf masalah',
+          steps: [
+            '<b>Tab 1 — Setting Website &amp; Kop Surat</b>: Atur Nama &amp; Subjudul Aplikasi, Identitas Kabupaten/Kecamatan/Desa/Kode Desa, Nama Pejabat Penandatangan (Kades/Sekdes/Kasi), Logo Kop/Sistem/Favicon, ukuran kertas (<code>F4</code>/<code>A4</code>), font, spasi paragraf, dan lihat hasilnya real-time di <b>Pratinjau Live Kop Surat Resmi</b>.',
+            '<b>Tab 2 — Database Wilayah Kadus</b>: Kelola daftar Dusun, Kepala Dusun, dan cakupan RW/RT agar pencarian wilayah penduduk konsisten.',
+            '<b>Tab 3 — Role Akses Pengguna</b>: Buat role kustom baru, atur hak operasi global + izin rinci per modul, sub-tab, dan tombol aksi (<code>Lihat/Tambah/Edit/Hapus/Cetak</code>), serta tetapkan ke akun user atau aktifkan <i>Override</i> per akun.',
+            '<b>Tab 4 — Keamanan Sistem</b>: Audit integritas HMAC-SHA256, sanitasi formula, kunci proteksi folder/sheet sensitif, buat backup database <code>.sql.gz</code>/Spreadsheet, dan cabut paksa seluruh sesi aktif bila darurat.',
+            '<b>Tips Cetak F4 / A4</b>: Pada dialog print browser (Chrome/Edge), pilih ukuran kertas sesuai dokumen (<b>F4/Folio</b> atau <b>A4</b>), atur <b>Margin: None / Minimum</b>, dan aktifkan <b>Background graphics</b> agar logo, warna tabel, serta garis kop tercetak presisi.'
+          ]
+        }
+      ];
+    }
+
+    function filterPanduanSistemSetting_() {
+      var qRaw = String(document.getElementById('panduanSearchInput')?.value || '').trim().toLowerCase();
+      var readmeBox = document.getElementById('panduanReadmeContainer');
+      var tutBox = document.getElementById('panduanTutorialContainer');
+      var infoEl = document.getElementById('panduanSearchInfo');
+
+      var readmeList = getPanduanReadmeSections_();
+      var tutList = getPanduanTutorialChapters_();
+
+      var rMatches = 0;
+      if (readmeBox) {
+        var rCards = readmeBox.querySelectorAll('.panduan-readme-card');
+        rCards.forEach(function(card) {
+          var hay = String(card.getAttribute('data-search') || '').toLowerCase();
+          var hit = !qRaw || hay.indexOf(qRaw) !== -1;
+          card.classList.toggle('d-none', !hit);
+          if (hit) rMatches++;
+        });
+      }
+
+      var tMatches = 0;
+      if (tutBox) {
+        var tItems = tutBox.querySelectorAll('.panduan-tut-item');
+        tItems.forEach(function(item) {
+          var hay = String(item.getAttribute('data-search') || '').toLowerCase();
+          var hit = !qRaw || hay.indexOf(qRaw) !== -1;
+          item.classList.toggle('d-none', !hit);
+          if (hit) {
+            tMatches++;
+            if (qRaw) {
+              var col = item.querySelector('.accordion-collapse');
+              var btn = item.querySelector('.accordion-button');
+              if (col) col.classList.add('show');
+              if (btn) btn.classList.remove('collapsed');
+            }
+          }
+        });
+      }
+
+      var cR = document.getElementById('countPanduanReadme');
+      var cT = document.getElementById('countPanduanTutorial');
+      if (cR) cR.textContent = qRaw ? (rMatches + '/' + readmeList.length) : String(readmeList.length);
+      if (cT) cT.textContent = qRaw ? (tMatches + '/' + tutList.length) : String(tutList.length);
+
+      if (infoEl) {
+        if (!qRaw) {
+          var rt = getPanduanRuntimeInfoSetting_();
+          infoEl.innerHTML = 'Menampilkan panduan lengkap untuk <b>' + escSec_(rt.appName) + '</b> (' + escSec_(rt.desaName) + ') &bull; ' + readmeList.length + ' bagian README &amp; ' + tutList.length + ' bab Tutorial.';
+        } else {
+          infoEl.innerHTML = 'Hasil pencarian <code>"' + escSec_(qRaw) + '"</code>: ditemukan <b>' + rMatches + '</b> bagian di README dan <b>' + tMatches + '</b> bab di Tutorial.';
+          if (__PANDUAN_SUBTAB_ACTIVE__ === 'readme' && rMatches === 0 && tMatches > 0) {
+            pilihSubTabPanduanSetting_('tutorial', true);
+          } else if (__PANDUAN_SUBTAB_ACTIVE__ === 'tutorial' && tMatches === 0 && rMatches > 0) {
+            pilihSubTabPanduanSetting_('readme', true);
+          }
+        }
+      }
+    }
+
+    function pilihSubTabPanduanSetting_(mode, keepFilter) {
+      __PANDUAN_SUBTAB_ACTIVE__ = (mode === 'tutorial') ? 'tutorial' : 'readme';
+      var isTut = __PANDUAN_SUBTAB_ACTIVE__ === 'tutorial';
+      var bR = document.getElementById('btnSubTabReadme');
+      var bT = document.getElementById('btnSubTabTutorial');
+      var sR = document.getElementById('panduanSectionReadme');
+      var sT = document.getElementById('panduanSectionTutorial');
+      if (bR) bR.classList.toggle('active', !isTut);
+      if (bT) bT.classList.toggle('active', isTut);
+      if (sR) sR.classList.toggle('d-none', isTut);
+      if (sT) sT.classList.toggle('d-none', !isTut);
+      if (!keepFilter) filterPanduanSistemSetting_();
+    }
+
+    function toggleSemuaBabTutorialSetting_(expandAll) {
+      if (__PANDUAN_SUBTAB_ACTIVE__ !== 'tutorial') {
+        pilihSubTabPanduanSetting_('tutorial', true);
+      }
+      var tutBox = document.getElementById('panduanTutorialContainer');
+      if (!tutBox) return;
+      tutBox.querySelectorAll('.accordion-collapse').forEach(function(col) {
+        col.classList.toggle('show', !!expandAll);
+      });
+      tutBox.querySelectorAll('.accordion-button').forEach(function(btn) {
+        btn.classList.toggle('collapsed', !expandAll);
+        btn.setAttribute('aria-expanded', expandAll ? 'true' : 'false');
+      });
+    }
+
+    function toggleSingleBabTutorialSetting_(btnEl, colId) {
+      var col = document.getElementById(colId);
+      if (!col || !btnEl) return;
+      var willShow = !col.classList.contains('show');
+      col.classList.toggle('show', willShow);
+      btnEl.classList.toggle('collapsed', !willShow);
+      btnEl.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+    }
+
+    function initPanduanSistemSetting_(forceRender) {
+      var rt = getPanduanRuntimeInfoSetting_();
+      var badgeEnv = document.getElementById('panduan_env_badge');
+      if (badgeEnv) {
+        badgeEnv.innerHTML = '<i class="fas ' + (rt.isGas ? 'fa-cloud' : 'fa-server') + ' me-1"></i>' + escSec_(rt.modeLabel);
+      }
+
+      var readmeBox = document.getElementById('panduanReadmeContainer');
+      var tutBox = document.getElementById('panduanTutorialContainer');
+      if (!readmeBox || !tutBox) return;
+
+      if (!forceRender && readmeBox.getAttribute('data-rendered') === '1' && tutBox.getAttribute('data-rendered') === '1') {
+        filterPanduanSistemSetting_();
+        return;
+      }
+
+      var readmeList = getPanduanReadmeSections_();
+      readmeBox.innerHTML = readmeList.map(function(sec) {
+        var searchHay = [sec.title, sec.badge, sec.keywords].concat(sec.items).join(' ').replace(/<[^>]+>/g, ' ');
+        return '<div class="col-lg-6 panduan-readme-card" data-search="' + escSec_(searchHay) + '">'
+          + '<div class="card border shadow-xs rounded-4 h-100 bg-white">'
+          + '  <div class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center border-bottom">'
+          + '    <h6 class="fw-bold text-dark mb-0 small"><i class="fas ' + sec.icon + ' me-2"></i>' + escSec_(sec.title) + '</h6>'
+          + '    <span class="badge bg-light text-secondary border" style="font-size:10px;">' + escSec_(sec.badge) + '</span>'
+          + '  </div>'
+          + '  <div class="card-body p-3">'
+          + '    <ul class="mb-0 ps-3 small text-secondary" style="line-height:1.55;">'
+          +        sec.items.map(function(it) { return '<li class="mb-1">' + it + '</li>'; }).join('')
+          + '    </ul>'
+          + '  </div>'
+          + '</div></div>';
+      }).join('');
+      readmeBox.setAttribute('data-rendered', '1');
+
+      var tutList = getPanduanTutorialChapters_();
+      tutBox.innerHTML = tutList.map(function(ch, idx) {
+        var searchHay = [ch.num, ch.title, ch.badge, ch.keywords].concat(ch.steps).join(' ').replace(/<[^>]+>/g, ' ');
+        var colId = 'collapse_' + ch.id;
+        var isOpenFirst = idx === 0;
+        var jumpBtn = ch.moduleTarget
+          ? '<div class="mt-2 pt-2 border-top d-flex justify-content-end"><button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-3 fw-semibold" onclick="bukaHalamanLain(\'' + escSec_(ch.moduleTarget) + '\')"><i class="fas fa-external-link-alt me-1"></i>Buka Modul Terkait</button></div>'
+          : '';
+        return '<div class="accordion-item border rounded-4 mb-2 overflow-hidden shadow-xs panduan-tut-item" data-search="' + escSec_(searchHay) + '">'
+          + '<h2 class="accordion-header">'
+          + '  <button class="accordion-button ' + (isOpenFirst ? '' : 'collapsed') + ' py-2 px-3 bg-white fw-bold text-dark" type="button" aria-expanded="' + (isOpenFirst ? 'true' : 'false') + '" onclick="toggleSingleBabTutorialSetting_(this, \'' + colId + '\')">'
+          + '    <span class="badge bg-primary me-2">' + escSec_(ch.num) + '</span>'
+          + '    <span class="flex-grow-1 small">' + escSec_(ch.title) + '</span>'
+          + '    <span class="badge bg-info-subtle text-dark border ms-2 me-2 d-none d-sm-inline-block" style="font-size:10px;">' + escSec_(ch.badge) + '</span>'
+          + '  </button>'
+          + '</h2>'
+          + '<div id="' + colId + '" class="accordion-collapse collapse ' + (isOpenFirst ? 'show' : '') + '">'
+          + '  <div class="accordion-body bg-light bg-opacity-50 p-3 small text-dark">'
+          + '    <ol class="mb-0 ps-3" style="line-height:1.6;">'
+          +        ch.steps.map(function(st) { return '<li class="mb-1">' + st + '</li>'; }).join('')
+          + '    </ol>'
+          +      jumpBtn
+          + '  </div>'
+          + '</div></div>';
+      }).join('');
+      tutBox.setAttribute('data-rendered', '1');
+
+      filterPanduanSistemSetting_();
+    }
+
+    function cetakPanduanSistemSetting_() {
+      var rt = getPanduanRuntimeInfoSetting_();
+      var readmeList = getPanduanReadmeSections_();
+      var tutList = getPanduanTutorialChapters_();
+      var w = window.open('', '_blank', 'width=960,height=780');
+      if (!w) {
+        if (typeof Swal !== 'undefined') Swal.fire('Info', 'Izinkan pop-up browser untuk mencetak atau menyimpan PDF Panduan Sistem.', 'info');
+        return;
+      }
+      var htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>README &amp; Tutorial Sistem - ' + escSec_(rt.appName) + '</title>'
+        + '<style>body{font-family:Arial,Helvetica,sans-serif;color:#1e293b;margin:18mm 14mm;line-height:1.5;font-size:10.5pt;}h1{font-size:16pt;margin:0 0 4px 0;color:#0f172a;}h2{font-size:12.5pt;margin:18px 0 8px 0;border-bottom:2px solid #0d6efd;padding-bottom:3px;color:#0d6efd;}h3{font-size:10.8pt;margin:12px 0 4px 0;color:#0f172a;}.sub{color:#475569;font-size:9.5pt;margin-bottom:14px;}.card{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin-bottom:8px;page-break-inside:avoid;}ul,ol{margin:4px 0 0 18px;padding:0;}li{margin-bottom:3px;}code{background:#f1f5f9;padding:1px 4px;border-radius:3px;font-size:9.5pt;}@media print{body{margin:10mm;}}</style>'
+        + '</head><body>'
+        + '<h1>README &amp; Tutorial Lengkap — ' + escSec_(rt.appName) + '</h1>'
+        + '<div class="sub">' + escSec_(rt.desaName) + ' &bull; ' + escSec_(rt.modeLabel) + ' &bull; Dicetak: ' + escSec_(new Date().toLocaleDateString('id-ID')) + '</div>'
+        + '<h2>Bagian I — README &amp; Arsitektur Sistem</h2>'
+        + readmeList.map(function(sec) {
+            return '<div class="card"><h3>' + escSec_(sec.title) + '</h3><ul>' + sec.items.map(function(it) { return '<li>' + it + '</li>'; }).join('') + '</ul></div>';
+          }).join('')
+        + '<h2>Bagian II — Tutorial Penggunaan Sistem Per Modul</h2>'
+        + tutList.map(function(ch) {
+            return '<div class="card"><h3>' + escSec_(ch.num + ': ' + ch.title) + '</h3><ol>' + ch.steps.map(function(st) { return '<li>' + st + '</li>'; }).join('') + '</ol></div>';
+          }).join('')
+        + '</body></html>';
+      w.document.open();
+      w.document.write(htmlDoc);
+      w.document.close();
+      setTimeout(function() { try { w.focus(); w.print(); } catch (eP) {} }, 250);
+    }
+
     if (typeof window !== 'undefined') {
+      window.initPanduanSistemSetting_ = initPanduanSistemSetting_;
+      window.pilihSubTabPanduanSetting_ = pilihSubTabPanduanSetting_;
+      window.filterPanduanSistemSetting_ = filterPanduanSistemSetting_;
+      window.toggleSemuaBabTutorialSetting_ = toggleSemuaBabTutorialSetting_;
+      window.toggleSingleBabTutorialSetting_ = toggleSingleBabTutorialSetting_;
+      window.cetakPanduanSistemSetting_ = cetakPanduanSistemSetting_;
       window.muatStatusKeamananSistemSetting = muatStatusKeamananSistemSetting;
       window.renderStatusKeamananSistemSetting_ = renderStatusKeamananSistemSetting_;
       window.jalankanHardeningSpreadsheetSetting = jalankanHardeningSpreadsheetSetting;
@@ -40992,7 +41600,10 @@
       if (!url || typeof url !== 'string' || url === '-') return '';
       url = url.trim();
       if (url.startsWith('data:image')) return url;
-      
+      if (!/^(https?:)?\/\/[^/]*(drive\.google\.com|docs\.google\.com|googleusercontent\.com)/i.test(url)) {
+        return url;
+      }
+
       let fileId = '';
       const matchD = url.match(new RegExp('/file/d/([a-zA-Z0-9_-]+)'));
       if (matchD && matchD[1]) fileId = matchD[1];
@@ -41039,7 +41650,13 @@
         }
         if (infoId) {
           const infoEl = document.getElementById(infoId);
-          if (infoEl) infoEl.innerHTML = ('<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> ' + (file.name) + '</span> (' + ((file.size/1024).toFixed(1)) + ' KB)');
+          const isPdfUpload = (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
+          if (infoEl && /^lmb_/i.test(infoId) && typeof window.lihatGambarLembagaInline_ === 'function') {
+            infoEl.innerHTML = ('<span class="badge bg-success me-1"><i class="fas fa-check-circle me-1"></i> ' + (file.name) + '</span> '
+              + '<button type="button" class="badge bg-info text-dark border-0" style="cursor:pointer;" onclick="lihatGambarLembagaInline_(encodeURIComponent(document.getElementById(\'' + hiddenUrlId + '\')?.value || \'\'), encodeURIComponent(document.getElementById(\'lmb_nama\')?.value || \'' + String(file.name || '').replace(/'/g, '') + '\'), encodeURIComponent(\'Pratinjau Berkas Lembaga\'), \'' + (isPdfUpload ? 'pdf' : 'image') + '\', \'modal\')"><i class="fas fa-eye me-1"></i>Lihat</button>');
+          } else if (infoEl) {
+            infoEl.innerHTML = ('<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> ' + (file.name) + '</span> (' + ((file.size/1024).toFixed(1)) + ' KB)');
+          }
         }
 
         if (typeof google !== 'undefined' && google.script && google.script.run && google.script.run.uploadBerkasDrive) {
@@ -41050,7 +41667,12 @@
                 if (hUrl) hUrl.value = finalUrl;
                 if (infoId) {
                   const infoEl = document.getElementById(infoId);
-                  if (infoEl) infoEl.innerHTML = ('<a href="' + (res.driveViewUrl || finalUrl) + '" target="_blank" class="badge bg-primary text-decoration-none"><i class="fas fa-external-link-alt me-1"></i> Drive: ' + (file.name) + '</a>');
+                  const isPdfUpload = (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
+                  if (infoEl && /^lmb_/i.test(infoId) && typeof window.lihatGambarLembagaInline_ === 'function') {
+                    infoEl.innerHTML = ('<button type="button" class="badge bg-primary text-white border-0" style="cursor:pointer;" onclick="lihatGambarLembagaInline_(\'' + encodeURIComponent(finalUrl) + '\', encodeURIComponent(document.getElementById(\'lmb_nama\')?.value || \'Media Lembaga\'), encodeURIComponent(\'' + String(file.name || '').replace(/'/g, '') + '\'), \'' + (isPdfUpload ? 'pdf' : 'image') + '\', \'modal\')"><i class="fas fa-eye me-1"></i>Lihat: ' + (file.name) + '</button>');
+                  } else if (infoEl) {
+                    infoEl.innerHTML = ('<a href="' + (res.driveViewUrl || finalUrl) + '" target="_blank" class="badge bg-primary text-decoration-none"><i class="fas fa-external-link-alt me-1"></i> Drive: ' + (file.name) + '</a>');
+                  }
                 }
               }
             })
@@ -41279,7 +41901,11 @@
           const badgeTxt = wasConverted
             ? '<span class="badge bg-success"><i class="fas fa-magic me-1"></i> Gambar otomatis dikonversi ke PDF: ' + pdfFileName + '</span>'
             : '<span class="badge bg-success"><i class="fas fa-file-pdf me-1"></i> ' + pdfFileName + '</span> (' + (file.size / 1024).toFixed(1) + ' KB)';
-          infoEl.innerHTML = badgeTxt;
+          if (infoId && /^lmb_/i.test(infoId) && typeof window.lihatGambarLembagaInline_ === 'function') {
+            infoEl.innerHTML = badgeTxt + ' <button type="button" class="badge bg-danger text-white border-0 ms-1" style="cursor:pointer;" onclick="lihatGambarLembagaInline_(encodeURIComponent(document.getElementById(\'' + hiddenUrlId + '\')?.value || \'\'), encodeURIComponent(document.getElementById(\'lmb_nama\')?.value || \'PDF Lembaga\'), encodeURIComponent(\'' + String(pdfFileName || '').replace(/'/g, '') + '\'), \'pdf\', \'modal\')"><i class="fas fa-eye me-1"></i>Lihat PDF</button>';
+          } else {
+            infoEl.innerHTML = badgeTxt;
+          }
         }
         if (typeof google !== 'undefined' && google.script && google.script.run && google.script.run.uploadBerkasDrive) {
           google.script.run
@@ -41288,7 +41914,11 @@
                 const finalUrl = res.driveViewUrl || res.fileUrl || res.directUrl;
                 if (hUrl) hUrl.value = finalUrl;
                 if (infoEl) {
-                  infoEl.innerHTML = '<a href="' + finalUrl + '" target="_blank" rel="noopener noreferrer" class="badge bg-primary text-decoration-none"><i class="fas fa-file-pdf me-1"></i> Drive PDF: ' + pdfFileName + '</a>';
+                  if (infoId && /^lmb_/i.test(infoId) && typeof window.lihatGambarLembagaInline_ === 'function') {
+                    infoEl.innerHTML = '<button type="button" class="badge bg-danger text-white border-0" style="cursor:pointer;" onclick="lihatGambarLembagaInline_(\'' + encodeURIComponent(finalUrl) + '\', encodeURIComponent(document.getElementById(\'lmb_nama\')?.value || \'PDF Lembaga\'), encodeURIComponent(\'' + String(pdfFileName || '').replace(/'/g, '') + '\'), \'pdf\', \'modal\')"><i class="fas fa-file-pdf me-1"></i>Lihat PDF: ' + pdfFileName + '</button>';
+                  } else {
+                    infoEl.innerHTML = '<a href="' + finalUrl + '" target="_blank" rel="noopener noreferrer" class="badge bg-primary text-decoration-none"><i class="fas fa-file-pdf me-1"></i> Drive PDF: ' + pdfFileName + '</a>';
+                  }
                 }
               }
             })
@@ -79761,18 +80391,32 @@
       if (wrapNoSk) wrapNoSk.className = 'col-md-4';
       if (wrapTglSk) wrapTglSk.className = 'col-md-4';
 
-      if (lblNoSk) lblNoSk.innerText = isBidan ? 'Nomor Surat Tugas (Kepala Puskesmas)' : 'Nomor SK Kepala Desa';
-      if (inpNoSk) inpNoSk.placeholder = isBidan ? 'Opsional: No. Surat Tugas Kepala Puskesmas' : 'SK Kades No. 141/...';
-      if (lblTglSk) lblTglSk.innerText = isBidan ? 'Tanggal Surat Tugas' : 'Tanggal SK';
+      if (lblNoSk) lblNoSk.innerText = isBidan ? 'Nomor Surat Tugas (Kepala Puskesmas)' : (isBpd ? 'Nomor SK Bupati' : 'Nomor SK Kepala Desa');
+      if (inpNoSk) inpNoSk.placeholder = isBidan ? 'Opsional: No. Surat Tugas Kepala Puskesmas' : (isBpd ? 'SK Bupati No. ...' : 'SK Kades No. 141/...');
+      if (lblTglSk) lblTglSk.innerText = isBidan ? 'Tanggal Surat Tugas' : (isBpd ? 'Tanggal SK Bupati' : 'Tanggal SK');
       if (lblPdf) {
         lblPdf.innerHTML = isBidan
           ? '<i class="fas fa-file-pdf text-danger me-1"></i>Upload File Surat Tugas (Dari Kepala Puskesmas)'
-          : '<i class="fas fa-file-pdf text-danger me-1"></i>Upload PDF SK Kepala Desa';
+          : (isBpd
+            ? '<i class="fas fa-file-pdf text-danger me-1"></i>Upload PDF SK Bupati'
+            : '<i class="fas fa-file-pdf text-danger me-1"></i>Upload PDF SK Kepala Desa');
       }
       if (infoPdf && (!inpPdfUrl || !String(inpPdfUrl.value || '').trim())) {
         infoPdf.innerHTML = isBidan
           ? 'File Surat Tugas dari Kepala Puskesmas (PDF, maks. 8MB).'
-          : 'Format PDF (maks. 8MB).';
+          : (isBpd ? 'Format PDF SK Bupati (maks. 8MB).' : 'Format PDF (maks. 8MB).');
+      }
+      var lblNoPemb = document.getElementById('lmb_no_sk_pemb_label');
+      var inpNoPemb = document.getElementById('lmb_no_sk_pemberhentian');
+      var lblTglPemb = document.getElementById('lmb_tgl_sk_pemb_label');
+      var lblFilePemb = document.getElementById('lmb_file_sk_pemb_label');
+      if (lblNoPemb) lblNoPemb.innerText = isBpd ? 'Nomor SK Pemberhentian (Bupati)' : 'Nomor SK Pemberhentian';
+      if (inpNoPemb) inpNoPemb.placeholder = isBpd ? 'Opsional: No. SK Pemberhentian Bupati' : 'Opsional: No. SK Pemberhentian';
+      if (lblTglPemb) lblTglPemb.innerText = isBpd ? 'Tanggal SK Pemberhentian (Bupati)' : 'Tanggal SK Pemberhentian';
+      if (lblFilePemb) {
+        lblFilePemb.innerHTML = isBpd
+          ? '<i class="fas fa-file-pdf text-danger me-1"></i>File PDF SK Pemberhentian (Bupati)'
+          : '<i class="fas fa-file-pdf text-danger me-1"></i>File PDF SK Pemberhentian';
       }
 
       var isPkk = isLembagaPkk_(jenis);
@@ -79785,7 +80429,7 @@
       }
       if (hintMasa) {
         hintMasa.innerText = isBpd
-          ? 'Otomatis dihitung +8 Tahun dari Tanggal SK (Khusus BPD).'
+          ? 'Otomatis dihitung +8 Tahun dari Tanggal SK Bupati (Khusus BPD).'
           : (isPkk
             ? 'Otomatis dihitung +8 Tahun dari Tanggal SK (Khusus TP-PKK).'
             : (isKpm
@@ -79796,7 +80440,7 @@
         secTitle.innerHTML = isBidan
           ? '<i class="fas fa-file-contract me-1"></i>Data Surat Tugas Kepala Puskesmas &amp; Foto (Tanpa Akhir Masa Jabatan)'
           : (isBpd
-            ? '<i class="fas fa-file-contract me-1"></i>Data SK, Masa Bakti BPD (Otomatis +8 Tahun) &amp; Foto'
+            ? '<i class="fas fa-file-contract me-1"></i>Data SK Bupati, Masa Bakti BPD (Otomatis +8 Tahun) &amp; Foto'
             : (isPkk
               ? '<i class="fas fa-file-contract me-1"></i>Data SK Kepala Desa, Masa Bakti TP-PKK (Otomatis +8 Tahun) &amp; Foto'
               : (isKpm
@@ -80153,11 +80797,124 @@
       bar.innerHTML = selectHtml + `<span class="small text-muted">Baris <b>${startIdx + 1}-${endIdx}</b> dari <b>${totalFiltered}</b> &bull; Hal. <b>${lembagaCurrentPage_}</b>/${totalPages}</span>` + navHtml;
     }
 
+    function tutupGambarLembagaInline_(targetMode) {
+      const mode = targetMode || 'all';
+      if (mode === 'all' || mode === 'page') {
+        const pPage = document.getElementById('lmb_inline_viewer_panel');
+        const bPage = document.getElementById('lmb_inline_viewer_body');
+        if (bPage) bPage.innerHTML = '';
+        if (pPage) pPage.classList.add('d-none');
+      }
+      if (mode === 'all' || mode === 'modal') {
+        const pMod = document.getElementById('lmb_modal_inline_viewer_panel');
+        const bMod = document.getElementById('lmb_modal_inline_viewer_body');
+        if (bMod) bMod.innerHTML = '';
+        if (pMod) pMod.classList.add('d-none');
+      }
+      if (mode === 'all' || mode === 'pend-detail') {
+        const pPend = document.getElementById('pend_detail_inline_viewer_panel');
+        const bPend = document.getElementById('pend_detail_inline_viewer_body');
+        if (bPend) bPend.innerHTML = '';
+        if (pPend) pPend.classList.add('d-none');
+      }
+    }
+
+    function lihatGambarLembagaInline_(encUrl, encTitle, encSub, mediaType, targetMode) {
+      let rawUrl = '';
+      let titleTxt = 'Pratinjau Media Lembaga';
+      let subTxt = '';
+      try { rawUrl = decodeURIComponent(String(encUrl || '')); } catch (e) { rawUrl = String(encUrl || ''); }
+      try { titleTxt = decodeURIComponent(String(encTitle || '')) || titleTxt; } catch (e) {}
+      try { subTxt = decodeURIComponent(String(encSub || '')); } catch (e) {}
+      rawUrl = String(rawUrl || '').trim();
+      if (!rawUrl || rawUrl === '-') return;
+      if (/^(?:javascript|vbscript|data:text\/html|data:image\/svg)/i.test(rawUrl)) return;
+
+      const escPrev = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const mHint = (subTxt + ' ' + titleTxt).toLowerCase();
+      const isPdf = mediaType === 'pdf'
+        || /\.pdf($|\?)/i.test(rawUrl)
+        || /^data:application\/pdf/i.test(rawUrl)
+        || (mediaType !== 'image' && /\/file\.php\?id=/i.test(rawUrl) && /\b(pdf|sk\b|sk\s+bupati|surat\s*tugas|pemberhentian)\b/i.test(mHint));
+      const dispUrl = (!isPdf && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(rawUrl) : rawUrl;
+      let embedUrl = rawUrl;
+      const mDriveId = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (isPdf && mDriveId && mDriveId[1] && /^https?:\/\/(drive|docs)\.google\.com/i.test(rawUrl)) {
+        embedUrl = 'https://drive.google.com/file/d/' + mDriveId[1] + '/preview';
+      }
+
+      const isLmbModalOpen = !!document.getElementById('modalLembagaBNBA')?.classList.contains('show');
+      const isPendDetailOpen = !!document.getElementById('modalDetailLembagaPendidikan')?.classList.contains('show');
+      const effMode = targetMode || (isLmbModalOpen ? 'modal' : (isPendDetailOpen ? 'pend-detail' : 'page'));
+
+      const renderIntoPanel = (panelId, bodyId, titleId, subId, maxImgH, pdfH) => {
+        const panel = document.getElementById(panelId);
+        const body = document.getElementById(bodyId);
+        if (!panel || !body) return false;
+        const tEl = titleId ? document.getElementById(titleId) : null;
+        const sEl = subId ? document.getElementById(subId) : null;
+        if (tEl) tEl.textContent = titleTxt;
+        if (sEl) {
+          sEl.textContent = subTxt;
+          sEl.style.display = subTxt ? '' : 'none';
+        }
+        body.innerHTML = isPdf
+          ? `<div class="border rounded-3 overflow-hidden bg-white" style="height:${pdfH};">
+               <iframe src="${escPrev(embedUrl)}" style="width:100%;height:100%;border:0;" title="${escPrev(titleTxt)}"></iframe>
+             </div>`
+          : `<div class="d-flex flex-column align-items-center">
+               <img src="${escPrev(dispUrl)}" data-raw-src="${escPrev(rawUrl)}" referrerpolicy="no-referrer" alt="${escPrev(titleTxt)}" class="img-fluid rounded-3 shadow-sm border" style="max-height:${maxImgH};object-fit:contain;" onerror="if(this.dataset.rawSrc && this.src!==this.dataset.rawSrc){this.src=this.dataset.rawSrc;return;} this.outerHTML='<div class=&quot;p-4 text-muted small&quot;>Gambar tidak dapat dimuat langsung.</div>';">
+             </div>`;
+        panel.classList.remove('d-none');
+        try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (eScroll) {}
+        return true;
+      };
+
+      if (effMode === 'modal' && renderIntoPanel('lmb_modal_inline_viewer_panel', 'lmb_modal_inline_viewer_body', 'lmb_modal_inline_viewer_title', '', '340px', '380px')) {
+        return;
+      }
+      if (effMode === 'pend-detail' && renderIntoPanel('pend_detail_inline_viewer_panel', 'pend_detail_inline_viewer_body', 'pend_detail_inline_viewer_title', '', '380px', '420px')) {
+        return;
+      }
+      if (renderIntoPanel('lmb_inline_viewer_panel', 'lmb_inline_viewer_body', 'lmb_inline_viewer_title', 'lmb_inline_viewer_sub', '520px', '540px')) {
+        return;
+      }
+
+      if (typeof Swal === 'undefined') return;
+      const bodyHtml = isPdf
+        ? `${subTxt ? `<div class="small text-muted mb-2">${escPrev(subTxt)}</div>` : ''}
+           <div class="border rounded-3 overflow-hidden bg-light" style="height:68vh;">
+             <iframe src="${escPrev(embedUrl)}" style="width:100%;height:100%;border:0;" title="${escPrev(titleTxt)}"></iframe>
+           </div>`
+        : `${subTxt ? `<div class="small text-muted mb-2">${escPrev(subTxt)}</div>` : ''}
+           <div class="bg-light rounded-4 p-2 border text-center">
+             <img src="${escPrev(dispUrl)}" data-raw-src="${escPrev(rawUrl)}" referrerpolicy="no-referrer" alt="${escPrev(titleTxt)}" class="img-fluid rounded-3 shadow-sm" style="max-height:70vh;object-fit:contain;" onerror="if(this.dataset.rawSrc && this.src!==this.dataset.rawSrc){this.src=this.dataset.rawSrc;return;} this.outerHTML='<div class=&quot;p-4 text-muted small&quot;>Gambar tidak dapat dimuat langsung.</div>';">
+           </div>`;
+
+      Swal.fire({
+        title: escPrev(titleTxt),
+        html: bodyHtml,
+        width: isPdf ? 780 : 620,
+        showCloseButton: true,
+        confirmButtonText: 'Tutup',
+        confirmButtonColor: '#0d6efd'
+      });
+    }
+
     function renderTabelLembagaBNBA(resetPage) {
       if (resetPage === true) lembagaCurrentPage_ = 1;
       const tbody = document.getElementById('tabelLembagaBNBABody');
       const infoEl = document.getElementById('infoTotalLembagaBNBA');
       const pokBanner = document.getElementById('poktanSummaryBanner');
+      const thSk = document.getElementById('th_lmb_sk_masa');
+      if (thSk) {
+        const fJenisHead = (document.getElementById('filterJenisLembaga')?.value || '').trim();
+        thSk.textContent = isLembagaBpd_(fJenisHead)
+          ? 'SK Bupati & Masa Berakhir (8 Thn)'
+          : (isLembagaBidanDesa_(fJenisHead)
+            ? 'Surat Tugas & Tanggal Pindah'
+            : 'SK (Kades / Bupati BPD) & Masa Berakhir (BPD/PKK 8 Thn, KPM 1 Thn, Lainnya 5 Thn)');
+      }
       if (!tbody) return;
 
       const filtered = getFilteredLembagaBNBA_();
@@ -80212,9 +80969,15 @@
         const stBadge = statusNorm === 'Aktif'
           ? '<span class="badge bg-success">Aktif</span>'
           : '<span class="badge bg-secondary">Tidak Aktif</span>';
-        const fotoUrl = (r[19] && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(r[19]) : (r[19] || '');
+        const fotoRaw = String(r[19] || '').trim();
+        const fotoUrl = (fotoRaw && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(fotoRaw) : fotoRaw;
+        const namaLmbEnc = encodeURIComponent(String(r[4] || 'Pengurus Lembaga').trim());
+        const fotoEnc = encodeURIComponent(fotoRaw);
         const fotoHtml = fotoUrl
-          ? `<img src="${fotoUrl}" data-drive-src="${String(r[19] || '').replace(/"/g, '&quot;')}" referrerpolicy="no-referrer" class="rounded-circle border shadow-sm" style="width:34px;height:34px;object-fit:cover;" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';"><span class="badge bg-light text-secondary border rounded-circle p-2" style="display:none;"><i class="fas fa-user"></i></span>`
+          ? `<div class="d-inline-flex flex-column align-items-center gap-1">
+               <img src="${fotoUrl}" data-drive-src="${String(r[19] || '').replace(/"/g, '&quot;')}" referrerpolicy="no-referrer" class="rounded-circle border shadow-sm" style="width:44px;height:44px;object-fit:cover;cursor:pointer;" title="Klik untuk melihat foto langsung di halaman" onclick="lihatGambarLembagaInline_('${fotoEnc}', '${namaLmbEnc}', 'Foto Pengurus Lembaga', 'image', 'page')" onerror="if(this.dataset.driveSrc && this.src!==this.dataset.driveSrc && !this.dataset.retried){this.dataset.retried='1';this.src=this.dataset.driveSrc;return;} this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';"><span class="badge bg-light text-secondary border rounded-circle p-2" style="display:none;"><i class="fas fa-user"></i></span>
+               <button type="button" class="badge bg-light text-primary border" style="font-size:10px;cursor:pointer;" onclick="lihatGambarLembagaInline_('${fotoEnc}', '${namaLmbEnc}', 'Foto Pengurus Lembaga', 'image', 'page')" title="Tampilkan Foto Pengurus di Halaman"><i class="fas fa-eye me-1"></i>Lihat</button>
+             </div>`
           : `<span class="badge bg-light text-secondary border rounded-circle p-2"><i class="fas fa-user"></i></span>`;
         const tmpL = String(r[14] || '').trim();
         const tglL = String(r[15] || '').trim();
@@ -80237,6 +81000,7 @@
         const rekPemilikLmb = String(r[37] || '').trim();
         const rekNomorLmb = String(r[38] || '').replace(/^'/, '').trim();
         const escCell = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const isBpdRow = isLembagaBpd_(r[1]);
         const isBidanRow = isLembagaBidanDesa_(r[1]);
         const durasiRow = getDurasiTahunLembagaClient_(r[1]);
         const autoOld5 = tglSk ? tambahTahunTanggalISO_(tglSk, 5) : '';
@@ -80245,26 +81009,28 @@
           : (((isLembagaPkk_(r[1]) || isLembagaKpm_(r[1])) && tglSk && (!r[18] || r[18] === autoOld5))
             ? tambahTahunTanggalISO_(tglSk, durasiRow)
             : (String(r[18] || '').trim() || (tglSk ? tambahTahunTanggalISO_(tglSk, durasiRow) : '-')));
+        const skPembEnc = encodeURIComponent(fileSkPemberhentian);
+        const pdfSkEnc = encodeURIComponent(pdfSk);
         const skPemberhentianHtml = (noSkPemberhentian || tglSkPemberhentian || fileSkPemberhentian)
           ? `<div class="mt-1 small text-danger">
-               <span class="fw-semibold">SK Berhenti:</span> ${escCell(noSkPemberhentian || '-')}${tglSkPemberhentian ? ` (${escCell(tglSkPemberhentian)})` : ''}
-               ${fileSkPemberhentian ? `<a href="${escCell(fileSkPemberhentian)}" target="_blank" rel="noopener noreferrer" class="badge bg-danger text-white text-decoration-none ms-1"><i class="fas fa-file-pdf"></i> PDF</a>` : ''}
+               <span class="fw-semibold">${isBpdRow ? 'SK Berhenti (Bupati):' : 'SK Berhenti:'}</span> ${escCell(noSkPemberhentian || '-')}${tglSkPemberhentian ? ` (${escCell(tglSkPemberhentian)})` : ''}
+               ${fileSkPemberhentian ? `<button type="button" class="badge bg-danger text-white border-0 ms-1" style="cursor:pointer;" onclick="lihatGambarLembagaInline_('${skPembEnc}', '${namaLmbEnc}', '${isBpdRow ? 'SK Pemberhentian BPD (Bupati)' : 'SK Pemberhentian'}', 'pdf', 'page')"><i class="fas fa-file-pdf"></i> PDF</button>` : ''}
              </div>`
           : '';
         const tmtHtml = tmtLmb
           ? `<small class="text-primary fw-semibold d-block">TMT: ${escCell(tmtLmb)}</small>`
           : '';
         const skColHtml = isBidanRow
-          ? `<div class="small fw-semibold">${r[11] && r[11] !== '-' ? ('No. Surat: ' + r[11]) : 'Surat Tugas Kepala Puskesmas'}</div>
+          ? `<div class="small fw-semibold">${r[11] && r[11] !== '-' ? ('No. Surat: ' + escCell(r[11])) : 'Surat Tugas Kepala Puskesmas'}</div>
              <small class="text-muted d-block">Tgl Surat: ${tglSk || '-'}</small>
              <small class="${tglPindah ? 'text-danger fw-bold' : 'text-muted'} d-block"><i class="fas fa-exchange-alt me-1"></i>Tgl Pindah: ${tglPindah || '-'}</small>
              <span class="badge bg-info-subtle text-dark border border-info-subtle">Tanpa Akhir Masa Jabatan</span>
-             ${pdfSk ? `<a href="${pdfSk}" target="_blank" class="badge bg-danger text-white text-decoration-none ms-1"><i class="fas fa-file-pdf"></i> Surat Tugas</a>` : ''}`
-          : `<div class="small fw-semibold">${r[11] || '-'}</div>
-             <small class="text-muted d-block">Tgl SK: ${tglSk || '-'}</small>
+             ${pdfSk ? `<button type="button" class="badge bg-danger text-white border-0 ms-1" style="cursor:pointer;" onclick="lihatGambarLembagaInline_('${pdfSkEnc}', '${namaLmbEnc}', 'Surat Tugas Kepala Puskesmas', 'pdf', 'page')"><i class="fas fa-file-pdf"></i> Surat Tugas</button>` : ''}`
+          : `<div class="small fw-semibold">${isBpdRow ? '<span class="badge bg-primary-subtle text-primary border me-1">SK Bupati</span>' : ''}${escCell(r[11] || '-')}</div>
+             <small class="text-muted d-block">${isBpdRow ? 'Tgl SK Bupati' : 'Tgl SK'}: ${tglSk || '-'}</small>
              ${tmtHtml}
              <small class="text-success fw-bold">s.d. ${masaBerakhir || '-'} <span class="badge bg-light text-secondary border">${durasiRow} Thn</span></small>
-             ${pdfSk ? `<a href="${pdfSk}" target="_blank" class="badge bg-danger text-white text-decoration-none ms-1"><i class="fas fa-file-pdf"></i> PDF</a>` : ''}
+             ${pdfSk ? `<button type="button" class="badge bg-danger text-white border-0 ms-1" style="cursor:pointer;" onclick="lihatGambarLembagaInline_('${pdfSkEnc}', '${namaLmbEnc}', '${isBpdRow ? 'SK Bupati BPD' : 'SK Pengurus Lembaga'}', 'pdf', 'page')"><i class="fas fa-file-pdf"></i> ${isBpdRow ? 'SK Bupati' : 'PDF'}</button>` : ''}
              ${skPemberhentianHtml}`;
         const rtStr = String(r[8] || '-').replace(/^'/, '');
         const rwStr = String(r[9] || '-').replace(/^'/, '');
@@ -80281,8 +81047,15 @@
         const jknPendHtml = (jknLmb || pendidikanLmb)
           ? `<small class="text-muted d-block">${[pendidikanLmb ? ('Pendidikan: ' + escCell(pendidikanLmb)) : '', jknLmb ? ('JKN: ' + escCell(jknLmb)) : ''].filter(Boolean).join(' &bull; ')}</small>`
           : '';
+        const fotoEktpEnc = encodeURIComponent(fotoEktpRaw);
+        const isEktpPdf = /\.pdf($|\?)/i.test(fotoEktpRaw) || /^data:application\/pdf/i.test(fotoEktpRaw);
         const ektpHtml = fotoEktpUrl
-          ? `<div class="mt-1"><a href="${escCell(fotoEktpRaw)}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark text-decoration-none"><i class="fas fa-id-card me-1"></i>Foto e-KTP</a></div>`
+          ? (isEktpPdf
+              ? `<div class="mt-1"><button type="button" class="badge bg-info text-dark border-0" style="cursor:pointer;" onclick="lihatGambarLembagaInline_('${fotoEktpEnc}', '${namaLmbEnc}', 'Berkas e-KTP', 'pdf', 'page')"><i class="fas fa-id-card me-1"></i>Lihat e-KTP (PDF)</button></div>`
+              : `<div class="mt-1 d-inline-flex align-items-center gap-2 p-1 rounded border bg-white shadow-sm">
+                   <img src="${escCell(fotoEktpUrl)}" data-drive-src="${escCell(fotoEktpRaw)}" referrerpolicy="no-referrer" alt="Foto e-KTP" class="rounded border" style="width:72px;height:44px;object-fit:cover;cursor:pointer;" title="Klik untuk memperbesar Foto e-KTP langsung di halaman" onclick="lihatGambarLembagaInline_('${fotoEktpEnc}', '${namaLmbEnc}', 'Foto e-KTP', 'image', 'page')" onerror="if(this.dataset.driveSrc && this.src!==this.dataset.driveSrc && !this.dataset.retried){this.dataset.retried='1';this.src=this.dataset.driveSrc;return;} this.style.display='none';">
+                   <button type="button" class="badge bg-info text-dark border-0" style="cursor:pointer;" onclick="lihatGambarLembagaInline_('${fotoEktpEnc}', '${namaLmbEnc}', 'Foto e-KTP', 'image', 'page')" title="Tampilkan Foto e-KTP langsung di halaman"><i class="fas fa-eye me-1"></i>Lihat</button>
+                 </div>`)
           : '';
         const rekHtml = (/^memiliki$/i.test(rekStatusLmb) && (rekBankLmb || rekNomorLmb))
           ? `<div class="mt-1"><span class="badge bg-primary-subtle text-primary border">${escCell(rekBankLmb || 'Rek')}</span> <small class="font-monospace d-block">${escCell(rekNomorLmb || '-')}</small>${rekPemilikLmb ? `<small class="text-muted d-block">a.n. ${escCell(rekPemilikLmb)}</small>` : ''}</div>`
@@ -80398,18 +81171,28 @@
             fEktpPrev.classList.remove('d-none');
             fEktpPrev.style.display = 'block';
           }
+          tutupGambarLembagaInline_('all');
           if (row[34] && document.getElementById('lmb_foto_ektp_info')) {
-            document.getElementById('lmb_foto_ektp_info').innerHTML = `<a href="${row[34]}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark text-decoration-none"><i class="fas fa-id-card me-1"></i> Lihat Foto e-KTP Tersimpan</a>`;
+            const ektpModalEnc = encodeURIComponent(row[34]);
+            const nmModalEnc = encodeURIComponent(row[4] || 'Foto e-KTP');
+            document.getElementById('lmb_foto_ektp_info').innerHTML = `<button type="button" class="badge bg-info text-dark border-0" style="cursor:pointer;" onclick="lihatGambarLembagaInline_('${ektpModalEnc}', '${nmModalEnc}', 'Foto e-KTP Tersimpan', 'image', 'modal')"><i class="fas fa-id-card me-1"></i> Lihat Foto e-KTP Tersimpan</button>`;
           }
           if (row[17] && document.getElementById('lmb_pdf_sk_info')) {
-            const lblPdfBtn = isLembagaBidanDesa_(jenisRowVal) ? 'Lihat Surat Tugas Tersimpan' : 'Lihat PDF SK Tersimpan';
-            document.getElementById('lmb_pdf_sk_info').innerHTML = `<a href="${row[17]}" target="_blank" class="badge bg-danger text-decoration-none"><i class="fas fa-file-pdf me-1"></i> ${lblPdfBtn}</a>`;
+            const lblPdfBtn = isLembagaBidanDesa_(jenisRowVal)
+              ? 'Lihat Surat Tugas Tersimpan'
+              : (isLembagaBpd_(jenisRowVal) ? 'Lihat PDF SK Bupati Tersimpan' : 'Lihat PDF SK Tersimpan');
+            const pdfModalEnc = encodeURIComponent(row[17]);
+            const nmModalEnc = encodeURIComponent(row[4] || 'Berkas SK');
+            document.getElementById('lmb_pdf_sk_info').innerHTML = `<button type="button" class="badge bg-danger text-white border-0" style="cursor:pointer;" onclick="lihatGambarLembagaInline_('${pdfModalEnc}', '${nmModalEnc}', '${lblPdfBtn}', 'pdf', 'modal')"><i class="fas fa-file-pdf me-1"></i> ${lblPdfBtn}</button>`;
           }
           if (row[28] && document.getElementById('lmb_file_sk_pemberhentian_info')) {
-            document.getElementById('lmb_file_sk_pemberhentian_info').innerHTML = `<a href="${row[28]}" target="_blank" rel="noopener noreferrer" class="badge bg-danger text-decoration-none"><i class="fas fa-file-pdf me-1"></i> Lihat PDF SK Pemberhentian Tersimpan</a>`;
+            const pembModalEnc = encodeURIComponent(row[28]);
+            const nmModalEnc = encodeURIComponent(row[4] || 'SK Pemberhentian');
+            document.getElementById('lmb_file_sk_pemberhentian_info').innerHTML = `<button type="button" class="badge bg-danger text-white border-0" style="cursor:pointer;" onclick="lihatGambarLembagaInline_('${pembModalEnc}', '${nmModalEnc}', '${isLembagaBpd_(jenisRowVal) ? 'PDF SK Pemberhentian (Bupati)' : 'PDF SK Pemberhentian'}', 'pdf', 'modal')"><i class="fas fa-file-pdf me-1"></i> Lihat PDF SK Pemberhentian Tersimpan</button>`;
           }
         }
       } else {
+        tutupGambarLembagaInline_('all');
         if (titleEl) titleEl.innerHTML = '<i class="fas fa-address-card me-2"></i>Input Pengurus / Anggota Lembaga (By Name By Address)';
         if (document.getElementById('lmb_status')) document.getElementById('lmb_status').value = 'Aktif';
         const activeFilter = document.getElementById('filterJenisLembaga')?.value;
@@ -80640,6 +81423,12 @@
 
       if (elJudul) elJudul.innerText = fJenis ? ('DATA PENGURUS / ANGGOTA ' + fJenis.toUpperCase()) : 'DATA LEMBAGA KEMASYARAKATAN DESA (BY NAME BY ADDRESS)';
       if (elSub) elSub.innerText = 'Filter Status: ' + (fStatus || 'Semua Status') + ' | Total: ' + rows.length + ' Orang';
+      const elThSkPrint = document.getElementById('lmb_print_th_sk');
+      if (elThSkPrint) {
+        elThSkPrint.innerText = isLembagaBpd_(fJenis)
+          ? 'SK Bupati & Tgl'
+          : (isLembagaBidanDesa_(fJenis) ? 'Surat Tugas & Tgl' : 'SK (Kades / Bupati BPD) & Tgl');
+      }
       if (elTgl) elTgl.innerText = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
       if (elKades && cfg.nama_kades) elKades.innerText = cfg.nama_kades;
       if (elSekdes && cfg.nama_sekdes) elSekdes.innerText = cfg.nama_sekdes;
@@ -80675,6 +81464,9 @@
           const rekPdfInfo = (/^memiliki$/i.test(String(r[35] || '').trim()) && (r[36] || rekNumPdf))
             ? `<br><small>Rek: ${escPdfLmb(r[36] || '')} ${escPdfLmb(rekNumPdf)}${r[37] ? (' a.n. ' + escPdfLmb(r[37])) : ''}</small>`
             : (r[35] ? `<br><small>Rek: ${escPdfLmb(r[35])}</small>` : '');
+          const isBpdPr = isLembagaBpd_(r[1]);
+          const skNoDispPr = isBpdPr ? ('<b>SK Bupati:</b> ' + escPdfLmb(r[11] || '-')) : escPdfLmb(r[11] || '-');
+          const tglSkLabelPr = isBpdPr ? 'Tgl SK Bupati' : 'Tgl';
           const ektpPdfBadge = r[34] ? `<br><small>[e-KTP Ada]</small>` : '';
           return `<tr>
             <td style="text-align:center;">${i + 1}</td>
@@ -80685,7 +81477,7 @@
             <td>${ttl}${ibuPdfInfo}${pendJknPdfInfo}</td>
             <td>${r[6] || '-'}</td>
             <td>${r[7] || '-'}<br>RT ${rtStr} / RW ${rwStr}${poktanPdfInfo}</td>
-            <td>${r[11] || '-'}<br><small>Tgl: ${tglSk || '-'}</small>${tmtPdfInfo}${skPembPdfInfo}</td>
+            <td>${skNoDispPr}<br><small>${tglSkLabelPr}: ${tglSk || '-'}</small>${tmtPdfInfo}${skPembPdfInfo}</td>
             <td style="text-align:center;"><b>${masa}</b></td>
             <td>${String(r[10] || '-').replace(/^'/, '')}${emailPdfInfo}${rekPdfInfo}</td>
             <td style="text-align:center;"><b>${normalisasiStatusAktif_(r[12])}</b></td>
@@ -80728,10 +81520,14 @@
         Swal.fire('Perhatian', 'Data lembaga BNBA sesuai filter masih kosong.', 'warning');
         return;
       }
+      const fJenisXls = (document.getElementById('filterJenisLembaga')?.value || '').trim();
+      const skColHeaderXls = isLembagaBpd_(fJenisXls)
+        ? 'No. SK Bupati'
+        : (isLembagaBidanDesa_(fJenisXls) ? 'No. Surat Tugas' : 'No. SK (Kepala Desa / Bupati BPD)');
       const headers = [
         'No', 'Jenis Lembaga', 'Unit / Wilayah', 'NIK', 'Nama Lengkap', 'Nama Ibu Kandung', 'Jenis Kelamin',
         'Tempat Lahir', 'Tanggal Lahir', 'Jabatan', 'Alamat / Dusun', 'RT', 'RW',
-        'No. SK Kepala Desa', 'Tanggal SK', 'TMT', 'Masa Berakhir Jabatan (BPD/PKK 8 Thn, KPM 1 Thn, Lainnya 5 Thn)', 'Tanggal Pindah (Bidan)', 'Link PDF SK',
+        skColHeaderXls, 'Tanggal SK', 'TMT', 'Masa Berakhir Jabatan (BPD/PKK 8 Thn, KPM 1 Thn, Lainnya 5 Thn)', 'Tanggal Pindah (Bidan)', 'Link PDF SK',
         'No. SK Pemberhentian', 'Tanggal SK Pemberhentian', 'Link File SK Pemberhentian',
         'No. HP', 'Email', 'Kepemilikan JKN', 'Pendidikan',
         'Link Foto e-KTP', 'Kepemilikan Rekening Bank', 'Nama Bank / E-Wallet', 'Nama Pemilik Rekening', 'Nomor Rekening',
@@ -81369,7 +82165,8 @@
         prevEl.style.display = 'block';
       }
       if (infoEl) {
-        infoEl.innerHTML = `<a href="${escHtmlPend_(url)}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark text-decoration-none"><i class="fas fa-image me-1"></i> Foto Sekolah ${idx} Tersimpan</a>`;
+        const fUrlPendEnc = encodeURIComponent(url);
+        infoEl.innerHTML = `<button type="button" class="badge bg-info text-dark border-0" style="cursor:pointer;" onclick="lihatGambarLembagaInline_('${fUrlPendEnc}', 'Foto Sekolah ${idx}', 'Lembaga Pendidikan', 'image', 'pend-detail')"><i class="fas fa-image me-1"></i> Lihat Foto Sekolah ${idx} Tersimpan</button>`;
       }
     }
 
@@ -81729,10 +82526,20 @@
       const f2DetRaw = String(r[34] || '').trim();
       const f1DetUrl = (f1DetRaw && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(f1DetRaw) : f1DetRaw;
       const f2DetUrl = (f2DetRaw && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(f2DetRaw) : f2DetRaw;
+      const nmPendEnc = encodeURIComponent(String(r[3] || 'Lembaga Pendidikan'));
+      const f1PendEnc = encodeURIComponent(f1DetRaw);
+      const f2PendEnc = encodeURIComponent(f2DetRaw);
       const fotoGalleryDetHtml = (f1DetUrl || f2DetUrl)
         ? `<div class="row g-2 mb-3">
-            ${f1DetUrl ? `<div class="col-md-6"><div class="border rounded-3 p-2 bg-light text-center"><div class="small fw-bold text-secondary mb-1">Foto Sekolah 1</div><a href="${escHtmlPend_(f1DetRaw)}" target="_blank" rel="noopener noreferrer"><img src="${escHtmlPend_(f1DetUrl)}" referrerpolicy="no-referrer" alt="Foto Sekolah 1" class="img-fluid rounded shadow-sm" style="max-height:170px;object-fit:cover;"></a></div></div>` : ''}
-            ${f2DetUrl ? `<div class="col-md-6"><div class="border rounded-3 p-2 bg-light text-center"><div class="small fw-bold text-secondary mb-1">Foto Sekolah 2</div><a href="${escHtmlPend_(f2DetRaw)}" target="_blank" rel="noopener noreferrer"><img src="${escHtmlPend_(f2DetUrl)}" referrerpolicy="no-referrer" alt="Foto Sekolah 2" class="img-fluid rounded shadow-sm" style="max-height:170px;object-fit:cover;"></a></div></div>` : ''}
+            ${f1DetUrl ? `<div class="col-md-6"><div class="border rounded-3 p-2 bg-light text-center"><div class="small fw-bold text-secondary mb-1">Foto Sekolah 1</div><img src="${escHtmlPend_(f1DetUrl)}" referrerpolicy="no-referrer" alt="Foto Sekolah 1" class="img-fluid rounded shadow-sm" style="max-height:170px;object-fit:cover;cursor:pointer;" onclick="lihatGambarLembagaInline_('${f1PendEnc}', '${nmPendEnc}', 'Foto Sekolah 1', 'image', 'pend-detail')"></div></div>` : ''}
+            ${f2DetUrl ? `<div class="col-md-6"><div class="border rounded-3 p-2 bg-light text-center"><div class="small fw-bold text-secondary mb-1">Foto Sekolah 2</div><img src="${escHtmlPend_(f2DetUrl)}" referrerpolicy="no-referrer" alt="Foto Sekolah 2" class="img-fluid rounded shadow-sm" style="max-height:170px;object-fit:cover;cursor:pointer;" onclick="lihatGambarLembagaInline_('${f2PendEnc}', '${nmPendEnc}', 'Foto Sekolah 2', 'image', 'pend-detail')"></div></div>` : ''}
+          </div>
+          <div id="pend_detail_inline_viewer_panel" class="card border-info shadow-sm rounded-3 mb-3 d-none">
+            <div class="card-header bg-info-subtle py-1 px-3 d-flex justify-content-between align-items-center">
+              <span class="small fw-bold text-dark" id="pend_detail_inline_viewer_title">Pratinjau Foto Sekolah</span>
+              <button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="if(typeof tutupGambarLembagaInline_==='function') tutupGambarLembagaInline_('pend-detail');"><i class="fas fa-times me-1"></i>Tutup</button>
+            </div>
+            <div class="card-body p-2 bg-light text-center" id="pend_detail_inline_viewer_body"></div>
           </div>`
         : '';
 
@@ -81999,6 +82806,8 @@
     window.handleUploadEktpPerangkatPdf_ = handleUploadEktpPerangkatPdf_;
     window.handleUploadKkPerangkatPdf_ = handleUploadKkPerangkatPdf_;
     window.isLembagaBiodataLengkap_ = isLembagaBiodataLengkap_;
+    window.lihatGambarLembagaInline_ = lihatGambarLembagaInline_;
+    window.tutupGambarLembagaInline_ = tutupGambarLembagaInline_;
     window.__MODUL_DESA_CHUNKS__ = window.__MODUL_DESA_CHUNKS__ || {};
     window.__MODUL_DESA_CHUNKS__.b6_done = true;
 //# sourceURL=JsModulDesa.html
@@ -82016,9 +82825,9 @@
         icon: 'fa-users',
         color: '#1d4ed8',
         desc: 'Daftar pengurus & anggota BPD (tersinkron otomatis dari Data Lembaga BNBA + catatan SK tambahan).',
-        cols: ['No', 'Nama Lengkap & NIK', 'L/P', 'Tempat, Tgl Lahir', 'Jabatan BPD', 'Alamat', 'No. SK & Tgl Pengangkatan', 'Masa Bakti / Status', 'Lampiran', 'Aksi'],
-        lblTanggal: 'Tanggal SK / Pencatatan',
-        lblNomor: 'Nomor SK Pengangkatan',
+        cols: ['No', 'Nama Lengkap & NIK', 'L/P', 'Tempat, Tgl Lahir', 'Jabatan BPD', 'Alamat', 'No. SK Bupati & Tgl Pengangkatan', 'Masa Bakti / Status', 'Lampiran', 'Aksi'],
+        lblTanggal: 'Tanggal SK Bupati / Pencatatan',
+        lblNomor: 'Nomor SK Bupati',
         lblPihak: 'Pendidikan / Agama',
         lblJudul: 'Nama Anggota BPD',
         lblUraian: 'Keterangan / SK Pemberhentian',
@@ -82284,7 +83093,7 @@
           masaBerakhir: r[18] || '-',
           status: r[12] || 'Aktif',
           fileUrl: r[17] || '',
-          fileName: r[17] ? 'SK BPD (PDF)' : ''
+          fileName: r[17] ? 'SK Bupati BPD (PDF)' : ''
         };
       });
       mapped.sort(function(a, b) {
@@ -82425,10 +83234,70 @@
       return list;
     }
 
+    function bpdTutupMediaInline_(targetMode) {
+      var mode = targetMode || 'page';
+      var panelId = (mode === 'modal') ? 'bpd_modal_inline_viewer_panel' : 'bpd_inline_viewer_panel';
+      var bodyId = (mode === 'modal') ? 'bpd_modal_inline_viewer_body' : 'bpd_inline_viewer_body';
+      var panel = document.getElementById(panelId);
+      var body = document.getElementById(bodyId);
+      if (body) body.innerHTML = '';
+      if (panel) panel.classList.add('d-none');
+    }
+
+    function bpdLihatMediaInline_(encUrl, encTitle, encSub, mediaType, targetMode) {
+      var rawUrl = '';
+      var titleTxt = 'Pratinjau Lampiran BPD';
+      var subTxt = '';
+      try { rawUrl = decodeURIComponent(String(encUrl || '')); } catch (e) { rawUrl = String(encUrl || ''); }
+      try { titleTxt = decodeURIComponent(String(encTitle || '')) || titleTxt; } catch (e) {}
+      try { subTxt = decodeURIComponent(String(encSub || '')); } catch (e) {}
+      rawUrl = String(rawUrl || '').trim();
+      if (!rawUrl || rawUrl === '-') return;
+      if (/^(?:javascript|vbscript|data:text\/html|data:image\/svg)/i.test(rawUrl)) return;
+
+      var hintStr = (titleTxt + ' ' + subTxt).toLowerCase();
+      var isPdf = mediaType === 'pdf'
+        || /\.pdf($|\?)/i.test(rawUrl)
+        || /^data:application\/pdf/i.test(rawUrl)
+        || (mediaType !== 'image' && /\/file\.php\?id=/i.test(rawUrl) && /\b(pdf|sk\b|sk\s+bupati)\b/i.test(hintStr));
+      var dispUrl = (!isPdf && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(rawUrl) : rawUrl;
+      var embedUrl = rawUrl;
+      var mDrive = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (isPdf && mDrive && mDrive[1] && /^https?:\/\/(drive|docs)\.google\.com/i.test(rawUrl)) {
+        embedUrl = 'https://drive.google.com/file/d/' + mDrive[1] + '/preview';
+      }
+
+      var useModal = (targetMode === 'modal') || (!targetMode && document.getElementById('modalFormBukuBpd')?.classList.contains('show'));
+      var panel = document.getElementById(useModal ? 'bpd_modal_inline_viewer_panel' : 'bpd_inline_viewer_panel');
+      var body = document.getElementById(useModal ? 'bpd_modal_inline_viewer_body' : 'bpd_inline_viewer_body');
+      var tEl = document.getElementById(useModal ? 'bpd_modal_inline_viewer_title' : 'bpd_inline_viewer_title');
+      var sEl = document.getElementById(useModal ? '' : 'bpd_inline_viewer_sub');
+      if (panel && body) {
+        if (tEl) tEl.textContent = titleTxt;
+        if (sEl) {
+          sEl.textContent = subTxt;
+          sEl.style.display = subTxt ? '' : 'none';
+        }
+        body.innerHTML = isPdf
+          ? '<div class="border rounded-3 overflow-hidden bg-white" style="height:' + (useModal ? '380px' : '520px') + ';"><iframe src="' + escBpd_(embedUrl) + '" style="width:100%;height:100%;border:0;" title="' + escBpd_(titleTxt) + '"></iframe></div>'
+          : '<img src="' + escBpd_(dispUrl) + '" data-raw-src="' + escBpd_(rawUrl) + '" referrerpolicy="no-referrer" alt="' + escBpd_(titleTxt) + '" class="img-fluid rounded-3 shadow-sm border" style="max-height:' + (useModal ? '320px' : '480px') + ';object-fit:contain;" onerror="if(this.dataset.rawSrc && this.src!==this.dataset.rawSrc){this.src=this.dataset.rawSrc;return;} this.outerHTML=\'<div class=\\\"p-4 text-muted small\\\">Gambar tidak dapat dimuat langsung.</div>\';">';
+        panel.classList.remove('d-none');
+        try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (eS) {}
+        return;
+      }
+      if (typeof window.lihatGambarLembagaInline_ === 'function') {
+        window.lihatGambarLembagaInline_(encodeURIComponent(rawUrl), encodeURIComponent(titleTxt), encodeURIComponent(subTxt), isPdf ? 'pdf' : 'image');
+      }
+    }
+
     function renderCellsForRowBpd_(sch, r, displayNo, isPrint) {
       var det = parseDetailBpd_(r.detailJson);
+      var fUrlEnc = encodeURIComponent(String(r.fileUrl || ''));
+      var fTitEnc = encodeURIComponent(String(r.judulPerihal || r.nama || 'Lampiran BPD'));
+      var fSubEnc = encodeURIComponent(String(r.fileName || sch.title || 'Lampiran'));
+      var fMediaType = /\.pdf($|\?)/i.test(String(r.fileUrl || '')) || /\.pdf$/i.test(String(r.fileName || '')) || /^data:application\/pdf/i.test(String(r.fileUrl || '')) ? 'pdf' : '';
       var fileBadge = r.fileUrl
-        ? (isPrint ? escBpd_(r.fileName || 'Ada') : ('<a href="' + escBpd_(r.fileUrl) + '" target="_blank" rel="noopener noreferrer" class="badge bg-info-subtle text-dark border text-decoration-none"><i class="fas fa-paperclip me-1"></i>Lihat</a>'))
+        ? (isPrint ? escBpd_(r.fileName || 'Ada') : ('<button type="button" class="badge bg-info-subtle text-dark border" style="cursor:pointer;" onclick="bpdLihatMediaInline_(\'' + fUrlEnc + '\', \'' + fTitEnc + '\', \'' + fSubEnc + '\', \'' + fMediaType + '\', \'page\')"><i class="fas fa-paperclip me-1"></i>Lihat</button>'))
         : '-';
       var idSafe = String(r.id || '').replace(/'/g, "\\'");
       var actBtns = isPrint ? '' : (
@@ -82440,7 +83309,7 @@
 
       if (sch.key === 'DATA_ANGGOTA') {
         var fAngBadge = r.fileUrl
-          ? (isPrint ? escBpd_(r.fileName || 'SK') : ('<a href="' + escBpd_(r.fileUrl) + '" target="_blank" rel="noopener noreferrer" class="badge bg-danger text-white text-decoration-none"><i class="fas fa-file-pdf me-1"></i>SK</a>'))
+          ? (isPrint ? escBpd_(r.fileName || 'SK Bupati') : ('<button type="button" class="badge bg-danger text-white border-0" style="cursor:pointer;" onclick="bpdLihatMediaInline_(\'' + encodeURIComponent(String(r.fileUrl)) + '\', \'' + encodeURIComponent(String(r.nama || 'Anggota BPD')) + '\', \'' + encodeURIComponent('SK Bupati BPD') + '\', \'pdf\', \'page\')"><i class="fas fa-file-pdf me-1"></i>SK Bupati</button>'))
           : '-';
         var angAksi = isPrint ? '' : (r.__fromLembaga
           ? '<td class="text-center"><span class="badge bg-primary-subtle text-primary border" title="Dikelola via Pemerintahan -> Lembaga BNBA">Sinkron BNBA</span></td>'
@@ -82448,6 +83317,7 @@
             + '<button type="button" class="btn btn-sm btn-outline-primary rounded-circle p-0 me-1" style="width:26px;height:26px;" onclick="bukaModalBukuBpd_(\'' + idSafe + '\')" title="Edit"><i class="fas fa-pen fa-xs"></i></button>'
             + '<button type="button" class="btn btn-sm btn-outline-danger rounded-circle p-0" style="width:26px;height:26px;" onclick="hapusBukuBpdUI_(\'' + idSafe + '\')" title="Hapus"><i class="fas fa-trash fa-xs"></i></button>'
             + '</td>'));
+        var skPrefix = isPrint ? 'SK Bupati: ' : '<span class="badge bg-primary-subtle text-primary border me-1">SK Bupati</span>';
         return '<tr>'
           + '<td class="text-center">' + displayNo + '</td>'
           + '<td><b>' + escBpd_(r.nama) + '</b><br><small class="font-monospace text-muted">NIK: ' + escBpd_(r.nik) + '</small></td>'
@@ -82455,7 +83325,7 @@
           + '<td>' + escBpd_(r.ttl) + '</td>'
           + '<td><span class="badge bg-primary-subtle text-primary border border-primary-subtle">' + escBpd_(r.jabatan) + '</span></td>'
           + '<td>' + escBpd_(r.alamat) + '</td>'
-          + '<td>' + escBpd_(r.noSk) + '<br><small>Tgl: ' + escBpd_(r.tglSk) + '</small></td>'
+          + '<td>' + skPrefix + escBpd_(r.noSk) + '<br><small>Tgl SK Bupati: ' + escBpd_(r.tglSk) + '</small></td>'
           + '<td class="text-center">s.d. ' + escBpd_(r.masaBerakhir) + '<br><small>' + escBpd_(r.status) + '</small></td>'
           + '<td class="text-center">' + fAngBadge + '</td>'
           + angAksi + '</tr>';
@@ -82478,12 +83348,17 @@
       if (sch.key === 'TAMU') {
         var tamuMediaHtml = '-';
         if (r.fileUrl) {
+          var tamuImgDisp = (typeof getDirectImageUrl === 'function') ? getDirectImageUrl(r.fileUrl) : r.fileUrl;
+          var tamuIsPdf = /\.pdf($|\?)/i.test(r.fileUrl) || /\.pdf$/i.test(r.fileName || '') || /^data:application\/pdf/i.test(r.fileUrl);
           if (isPrint) {
             tamuMediaHtml = escBpd_(r.fileName || 'Foto Terlampir');
-          } else if (/^data:image\//i.test(r.fileUrl)) {
-            tamuMediaHtml = '<a href="' + escBpd_(r.fileUrl) + '" target="_blank" rel="noopener noreferrer" title="Lihat Foto Tamu"><img src="' + escBpd_(r.fileUrl) + '" alt="Foto Tamu" style="width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;"></a>';
+          } else if (!tamuIsPdf) {
+            tamuMediaHtml = '<div class="d-inline-flex flex-column align-items-center gap-1">'
+              + '<img src="' + escBpd_(tamuImgDisp) + '" referrerpolicy="no-referrer" alt="Foto Tamu" style="width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;cursor:pointer;" onclick="bpdLihatMediaInline_(\'' + fUrlEnc + '\', \'' + fTitEnc + '\', \'Foto Tamu BPD\', \'image\', \'page\')">'
+              + '<button type="button" class="badge bg-primary-subtle text-primary border" style="font-size:10px;cursor:pointer;" onclick="bpdLihatMediaInline_(\'' + fUrlEnc + '\', \'' + fTitEnc + '\', \'Foto Tamu BPD\', \'image\', \'page\')"><i class="fas fa-eye me-1"></i>Lihat</button>'
+              + '</div>';
           } else {
-            tamuMediaHtml = '<a href="' + escBpd_(r.fileUrl) + '" target="_blank" rel="noopener noreferrer" class="badge bg-primary-subtle text-primary border text-decoration-none"><i class="fas fa-camera me-1"></i>Foto</a>';
+            tamuMediaHtml = '<button type="button" class="badge bg-primary-subtle text-primary border" style="cursor:pointer;" onclick="bpdLihatMediaInline_(\'' + fUrlEnc + '\', \'' + fTitEnc + '\', \'Foto / Lampiran Tamu BPD\', \'pdf\', \'page\')"><i class="fas fa-file-pdf me-1"></i>Lihat</button>';
           }
         }
         return '<tr><td class="text-center">' + displayNo + '</td><td>' + escBpd_(r.tanggal) + '</td><td><b>' + escBpd_(r.judulPerihal || '-') + '</b>' + (r.nomorSurat ? ('<br><small>' + escBpd_(r.nomorSurat) + '</small>') : '') + '</td><td>' + escBpd_(r.pihakTerkait || '-') + '</td><td>' + escBpd_(r.uraian || '-') + '</td><td>' + escBpd_(det.diterimaOleh || '-') + '</td><td>' + escBpd_(r.petugas || '-') + '</td><td class="text-center">' + tamuMediaHtml + '</td>' + actBtns + '</tr>';
@@ -82605,6 +83480,8 @@
     }
 
     function pilihTabBukuBpd_(bookKey) {
+      bpdTutupMediaInline_('page');
+      if (typeof window.tutupGambarLembagaInline_ === 'function') window.tutupGambarLembagaInline_('page');
       bpdState_.activeBook = bookKey || 'AGENDA_MASUK';
       bpdState_.currentPage = 1;
       renderTabsBukuBpd_();
@@ -82819,6 +83696,7 @@
       });
       var fInp = document.getElementById('bpd_f_file_input');
       if (fInp) fInp.value = '';
+      bpdTutupMediaInline_('modal');
       var fStat = document.getElementById('bpd_f_file_status');
       if (fStat) fStat.innerHTML = 'Belum ada lampiran dipilih.';
 
@@ -82845,7 +83723,10 @@
         document.getElementById('bpd_f_file_url').value = rowEdit.fileUrl || '';
         document.getElementById('bpd_f_file_name').value = rowEdit.fileName || '';
         if (fStat && rowEdit.fileUrl) {
-          fStat.innerHTML = '<a href="' + escBpd_(rowEdit.fileUrl) + '" target="_blank" class="text-primary fw-semibold">' + escBpd_(rowEdit.fileName || 'Lihat Lampiran Tersimpan') + '</a>';
+          var mUrlEnc = encodeURIComponent(rowEdit.fileUrl);
+          var mTitEnc = encodeURIComponent(rowEdit.judulPerihal || rowEdit.fileName || 'Lampiran BPD');
+          var mType = (/\.pdf($|\?)/i.test(rowEdit.fileUrl) || /\.pdf$/i.test(rowEdit.fileName || '') || /^data:application\/pdf/i.test(rowEdit.fileUrl)) ? 'pdf' : '';
+          fStat.innerHTML = '<button type="button" class="badge bg-info text-dark border-0" style="cursor:pointer;" onclick="bpdLihatMediaInline_(\'' + mUrlEnc + '\', \'' + mTitEnc + '\', \'' + encodeURIComponent(sch.title) + '\', \'' + mType + '\', \'modal\')"><i class="fas fa-eye me-1"></i>' + escBpd_(rowEdit.fileName || 'Lihat Lampiran Tersimpan') + '</button>';
         }
         renderDynamicExtraFieldsBpd_(sch, parseDetailBpd_(rowEdit.detailJson));
       } else {
@@ -83186,6 +84067,8 @@
     window.hapusBukuBpdUI_ = hapusBukuBpdUI_;
     window.cetakBukuBpdPDF_ = cetakBukuBpdPDF_;
     window.exportBukuBpdExcel_ = exportBukuBpdExcel_;
+    window.bpdLihatMediaInline_ = bpdLihatMediaInline_;
+    window.bpdTutupMediaInline_ = bpdTutupMediaInline_;
   })();
 </script>
 

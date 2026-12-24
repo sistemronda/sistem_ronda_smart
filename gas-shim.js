@@ -188,6 +188,7 @@
       infografis: 'infografis-module', dashboard: 'infografis-module',
       menu: 'dashboard-page',
       sitasya: 'sitasya-module', posyandu: 'sitasya-module',
+      sidak: 'sidak-module', pkk: 'sidak-module',
       user: 'manajemen-user-module', verifikasi: 'manajemen-user-module',
       profil: 'profil-user-module', akun: 'profil-user-module',
       warga: 'warga-module', portalwarga: 'warga-module',
@@ -199,6 +200,7 @@
       petaumkm: 'umkm-module', 'peta-umkm': 'umkm-module',
       pengelolaanpasar: 'pasar-module', 'pengelolaan-pasar': 'pasar-module', sipade: 'pasar-module', 'bku-pad': 'pasar-module',
       adminduk: 'layanan-adminduk-module', 'layanan-adminduk': 'layanan-adminduk-module', layananadminduk: 'layanan-adminduk-module', 'detail-persyaratan': 'layanan-adminduk-module',
+      'layanan-surat': 'layanan-surat-module', layanansurat: 'layanan-surat-module',
       kesejahteraan: 'kesejahteraan-module', disabilitas: 'kesejahteraan-module', rutilahu: 'kesejahteraan-module',
       peta: 'peta-desa-module', petadesa: 'peta-desa-module', 'peta-desa': 'peta-desa-module', 'peta-batas': 'peta-desa-module',
       bpd: 'buku-bpd-module', bukubpd: 'buku-bpd-module', 'buku-bpd': 'buku-bpd-module'
@@ -206,9 +208,9 @@
     var directModules = [
       'dashboard-page', 'infografis-module', 'register-module', 'register-nikah-module',
       'buku-module', 'pemerintahan-module', 'buku-bpd-module', 'peta-desa-module', 'pertanahan-module', 'dokumentasi-module',
-      'hukum-module', 'aspirasi-module', 'sitasya-module', 'berita-galeri-module',
+      'hukum-module', 'aspirasi-module', 'sitasya-module', 'sidak-module', 'berita-galeri-module',
       'manajemen-user-module', 'profil-user-module', 'setting-module', 'warga-module',
-      'layanan-adminduk-module', 'absensi-module', 'umkm-module', 'pasar-module', 'kesejahteraan-module'
+      'layanan-surat-module', 'layanan-adminduk-module', 'absensi-module', 'umkm-module', 'pasar-module', 'kesejahteraan-module'
     ];
     var sp = new URLSearchParams(window.location.search || '');
     var rawPage = String(sp.get('page') || '').toLowerCase().trim();
