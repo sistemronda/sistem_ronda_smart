@@ -250,6 +250,13 @@
           try {
             localStorage.setItem('websiteSettingCache', JSON.stringify(data.initialWebsiteSetting));
           } catch (e) {}
+          try {
+            if (typeof window.terapkanSettingWebsite === 'function') {
+              window.terapkanSettingWebsite(data.initialWebsiteSetting);
+            } else if (typeof window.terapkanGambarHalamanAwalSetting_ === 'function') {
+              window.terapkanGambarHalamanAwalSetting_(data.initialWebsiteSetting);
+            }
+          } catch (eInitSet) {}
         }
         if (data.initialLoginVideo) {
           window.__INITIAL_LOGIN_VIDEO__ = data.initialLoginVideo;
