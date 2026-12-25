@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261226004009"></script>
-  <script src="./gas-shim.js?v=20261226004009"></script>
+  <script src="./config.js?v=20261226010652"></script>
+  <script src="./gas-shim.js?v=20261226010652"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -21739,7 +21739,7 @@
                   </select>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-md-6" id="boxKelainanFisik">
                   <label class="small fw-bold text-dark">Kelainan Fisik</label>
                   <select id="p_kelainanFisik" class="form-select form-select-sm" onchange="cekKebutuhanKelainanFisik()">
                     <option value="0">0 - -</option>
@@ -21747,9 +21747,24 @@
                     <option value="2">2 - Ada</option>
                   </select>
                 </div>
-                <div class="col-md-4" id="boxPenyandangCacat" style="display: none;">
-                  <label class="small fw-bold text-dark">Penyandang Cacat <span class="text-danger">*</span></label>
-                  <select id="p_cacat" class="form-select form-select-sm" onchange="cekKebutuhanKelainanFisik()" disabled>
+                <div class="col-md-4" id="boxKetKelainanFisik" style="display: none;">
+                  <label class="small fw-bold text-danger"><i class="fas fa-exclamation-circle me-1"></i>Jenis Kelainan Fisik</label>
+                  <input type="text" id="p_ketKelainanFisik" list="listJenisKelainanFisik" class="form-control form-control-sm border-danger" placeholder="Pilih atau ketik jenis kelainan fisik...">
+                  <datalist id="listJenisKelainanFisik">
+                    <option value="Tangan Kiri/Kanan Buntung (Amputasi)">
+                    <option value="Kaki Kiri/Kanan Buntung (Amputasi)">
+                    <option value="Kaki Layu / Pincang">
+                    <option value="Tangan Layu / Lumpuh">
+                    <option value="Bibir Sumbing / Langit-langit Terbelah">
+                    <option value="Jari Tangan / Kaki Tidak Lengkap">
+                    <option value="Tulang Belakang Bengkok (Skoliosis / Kifosis)">
+                    <option value="Kaki Pengkor (CTEV)">
+                    <option value="Kelainan Fisik Bawaan Lainnya">
+                  </datalist>
+                </div>
+                <div class="col-md-6" id="boxPenyandangCacat">
+                  <label class="small fw-bold text-dark">Penyandang Disabilitas</label>
+                  <select id="p_cacat" class="form-select form-select-sm">
                     <option value="0">0 - Tidak</option>
                     <option value="1">1 - Fisik</option>
                     <option value="2">2 - Netra/Buta</option>
@@ -21758,10 +21773,6 @@
                     <option value="5">5 - Fisik dan Mental</option>
                     <option value="6">6 - Lainnya</option>
                   </select>
-                </div>
-                <div class="col-md-4" id="boxKetKelainanFisik" style="display: none;">
-                  <label class="small fw-bold text-danger"><i class="fas fa-exclamation-circle me-1"></i>Rincian / Keterangan Kelainan Fisik</label>
-                  <input type="text" id="p_ketKelainanFisik" class="form-control form-control-sm border-danger" placeholder="Contoh: Tangan Kiri Buntung, Kaki Layu, dsb.">
                 </div>
 
                 <div class="col-md-6">
@@ -40610,10 +40621,10 @@
           title: 'Kependudukan, Kartu Keluarga (KK), Mutasi & Laporan Statistik',
           badge: 'Kependudukan',
           moduleTarget: 'buku-module',
-          keywords: 'penduduk buku induk kk kartu keluarga pisah kk kelahiran datang pindah meninggal statistik',
+          keywords: 'penduduk buku induk kk kartu keluarga pisah kk kelahiran datang pindah meninggal statistik kelainan fisik disabilitas',
           steps: [
             '<b>Buku Administrasi -&gt; Tab Penduduk</b>: Kelola 9 tampilan standar Kemendagri: <code>Buku Induk</code> (50+ kolom), <code>Database KK</code>, <code>Kelahiran (F-2.01)</code>, <code>Datang</code>, <code>Penduduk Sementara</code>, <code>Meninggal</code>, <code>Pindah (F-1.03)</code>, <code>Laporan Statistik Cetak/PDF</code>, dan <code>Laporan Mutasi Bulanan</code>.',
-            '<b>Aksi Cepat Penduduk &amp; KK</b>: Gunakan <b>+ Input Header KK</b>, <b>Pisah KK</b>, <b>Tambah Penduduk</b>, <b>Upload Database Penduduk</b> (impor Excel massal), dan <b>Export Excel</b>.',
+            '<b>Aksi Cepat Penduduk &amp; KK</b>: Gunakan <b>+ Input Header KK</b>, <b>Pisah KK</b>, <b>Tambah Penduduk</b> (input <b>Kelainan Fisik</b> memunculkan <b>Jenis Kelainan Fisik</b> saat dipilih <code>2 - Ada</code>, sedangkan input <b>Penyandang Disabilitas</b> selalu tampil terpisah tanpa bergantung pada Kelainan Fisik), <b>Upload Database Penduduk</b> (impor Excel massal), dan <b>Export Excel</b>.',
             '<b>Laporan Statistik &amp; Mutasi Bulanan</b>: Saring statistik menurut Dusun/RW/RT lalu cetak 7 tabel rekap resmi; untuk <b>Laporan Bulanan Kelahiran, Kematian &amp; Perpindahan</b>, data dikelompokkan mengikuti <b>bulan penginputan/pencatatan</b> (misalnya kelahiran bulan September yang diinput pada Desember otomatis masuk ke laporan bulan Desember).'
           ]
         },
@@ -49295,10 +49306,9 @@
     function normalisasiKodeKelainanFisik_(rawFisik, rawCacat, ketFisik) {
       const rf = String(rawFisik === undefined || rawFisik === null ? '' : rawFisik).trim();
       const rfLow = rf.toLowerCase();
-      const kodeC = normalisasiKodeCacat_(rawCacat);
       const ketClean = String(ketFisik || '').trim();
       const ketLow = ketClean.toLowerCase();
-      if (rf === '2' || rfLow === 'ada' || /^2\s*[-–:.]/.test(rfLow) || kodeC !== '0') return '2';
+      if (rf === '2' || rfLow === 'ada' || /^2\s*[-–:.]/.test(rfLow)) return '2';
       if (ketClean && ketLow !== '-' && ketLow !== 'tidak ada') return '2';
       if (rf === '0' || rfLow === '-' || /^0\s*[-–:.]/.test(rfLow)) return '0';
       if (rf === '1' || rfLow === 'tidak ada' || /^1\s*[-–:.]/.test(rfLow)) return '1';
@@ -51525,7 +51535,7 @@
 
     function simpanPendudukSementaraForm() {
       const kelainanFisikSaveVal = normalisasiKodeKelainanFisik_(document.getElementById('p_kelainanFisik')?.value || '1', '', '');
-      const kodeCacatSaveVal = (kelainanFisikSaveVal === '2') ? normalisasiKodeCacat_(document.getElementById('p_cacat')?.value || '0') : '0';
+      const kodeCacatSaveVal = normalisasiKodeCacat_(document.getElementById('p_cacat')?.value || '0');
       const labelCacatSaveVal = getLabelCacatDariKode_(kodeCacatSaveVal, false);
       const ketKelainanSaveVal = getLabelKelainanFisikDariKode_(kelainanFisikSaveVal, document.getElementById('p_ketKelainanFisik')?.value || '');
       const kodeGolDarahSave = normalisasiKodeGolDarahKep_(document.getElementById('p_golDarah')?.value || '13', '');
@@ -52334,7 +52344,7 @@
       }
 
       const kelainanFisikSaveVal = normalisasiKodeKelainanFisik_(document.getElementById('p_kelainanFisik')?.value || '1', '', '');
-      const kodeCacatSaveVal = (kelainanFisikSaveVal === '2') ? normalisasiKodeCacat_(document.getElementById('p_cacat')?.value || '0') : '0';
+      const kodeCacatSaveVal = normalisasiKodeCacat_(document.getElementById('p_cacat')?.value || '0');
       const labelCacatSaveVal = getLabelCacatDariKode_(kodeCacatSaveVal, false);
       const ketKelainanSaveVal = getLabelKelainanFisikDariKode_(kelainanFisikSaveVal, document.getElementById('p_ketKelainanFisik')?.value || '');
       const kodeGolDarahSave = normalisasiKodeGolDarahKep_(document.getElementById('p_golDarah')?.value || '13', '');
@@ -52804,6 +52814,7 @@
 
     function cekKebutuhanKelainanFisik() {
       const elFisik = document.getElementById('p_kelainanFisik');
+      const boxFisik = document.getElementById('boxKelainanFisik');
       const elCacat = document.getElementById('p_cacat');
       const boxCacat = document.getElementById('boxPenyandangCacat');
       const boxKet = document.getElementById('boxKetKelainanFisik');
@@ -52811,14 +52822,23 @@
       const kFisik = elFisik ? String(elFisik.value || '1').trim() : '1';
       const adaKelainan = (kFisik === '2');
 
-      if (boxCacat) boxCacat.style.display = adaKelainan ? 'block' : 'none';
+      // Penyandang Disabilitas selalu tampil & aktif, terpisah dari status Kelainan Fisik
+      if (boxFisik) {
+        boxFisik.classList.toggle('col-md-4', adaKelainan);
+        boxFisik.classList.toggle('col-md-6', !adaKelainan);
+      }
+      if (boxCacat) {
+        boxCacat.style.display = 'block';
+        boxCacat.classList.toggle('col-md-4', adaKelainan);
+        boxCacat.classList.toggle('col-md-6', !adaKelainan);
+      }
       if (elCacat) {
-        elCacat.disabled = !adaKelainan;
-        if (!adaKelainan) elCacat.value = '0';
+        elCacat.disabled = false;
       }
       if (boxKet) boxKet.style.display = adaKelainan ? 'block' : 'none';
-      if (!adaKelainan && elKet) {
-        elKet.value = '';
+      if (elKet) {
+        elKet.disabled = !adaKelainan;
+        if (!adaKelainan) elKet.value = '';
       }
     }
     window.__KEP_CHUNKS__.b2_done = true;
@@ -53165,11 +53185,11 @@
       // Hub Kel
       if (resident[17]) setSelectValSIAK('p_hubKel', resident[17]);
 
-      // Kelainan Fisik (0 = -, 1 = Tidak Ada, 2 = Ada) & Penyandang Cacat (0..6)
+      // Kelainan Fisik (0 = -, 1 = Tidak Ada, 2 = Ada) & Penyandang Disabilitas (0..6) independen
       const rawCacat = (resident[37] !== undefined && resident[37] !== '' && resident[37] !== null) ? resident[37].toString().trim() : (resident[38] || '0').toString().trim();
       const ketFisikEdit = String(resident[62] || '').trim();
       const kodeCacat = normalisasiKodeCacat_(rawCacat);
-      const kodeKelFisik = normalisasiKodeKelainanFisik_(resident[39], kodeCacat, ketFisikEdit);
+      const kodeKelFisik = normalisasiKodeKelainanFisik_(resident[39], '', ketFisikEdit);
 
       if (document.getElementById('p_kelainanFisik')) {
         document.getElementById('p_kelainanFisik').value = kodeKelFisik;
@@ -53179,7 +53199,7 @@
         document.getElementById('p_ketKelainanFisik').value = (kodeKelFisik === '2') ? ketCustomOnly : '';
       }
       if (document.getElementById('p_cacat')) {
-        document.getElementById('p_cacat').value = (kodeKelFisik === '2') ? kodeCacat : '0';
+        document.getElementById('p_cacat').value = kodeCacat;
       }
 
       // Pendidikan
@@ -53400,8 +53420,8 @@
 
       const rawCacatDet = (resident[37] !== undefined && resident[37] !== '' && resident[37] !== null) ? resident[37].toString().trim() : (resident[38] || '0').toString().trim();
       const ketFisik = (resident[62] || '').trim();
-      const kodeKelFisikDet = normalisasiKodeKelainanFisik_(resident[39], rawCacatDet, ketFisik);
-      const kodeCacatDet = (kodeKelFisikDet === '2') ? normalisasiKodeCacat_(rawCacatDet) : '0';
+      const kodeKelFisikDet = normalisasiKodeKelainanFisik_(resident[39], '', ketFisik);
+      const kodeCacatDet = normalisasiKodeCacat_(rawCacatDet);
       const textDisabilitas = getLabelCacatDariKode_(kodeCacatDet, true);
       let textKelainanFisik = '1 - TIDAK ADA';
       if (kodeKelFisikDet === '0') textKelainanFisik = '0 - -';
@@ -53753,10 +53773,10 @@
       var pekerjaan = (typeof normalisasiNamaPekerjaan_ === 'function') ? normalisasiNamaPekerjaan_(rawPekBio) : rawPekBio;
 
       var rawCacat = String((resident[37] !== undefined && resident[37] !== '' && resident[37] !== null) ? resident[37] : (resident[38] || '')).trim();
-      var kodeKelBio = normalisasiKodeKelainanFisik_(resident[39], rawCacat, resident[62]);
-      var kodeCacatBio = (kodeKelBio === '2') ? normalisasiKodeCacat_(rawCacat) : '0';
+      var kodeKelBio = normalisasiKodeKelainanFisik_(resident[39], '', resident[62]);
+      var kodeCacatBio = normalisasiKodeCacat_(rawCacat);
       var cacatMap = { '1': 'FISIK', '2': 'NETRA/BUTA', '3': 'RUNGU/WICARA', '4': 'MENTAL/JIWA', '5': 'FISIK DAN MENTAL', '6': 'LAINNYA' };
-      var penyandangCacat = (kodeKelBio === '1' || kodeCacatBio === '0') ? 'TIDAK' : (cacatMap[kodeCacatBio] || cleanLabelBiodata_(rawCacat, 'TIDAK'));
+      var penyandangCacat = (kodeCacatBio === '0') ? 'TIDAK' : (cacatMap[kodeCacatBio] || cleanLabelBiodata_(rawCacat, 'TIDAK'));
 
       var statusKawin = cleanLabelBiodata_(resident[19], '-');
       var hubKeluarga = cleanLabelBiodata_(resident[17], 'KEPALA KELUARGA');
@@ -54347,7 +54367,7 @@
       const buatAktaKelahiran = katDaftar === 'kelahiran' ? (chkBuatAkta ? !!chkBuatAkta.checked : true) : false;
 
       const kelainanFisikSaveVal = normalisasiKodeKelainanFisik_(document.getElementById('p_kelainanFisik')?.value || '1', '', '');
-      const kodeCacatSaveVal = (kelainanFisikSaveVal === '2') ? normalisasiKodeCacat_(document.getElementById('p_cacat')?.value || '0') : '0';
+      const kodeCacatSaveVal = normalisasiKodeCacat_(document.getElementById('p_cacat')?.value || '0');
       const labelCacatSaveVal = getLabelCacatDariKode_(kodeCacatSaveVal, false);
       const ketKelainanSaveVal = getLabelKelainanFisikDariKode_(kelainanFisikSaveVal, document.getElementById('p_ketKelainanFisik')?.value || '');
       const kodeGolDarahSave = normalisasiKodeGolDarahKep_(document.getElementById('p_golDarah')?.value || '13', '');
@@ -54690,7 +54710,7 @@
           dataPendudukMasterAll[idx][36] = data.tglCerai;
           dataPendudukMasterAll[idx][37] = data.kodeCacat || '0';
           dataPendudukMasterAll[idx][38] = data.penyandangCacat || '0 - Tidak';
-          dataPendudukMasterAll[idx][39] = normalisasiKodeKelainanFisik_(data.kelainanFisik, data.kodeCacat, data.ketKelainanFisik);
+          dataPendudukMasterAll[idx][39] = normalisasiKodeKelainanFisik_(data.kelainanFisik, '', data.ketKelainanFisik);
           dataPendudukMasterAll[idx][40] = normalisasiKodeEktpStatKep_(data.ektpStat);
           dataPendudukMasterAll[idx][43] = data.tglAkhirPaspor;
           dataPendudukMasterAll[idx][45] = data.namaKepalaKeluarga || data.nama;
@@ -54725,7 +54745,7 @@
         const kAktaKwnNew = normalisasiKodeAktaKep_(data.kodeAktaKawin, data.aktaKawin, data.noAktaKawin, '1');
         const kAktaCriNew = normalisasiKodeAktaKep_(data.kodeAktaCerai, data.aktaCerai, data.noAktaCerai, '1');
         const kGolNew = data.kodeGolDarah || normalisasiKodeGolDarahKep_('', data.golDarah);
-        const kKelNew = normalisasiKodeKelainanFisik_(data.kelainanFisik, data.kodeCacat, data.ketKelainanFisik);
+        const kKelNew = normalisasiKodeKelainanFisik_(data.kelainanFisik, '', data.ketKelainanFisik);
         dataPendudukMasterAll.unshift([
           data.nik, data.nkk, data.nama, data.pflag, (data.jeniskelamin === 'PEREMPUAN' ? '2' : '1'), data.jeniskelamin,
           data.tempatLahir, data.tanggalLahir, kGolNew, (data.golDarah || getLabelGolDarahDariKodeKep_(kGolNew)), "1", data.agama, "1", data.pddk,
@@ -56130,7 +56150,7 @@
         out[29] = kwnImpor; out[30] = getLabelAktaDariKodeKep_(kwnImpor);
         const criImpor = normalisasiKodeAktaKep_(out[33], out[34], out[35], '1');
         out[33] = criImpor; out[34] = getLabelAktaDariKodeKep_(criImpor);
-        const kfImpor = normalisasiKodeKelainanFisik_(out[39], out[37], out[62]);
+        const kfImpor = normalisasiKodeKelainanFisik_(out[39], '', out[62]);
         out[39] = kfImpor; out[62] = getLabelKelainanFisikDariKode_(kfImpor, out[62]);
         out[40] = normalisasiKodeEktpStatKep_(out[40]);
         if (!out[11]) out[11] = 'ISLAM';
@@ -60528,8 +60548,8 @@
           const rawCacatF101 = (mem[37] !== undefined && mem[37] !== '' && mem[37] !== null) ? mem[37] : (mem[38] || '0');
           const penyCacat = (typeof normalisasiKodeCacat_ === 'function') ? normalisasiKodeCacat_(rawCacatF101) : (String(rawCacatF101 || '0').replace(/[^0-9]/g, '') || '0');
           const kelFisik = (typeof normalisasiKodeKelainanFisik_ === 'function')
-            ? normalisasiKodeKelainanFisik_(mem[39], rawCacatF101, mem[62])
-            : ((String(mem[39] || '').trim() === '2' || String(mem[39] || '').toLowerCase() === 'ada' || penyCacat !== '0') ? '2' : '1');
+            ? normalisasiKodeKelainanFisik_(mem[39], '', mem[62])
+            : ((String(mem[39] || '').trim() === '2' || String(mem[39] || '').toLowerCase() === 'ada' || (mem[62] && String(mem[62]).trim() !== '-' && String(mem[62]).trim().toLowerCase() !== 'tidak ada')) ? '2' : '1');
           const pddk = formatKodePendidikanF101_(mem[13] || '-');
           const kerja = formatKodePekerjaanF101_(mem[15] || '-');
           const nikIbu = mem[22] || '-';
@@ -115071,7 +115091,9 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       setV('dis_rw', p.rw);
       setV('dis_dusun', p.dusun);
       if (p.ragamDisabilitasOtomatis) setV('dis_ragam', p.ragamDisabilitasOtomatis);
-      if (p.ketKelainanFisik) setV('dis_detail', p.ketKelainanFisik);
+      if (p.ragamDisabilitasOtomatis && p.penyandangCacat && !/^0\b|^tidak\b/i.test(String(p.penyandangCacat).trim())) {
+        setV('dis_detail', p.penyandangCacat);
+      }
       var boxD = document.getElementById('dis_penduduk_search_results');
       if (boxD) boxD.classList.add('d-none');
     }
