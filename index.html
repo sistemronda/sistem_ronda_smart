@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261226000023"></script>
-  <script src="./gas-shim.js?v=20261226000023"></script>
+  <script src="./config.js?v=20261226004009"></script>
+  <script src="./gas-shim.js?v=20261226004009"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -19380,7 +19380,7 @@
                 </button>
               </div>
               <div id="rut_penduduk_search_results" class="list-group mt-2 d-none" style="max-height: 170px; overflow-y: auto;"></div>
-              <small class="text-muted mt-1 d-block" style="font-size:0.72rem;">Otomatis mengisi NIK, No. KK, Nama KK, Jumlah Anggota KK, Alamat, RT/RW, Dusun &amp; No. HP.</small>
+              <small class="text-muted mt-1 d-block" style="font-size:0.72rem;">Otomatis mengisi NIK, No. KK, Nama KK, Tempat/Tgl Lahir, Jumlah Anggota KK, Alamat, RT/RW, Dusun &amp; No. HP.</small>
             </div>
 
             <div class="row g-2 mb-3">
@@ -19392,31 +19392,35 @@
                 <label class="form-label small fw-bold mb-1">No. KK</label>
                 <input type="text" id="rut_nkk" class="form-control form-control-sm" placeholder="16 digit No. KK">
               </div>
-              <div class="col-md-7">
+              <div class="col-md-5">
                 <label class="form-label small fw-bold mb-1">Nama Kepala Keluarga / Pemilik <span class="text-danger">*</span></label>
                 <input type="text" id="rut_nama_kepala" class="form-control form-control-sm fw-bold" placeholder="Nama lengkap kepala keluarga">
+              </div>
+              <div class="col-md-5">
+                <label class="form-label small fw-bold mb-1">Tempat, Tanggal Lahir</label>
+                <input type="text" id="rut_ttl" class="form-control form-control-sm" placeholder="Cth: Sumedang, 12 April 1985">
               </div>
               <div class="col-md-2 col-4">
                 <label class="form-label small fw-bold mb-1">Jml Jiwa</label>
                 <input type="number" id="rut_jumlah_anggota" class="form-control form-control-sm" min="1" value="1">
               </div>
-              <div class="col-md-3 col-8">
+              <div class="col-md-4 col-8">
                 <label class="form-label small fw-bold mb-1">No. HP / WA</label>
                 <input type="text" id="rut_no_hp" class="form-control form-control-sm" placeholder="08...">
               </div>
-              <div class="col-md-6">
+              <div class="col-md-8">
                 <label class="form-label small fw-bold mb-1">Alamat Lengkap</label>
                 <input type="text" id="rut_alamat" class="form-control form-control-sm">
               </div>
-              <div class="col-md-2 col-4">
+              <div class="col-md-3 col-4">
                 <label class="form-label small fw-bold mb-1">RT</label>
                 <input type="text" id="rut_rt" class="form-control form-control-sm">
               </div>
-              <div class="col-md-2 col-4">
+              <div class="col-md-3 col-4">
                 <label class="form-label small fw-bold mb-1">RW</label>
                 <input type="text" id="rut_rw" class="form-control form-control-sm">
               </div>
-              <div class="col-md-2 col-4">
+              <div class="col-md-6 col-4">
                 <label class="form-label small fw-bold mb-1">Dusun</label>
                 <input type="text" id="rut_dusun" class="form-control form-control-sm" list="daftarAlamatDusunPenduduk">
               </div>
@@ -19530,33 +19534,21 @@
                   </select>
                 </div>
 
-                <!-- Listrik: Sumber, Nomor Listrik, Daya kWh -->
-                <div class="col-md-4">
-                  <label class="form-label small fw-bold mb-1">Sumber Listrik</label>
-                  <select id="rut_listrik" class="form-select form-select-sm" onchange="if(typeof onChangeSumberListrikRutilahuUI_==='function') onChangeSumberListrikRutilahuUI_();">
+                <!-- Listrik: Sumber/Daya Listrik (VA) & Nomor Listrik -->
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold mb-1">Sumber &amp; Daya Listrik (VA)</label>
+                  <select id="rut_listrik" class="form-select form-select-sm">
                     <option value="PLN 450 VA Subsidi">PLN 450 VA Subsidi</option>
                     <option value="PLN 900 VA">PLN 900 VA</option>
                     <option value="PLN 1300 VA">PLN 1300 VA</option>
+                    <option value="PLN 2200 VA">PLN 2200 VA</option>
                     <option value="Menyalur Tetangga">Menyalur Tetangga</option>
                     <option value="Belum Ada Listrik">Belum Ada Listrik</option>
                   </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                   <label class="form-label small fw-bold mb-1">Nomor Listrik (ID PLN)</label>
                   <input type="text" id="rut_nomor_listrik" class="form-control form-control-sm font-monospace" placeholder="No. Meter / ID Pel PLN">
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label small fw-bold mb-1">Daya kWh / VA</label>
-                  <input type="text" id="rut_daya_listrik" class="form-control form-control-sm" list="rut_daya_kwh_options" placeholder="Contoh: 450 VA / 0.45 kWh">
-                  <datalist id="rut_daya_kwh_options">
-                    <option value="450 VA (0.45 kWh)">
-                    <option value="900 VA (0.9 kWh)">
-                    <option value="1300 VA (1.3 kWh)">
-                    <option value="2200 VA (2.2 kWh)">
-                    <option value="3500 VA (3.5 kWh)">
-                    <option value="Menyalur Tetangga">
-                    <option value="Tidak Ada Listrik">
-                  </datalist>
                 </div>
 
                 <!-- Ketersediaan Swadaya + Download Pernyataan Otomatis + Upload Tertanda -->
@@ -19615,11 +19607,20 @@
                     <option value="Terealisasi">Terealisasi (Muncul 50% &amp; 100%)</option>
                   </select>
                 </div>
-                <div class="col-md-6 col-6">
-                  <label class="form-label small fw-bold mb-1">Tahun Usulan</label>
+                <div class="col-md-5 col-12">
+                  <label class="form-label small fw-bold mb-1 text-primary">Sumber Anggaran Rutilahu</label>
+                  <select id="rut_sumber_anggaran" class="form-select form-select-sm fw-bold border-primary-subtle">
+                    <option value="Dana Desa">Dana Desa</option>
+                    <option value="APBD Kabupaten">APBD Kabupaten</option>
+                    <option value="APBD Provinsi">APBD Provinsi</option>
+                    <option value="BSPS (Kementerian PKP)">BSPS (Kementerian PKP)</option>
+                  </select>
+                </div>
+                <div class="col-md-3 col-6">
+                  <label class="form-label small fw-bold mb-1">Tahun Anggaran</label>
                   <input type="text" id="rut_tahun" class="form-control form-control-sm" value="2026">
                 </div>
-                <div class="col-md-6 col-6">
+                <div class="col-md-4 col-6">
                   <label class="form-label small fw-bold mb-1">Estimasi Bantuan (Rp)</label>
                   <input type="text" id="rut_estimasi" class="form-control form-control-sm" placeholder="20.000.000">
                 </div>
@@ -19680,6 +19681,23 @@
                 </div>
               </div>
               <div class="row g-2" id="rut_photo_slots_grid"></div>
+            </div>
+
+            <!-- Dokumentasi Foto Bahan Bangunan (Jumlah Sesuai Kebutuhan) -->
+            <div class="card border rounded-4 p-3 mt-3 border-warning border-opacity-50 bg-warning-subtle bg-opacity-25">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                  <label class="fw-bold small text-dark mb-0"><i class="fas fa-cubes me-1 text-warning"></i> Foto Bahan Bangunan (Jumlah Sesuai Kebutuhan)</label>
+                  <div class="small text-muted" style="font-size:0.72rem;">Tambahkan foto material (semen, pasir, batu bata, kayu, genteng, dll.) sesuai kebutuhan di lapangan.</div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge bg-warning-subtle text-dark border border-warning-subtle" id="rut_bahan_count_badge">0 Foto</span>
+                  <button type="button" id="btnTambahFotoBahanRutilahu" class="btn btn-xs btn-warning text-dark rounded-pill px-3 fw-bold shadow-sm" onclick="tambahSlotFotoBahanRutilahuUI()">
+                    <i class="fas fa-plus-circle me-1"></i> Tambah Foto
+                  </button>
+                </div>
+              </div>
+              <div class="row g-2" id="rut_foto_bahan_list"></div>
             </div>
           </div>
         </div>
@@ -19748,11 +19766,11 @@
                       <div class="col-12">
                         <label class="form-label small fw-bold mb-1">Sumber Anggaran <span class="text-danger">*</span></label>
                         <select id="rut_rep_sumber" class="form-select form-select-sm fw-semibold" onchange="if(typeof onSumberAnggaranRutilahuChange_==='function') onSumberAnggaranRutilahuChange_();" required>
-                          <option value="Dana Desa (DDS)">Dana Desa (DDS)</option>
+                          <option value="Dana Desa">Dana Desa</option>
+                          <option value="APBD Kabupaten">APBD Kabupaten</option>
+                          <option value="APBD Provinsi">APBD Provinsi</option>
+                          <option value="BSPS (Kementerian PKP)">BSPS (Kementerian PKP)</option>
                           <option value="ADD (Alokasi Dana Desa)">ADD (Alokasi Dana Desa)</option>
-                          <option value="Bantuan Provinsi (Rutilahu)">Bantuan Provinsi (Banprov Rutilahu)</option>
-                          <option value="Bantuan Kabupaten (APBD)">Bantuan Kabupaten (APBD)</option>
-                          <option value="Bantuan Pusat / BSPS (PUPR)">Bantuan Pusat / BSPS (PUPR)</option>
                           <option value="BAZNAS / CSR / Swadaya">BAZNAS / CSR / Swadaya Masyarakat</option>
                           <option value="CUSTOM">+ Ketik Sumber Anggaran Lainnya...</option>
                         </select>
@@ -40670,9 +40688,9 @@
           title: 'Kesejahteraan, SITASYA (Posyandu) & SIDAK (TP-PKK)',
           badge: 'Sosial & Kesehatan',
           moduleTarget: 'sitasya-module',
-          keywords: 'kesejahteraan disabilitas rutilahu gps listrik swadaya ktp kk legalitas sitasya posyandu kader remaja kunjungan rumah sidak pkk pokja kas',
+          keywords: 'kesejahteraan disabilitas rutilahu gps listrik sumber anggaran dana desa bsps swadaya pernyataan ktp kk legalitas foto bahan bangunan sitasya posyandu kader remaja kunjungan rumah sidak pkk pokja kas',
           steps: [
-            '<b>Kesejahteraan Desa</b>: Kelola pendataan <b>Disabilitas</b> (terhubung pencarian NIK Database Penduduk) serta <b>Rutilahu</b> lengkap dengan titik GPS di peta, Nomor Listrik &amp; Daya kWh, upload Legalitas Tanah, Ketersediaan Swadaya (beserta unduh otomatis Pernyataan Swadaya <code>.doc</code> &amp; unggah bertanda tangan), upload KK &amp; e-KTP, jenis &amp; kondisi Lantai/Dinding/Atap, 7 slot foto 0%–100%, serta cetak/unduh laporan foto per rumah.',
+            '<b>Kesejahteraan Desa</b>: Kelola pendataan <b>Disabilitas</b> (terhubung pencarian NIK Database Penduduk) serta <b>Rutilahu</b> lengkap dengan titik GPS di peta, Sumber Anggaran (<code>Dana Desa</code>, <code>APBD Kabupaten</code>, <code>APBD Provinsi</code>, <code>BSPS Kementerian PKP</code>), Sumber/Daya Listrik (VA) &amp; Nomor Listrik, upload Legalitas Tanah, Ketersediaan Swadaya (beserta unduh otomatis <b>Surat Pernyataan Kesiapan Swadaya</b> <code>.doc</code> &amp; unggah bertanda tangan), upload KK &amp; e-KTP, jenis &amp; kondisi Lantai/Dinding/Atap, 7 slot foto rumah 0%–100%, <b>Foto Bahan Bangunan dinamis sesuai kebutuhan</b>, serta cetak/unduh laporan foto per rumah.',
             '<b>SITASYA (Posyandu Digital)</b>: Tersedia Daftar Kader (sinkron Lembaga Posyandu/PKK/KPM/Bidan), Kegiatan Posyandu (Angkrek I–VI &amp; posyandu desa), Posyandu Remaja, Kunjungan Rumah, Buku Tamu, dan Survei/Aspirasi.',
             '<b>SIDAK (Sistem Data TP-PKK)</b>: Mengelola buku agenda Pokja I–IV, struktur pengurus TP-PKK, agenda surat PKK, Buku Kas PKK, dokumentasi kegiatan, dan mode lihat data Posyandu.'
           ]
@@ -69232,7 +69250,7 @@
         subtitle: 'Format Buku Keputusan Kepala Desa (Model A.2) & Upload File Word/PDF',
         noKey: 'noPerdes',
         noLabel: 'No. Keputusan Kades',
-        noPlaceholder: 'Otomatis: 141.1/Kep.01/DS/2026',
+        noPlaceholder: 'Otomatis: 1 Tahun 2026',
         tglKey: 'tanggalPerdes',
         tglLabel: 'Tanggal Keputusan',
         uraianKey: 'uraian',
@@ -69732,7 +69750,7 @@
         return [makeRow('UMM-PKD-01', schemaKey, { nomor: d.noPerkades, tanggal: d.tanggalPerdes, judul: d.tentang, uraian: d.uraian, tahun: yr }, d)];
       }
       if (schemaKey === 'Buku Keputusan Kepala Desa') {
-        const d = { tanggalInput: today, tahun: yr, noPerdes: '141.1/Kep.03/DS/' + yr, tanggalPerdes: yr + '-01-08', tentang: 'Pembentukan Tim Pengelola Kegiatan (TPK) Pembangunan Desa', uraian: 'Penunjukan ketua, sekretaris dan anggota TPK ' + (idnBuSeed.desaTitle || 'Desa'), noTglLaporBupati: '141.1/03/DS / 10-01-' + yr, keterangan: 'Dicatat di Buku Keputusan Kepala Desa (Model A.2)' };
+        const d = { tanggalInput: today, tahun: yr, noPerdes: '1 Tahun ' + yr, tanggalPerdes: yr + '-01-08', tentang: 'Pembentukan Tim Pengelola Kegiatan (TPK) Pembangunan Desa', uraian: 'Penunjukan ketua, sekretaris dan anggota TPK ' + (idnBuSeed.desaTitle || 'Desa'), noTglLaporBupati: '141.1/01/DS / 10-01-' + yr, keterangan: 'Dicatat di Buku Keputusan Kepala Desa (Model A.2)' };
         return [makeRow('UMM-KEP-01', schemaKey, { nomor: d.noPerdes, tanggal: d.tanggalPerdes, judul: d.tentang, uraian: d.uraian, tahun: yr }, d)];
       }
       if (schemaKey === 'Buku Tanah Kas Desa') {
@@ -69783,9 +69801,10 @@
           if (seq > maxNo) maxNo = seq;
         }
       });
-      const nextNo = String(maxNo + 1).padStart(2, '0');
+      const nextInt = maxNo + 1;
+      const nextNo = String(nextInt).padStart(2, '0');
       if (norm === 'Buku Peraturan Bersama Kades') return nextNo + '/PBK/' + thn;
-      if (norm === 'Buku Keputusan Kepala Desa') return '141.1/Kep.' + nextNo + '/DS/' + thn;
+      if (norm === 'Buku Keputusan Kepala Desa') return nextInt + ' Tahun ' + thn;
       if (norm === 'Buku Peraturan Kepala Desa' || norm === 'Buku Peraturan Desa') return nextNo + ' Tahun ' + thn;
       return nextNo;
     }
@@ -78035,7 +78054,7 @@
       {
         idProduk: "HKM-2026-003",
         jenisProduk: "KEPUTUSAN KEPALA DESA",
-        nomor: "No. 05 Tahun 2026",
+        nomor: "1 Tahun 2026",
         tahun: "2026",
         tentang: "Penetapan Tim Pelaksana Kegiatan (TPK) Pembangunan Fisik " + ((typeof getIdentitasDesaAktifClient_ === 'function' ? getIdentitasDesaAktifClient_().desaTitle : '') || 'Desa') + " TA 2026",
         tglPenetapan: "2026-01-05",
@@ -78656,9 +78675,10 @@
           if (seq > maxNo) maxNo = seq;
         }
       });
-      const nextNo = String(maxNo + 1).padStart(2, '0');
+      const nextInt = maxNo + 1;
+      const nextNo = String(nextInt).padStart(2, '0');
       if (jNorm.includes('BERSAMA')) return nextNo + '/PBK/' + thnStr;
-      if (jNorm.includes('KEPUTUSAN')) return '141.1/Kep.' + nextNo + '/DS/' + thnStr;
+      if (jNorm.includes('KEPUTUSAN')) return nextInt + ' Tahun ' + thnStr;
       if (jNorm === 'DOKUMEN LAIN') return 'REG-' + nextNo + '/' + thnStr;
       return nextNo + ' Tahun ' + thnStr;
     }
@@ -114451,6 +114471,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
           nik: '3211070506700001',
           nkk: '3211070901050004',
           namaKepala: 'DEDE ROHMAN',
+          tempatTglLahir: 'Sumedang, 05 Juni 1970',
           jumlahAnggota: '4',
           noHp: '082118889900',
           alamat: 'Dusun Babakan RT 001 RW 002',
@@ -114477,12 +114498,14 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
           sumberAir: 'Sumur Gali / Mata Air',
           peneranganListrik: 'PLN 450 VA Subsidi',
           nomorListrik: '532100456789',
-          dayaListrikKwh: '450 VA (0.45 kWh)',
+          dayaListrikKwh: '',
           ketersediaanSwadaya: 'Ya',
+          sumberAnggaran: 'Dana Desa',
           fileLegalitasTanah: '',
           filePernyataanSwadaya: '',
           fileKk: '',
           fileEktp: '',
+          fotoBahanBangunan: [],
           tingkatKerusakan: 'Rusak Berat',
           statusPengajuan: 'Diusulkan Bantuan',
           tahunUsulan: '2026',
@@ -115014,9 +115037,18 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
     var setV = function(id, v) { var el = document.getElementById(id); if (el) el.value = (v !== undefined && v !== null) ? String(v) : ''; };
 
     if (targetType === 'rut') {
+      var formatTtlRut = function(tpt, tgl) {
+        var BLN_ID = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        var t1 = String(tpt || '').trim();
+        var t2 = String(tgl || '').trim();
+        var mT = t2.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (mT) t2 = parseInt(mT[3], 10) + ' ' + (BLN_ID[parseInt(mT[2], 10)] || mT[2]) + ' ' + mT[1];
+        return [t1, t2].filter(Boolean).join(', ');
+      };
       setV('rut_nik', p.nik);
       setV('rut_nkk', p.nkk);
       setV('rut_nama_kepala', p.nama);
+      setV('rut_ttl', p.tempatTglLahir || formatTtlRut(p.tempatLahir, p.tanggalLahir));
       setV('rut_jumlah_anggota', p.jumlahAnggotaKeluarga || '1');
       setV('rut_no_hp', p.nomorHp || p.nohp);
       setV('rut_alamat', p.alamat);
@@ -115242,15 +115274,30 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         });
       });
 
+      var bahanListRut = Array.isArray(r.fotoBahanBangunan) ? r.fotoBahanBangunan : [];
+      var bahanThumbHtml = '';
+      var bahanUploadedCount = 0;
+      bahanListRut.forEach(function(bh, bi) {
+        if (!bh) return;
+        var bUrl = resolveKesImgSrc_(bh.url);
+        if (bUrl) {
+          bahanUploadedCount++;
+          var bTitle = 'Bahan Bangunan #' + (bi + 1) + (bh.caption ? (' - ' + bh.caption) : '') + ' (' + r.namaKepala + ')';
+          bahanThumbHtml += '<img src="' + kesEscHtml_(bUrl) + '" referrerpolicy="no-referrer" alt="' + kesEscHtml_(bTitle) + '" title="' + kesEscHtml_(bTitle) + '" class="rounded border border-2 border-warning" style="width:26px;height:26px;object-fit:cover;cursor:pointer;" onclick="bukaLightboxFotoKes_(\'' + bUrl.replace(/'/g, "\\'") + '\', \'' + kesEscHtml_(bTitle).replace(/'/g, "\\'") + '\')">';
+        }
+      });
+
+      var sumberUsulanDisp = String(r.sumberAnggaran || '').trim();
       var hasPerbaikan = !!(r.sumberAnggaranPerbaikan || r.nominalAnggaranPerbaikan || r.tanggalPelaksanaanPerbaikan);
       var nomPerbaikanStr = r.nominalAnggaranPerbaikan ? ('Rp ' + (Number(String(r.nominalAnggaranPerbaikan).replace(/[^0-9.-]/g, '')) || 0).toLocaleString('id-ID')) : '';
+      var sumberShown = r.sumberAnggaranPerbaikan || sumberUsulanDisp;
       var perbaikanBadgeHtml = hasPerbaikan
         ? '<div class="mt-1 p-1 px-2 rounded bg-success-subtle border border-success-subtle" style="font-size:0.72rem;">' +
-            (r.sumberAnggaranPerbaikan ? ('<div>Sumber: <b>' + kesEscHtml_(r.sumberAnggaranPerbaikan) + '</b></div>') : '') +
+            (sumberShown ? ('<div>Sumber: <b>' + kesEscHtml_(sumberShown) + '</b></div>') : '') +
             (nomPerbaikanStr ? ('<div>Anggaran: <b class="text-success">' + kesEscHtml_(nomPerbaikanStr) + '</b></div>') : '') +
             (r.tanggalPelaksanaanPerbaikan ? ('<div>Tgl: <b>' + kesEscHtml_(r.tanggalPelaksanaanPerbaikan) + '</b></div>') : '') +
           '</div>'
-        : '';
+        : (sumberUsulanDisp ? '<div class="text-primary fw-semibold" style="font-size:0.72rem;">Anggaran: ' + kesEscHtml_(sumberUsulanDisp) + '</div>' : '');
 
       html += '<tr>' +
         '<td class="text-center fw-bold">' + (i + 1) + '</td>' +
@@ -115270,15 +115317,16 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
           '<span class="badge ' + rusBadge + ' mb-1">' + kesEscHtml_(r.tingkatKerusakan || 'Rusak Berat') + '</span>' +
           '<div class="text-muted" style="font-size:0.72rem;">Atap: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('atap', r)) + ' &bull; Lantai: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('lantai', r)) + '</div>' +
           '<div class="text-muted" style="font-size:0.72rem;">Dinding: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('dinding', r)) + ' &bull; WC: ' + kesEscHtml_(r.kondisiWc || '-') + '</div>' +
-          '<div class="text-muted" style="font-size:0.71rem;">Listrik: ' + kesEscHtml_(r.dayaListrikKwh || r.peneranganListrik || '-') + (r.nomorListrik ? (' (' + kesEscHtml_(r.nomorListrik) + ')') : '') + (r.ketersediaanSwadaya ? (' &bull; Swadaya: <b>' + kesEscHtml_(r.ketersediaanSwadaya) + '</b>') : '') + '</div>' +
+          '<div class="text-muted" style="font-size:0.71rem;">Listrik: ' + kesEscHtml_(r.peneranganListrik || r.dayaListrikKwh || '-') + (r.nomorListrik ? (' (' + kesEscHtml_(r.nomorListrik) + ')') : '') + (r.ketersediaanSwadaya ? (' &bull; Swadaya: <b>' + kesEscHtml_(r.ketersediaanSwadaya) + '</b>') : '') + '</div>' +
           '<div class="d-flex flex-wrap gap-1 mt-1">' + buildDocChecklistBadgesRutilahu_(r) + '</div>' +
         '</td>' +
         '<td>' +
           '<div class="d-flex flex-wrap gap-1 mb-1">' +
             '<span class="badge ' + (cnt0 === totalSlotFoto ? 'bg-secondary' : 'bg-warning text-dark') + '">0%: ' + cnt0 + '/' + totalSlotFoto + '</span>' +
             (isTerealisasi ? ('<span class="badge bg-info text-dark">50%: ' + cnt50 + '/' + totalSlotFoto + '</span><span class="badge bg-success">100%: ' + cnt100 + '/' + totalSlotFoto + '</span>') : '') +
+            (bahanUploadedCount > 0 ? ('<span class="badge bg-warning-subtle text-dark border border-warning-subtle">Bahan: ' + bahanUploadedCount + '</span>') : '') +
           '</div>' +
-          '<div class="d-flex flex-wrap gap-1">' + thumbStrips + '</div>' +
+          '<div class="d-flex flex-wrap gap-1">' + thumbStrips + bahanThumbHtml + '</div>' +
         '</td>' +
         '<td class="small">' +
           '<div class="mb-1"><span class="badge ' + (isTerealisasi ? 'bg-success' : 'bg-warning text-dark') + '">' +
@@ -115449,6 +115497,19 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       if (st.rutDocs[dl.key] === undefined) st.rutDocs[dl.key] = '';
       if (st.rutDocsDeleted[dl.key] === undefined) st.rutDocsDeleted[dl.key] = false;
     });
+    if (!Array.isArray(st.rutBahanPhotos)) st.rutBahanPhotos = [];
+  }
+
+  function normalisasiFotoBahanListClient_(rawVal) {
+    var arr = [];
+    if (Array.isArray(rawVal)) arr = rawVal;
+    else if (typeof rawVal === 'string' && rawVal.trim()) {
+      try { var p = JSON.parse(rawVal); if (Array.isArray(p)) arr = p; } catch (e) {}
+    }
+    return arr.map(function(it) {
+      if (!it || typeof it !== 'object') return null;
+      return { url: String(it.url || '').trim(), caption: String(it.caption || '').trim() };
+    }).filter(function(it) { return !!it; });
   }
 
   function kesIsPdfSource_(rawVal) {
@@ -115569,21 +115630,86 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
     }
   };
 
-  window.onChangeSumberListrikRutilahuUI_ = function() {
-    var sel = document.getElementById('rut_listrik');
-    var dayaEl = document.getElementById('rut_daya_listrik');
-    if (!sel || !dayaEl) return;
-    var v = String(sel.value || '');
-    var presetMap = {
-      'PLN 450 VA Subsidi': '450 VA (0.45 kWh)',
-      'PLN 900 VA': '900 VA (0.9 kWh)',
-      'PLN 1300 VA': '1300 VA (1.3 kWh)',
-      'Menyalur Tetangga': 'Menyalur Tetangga',
-      'Belum Ada Listrik': 'Tidak Ada Listrik'
-    };
-    if (!String(dayaEl.value || '').trim() || Object.keys(presetMap).some(function(k) { return presetMap[k] === dayaEl.value; })) {
-      dayaEl.value = presetMap[v] || '';
+  function refreshFotoBahanRutilahuUI_() {
+    var st = getKesState_();
+    ensureRutPhotoStateContainers_(st);
+    var grid = document.getElementById('rut_foto_bahan_list');
+    var badge = document.getElementById('rut_bahan_count_badge');
+    if (!grid) return;
+    var list = st.rutBahanPhotos || [];
+    var filled = list.filter(function(it) { return it && String(it.url || '').trim(); }).length;
+    if (badge) badge.textContent = filled + ' Foto' + (list.length > filled ? (' (' + list.length + ' slot)') : '');
+
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="col-12">' +
+        '<div class="p-3 bg-white border border-dashed rounded-3 text-center small text-muted">' +
+          '<div class="mb-2">Belum ada foto bahan bangunan. Tambahkan foto material bangunan sebanyak yang dibutuhkan.</div>' +
+          '<button type="button" class="btn btn-xs btn-warning text-dark rounded-pill px-3 fw-bold" onclick="tambahSlotFotoBahanRutilahuUI()">' +
+            '<i class="fas fa-plus-circle me-1"></i> Tambah Foto Bahan Bangunan' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+      return;
     }
+
+    grid.innerHTML = list.map(function(it, idx) {
+      var src = resolveKesImgSrc_(it && it.url);
+      var cap = String((it && it.caption) || '').trim();
+      var ttlLb = 'Foto Bahan Bangunan #' + (idx + 1) + (cap ? (' - ' + cap) : '');
+      var imgHtml = src
+        ? '<img src="' + kesEscHtml_(src) + '" referrerpolicy="no-referrer" alt="' + kesEscHtml_(ttlLb) + '" class="w-100 h-100" style="object-fit:cover;cursor:pointer;" onclick="bukaLightboxFotoKes_(\'' + src.replace(/'/g, "\\'") + '\', \'' + kesEscHtml_(ttlLb).replace(/'/g, "\\'") + '\')">'
+        : '<span class="text-muted" style="font-size:0.72rem;"><i class="fas fa-cubes d-block mb-1"></i>Pilih / foto bahan</span>';
+      return '<div class="col-sm-6 col-12">' +
+        '<div class="p-2 bg-white border rounded-3 h-100 d-flex flex-column">' +
+          '<div class="d-flex justify-content-between align-items-center mb-1">' +
+            '<span class="badge bg-warning text-dark" style="font-size:0.68rem;">Bahan #' + (idx + 1) + '</span>' +
+            '<button type="button" class="btn btn-xs btn-outline-danger py-0 px-1" title="Hapus slot foto ini" onclick="hapusSlotFotoBahanRutilahuUI(' + idx + ')"><i class="fas fa-trash" style="font-size:10px;"></i></button>' +
+          '</div>' +
+          '<div class="bg-light rounded border d-flex align-items-center justify-content-center mb-1" style="height:82px;overflow:hidden;">' + imgHtml + '</div>' +
+          '<input type="text" class="form-control form-control-sm mb-1" value="' + kesEscHtml_(cap) + '" placeholder="Nama / ket. bahan (mis. Semen)" oninput="ubahCaptionFotoBahanRutilahuUI(' + idx + ', this.value)">' +
+          '<div class="d-flex gap-1 mt-auto">' +
+            '<label class="btn btn-xs btn-outline-primary flex-fill mb-0 py-1 px-1" style="cursor:pointer;font-size:0.7rem;"><i class="fas fa-folder-open me-1"></i>File<input type="file" accept="image/*" class="d-none" onchange="handleUploadFotoBahanRutilahuUI_(' + idx + ', this)"></label>' +
+            '<label class="btn btn-xs btn-success flex-fill mb-0 py-1 px-1" style="cursor:pointer;font-size:0.7rem;"><i class="fas fa-camera me-1"></i>Kam<input type="file" accept="image/*" capture="environment" class="d-none" onchange="handleUploadFotoBahanRutilahuUI_(' + idx + ', this)"></label>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  window.tambahSlotFotoBahanRutilahuUI = function() {
+    var st = getKesState_();
+    ensureRutPhotoStateContainers_(st);
+    st.rutBahanPhotos.push({ url: '', caption: '' });
+    refreshFotoBahanRutilahuUI_();
+  };
+
+  window.hapusSlotFotoBahanRutilahuUI = function(idx) {
+    var st = getKesState_();
+    ensureRutPhotoStateContainers_(st);
+    if (idx >= 0 && idx < st.rutBahanPhotos.length) {
+      st.rutBahanPhotos.splice(idx, 1);
+      refreshFotoBahanRutilahuUI_();
+    }
+  };
+
+  window.ubahCaptionFotoBahanRutilahuUI = function(idx, val) {
+    var st = getKesState_();
+    ensureRutPhotoStateContainers_(st);
+    if (st.rutBahanPhotos[idx]) {
+      st.rutBahanPhotos[idx].caption = String(val || '');
+    }
+  };
+
+  window.handleUploadFotoBahanRutilahuUI_ = function(idx, inpEl) {
+    var file = inpEl && inpEl.files && inpEl.files[0];
+    if (!file) return;
+    resizeFileImageToJpgKes_(file, 860, function(b64) {
+      var st = getKesState_();
+      ensureRutPhotoStateContainers_(st);
+      if (!st.rutBahanPhotos[idx]) st.rutBahanPhotos[idx] = { url: '', caption: '' };
+      st.rutBahanPhotos[idx].url = b64;
+      refreshFotoBahanRutilahuUI_();
+    });
   };
 
   function refreshSemuaDocSlotsRutilahu_() {
@@ -115733,6 +115859,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       setV('rut_nik', found.nik);
       setV('rut_nkk', found.nkk);
       setV('rut_nama_kepala', found.namaKepala);
+      setV('rut_ttl', found.tempatTglLahir || '');
       setV('rut_jumlah_anggota', found.jumlahAnggota || '1');
       setV('rut_no_hp', found.noHp);
       setV('rut_alamat', found.alamat);
@@ -115754,10 +115881,10 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       setV('rut_kondisi_atap_status', mapA.kondisi || 'Rusak Berat');
       setV('rut_wc_kondisi', found.kondisiWc || 'Tidak Memiliki WC / Menumpang');
       setV('rut_air', found.sumberAir || 'Sumur Gali / Mata Air');
-      setV('rut_listrik', found.peneranganListrik || 'PLN 450 VA Subsidi');
+      setV('rut_listrik', found.peneranganListrik || found.dayaListrikKwh || 'PLN 450 VA Subsidi');
       setV('rut_nomor_listrik', found.nomorListrik || '');
-      setV('rut_daya_listrik', found.dayaListrikKwh || found.peneranganListrik || '');
       setV('rut_ketersediaan_swadaya', found.ketersediaanSwadaya || 'Ya');
+      setV('rut_sumber_anggaran', found.sumberAnggaran || found.sumberAnggaranPerbaikan || 'Dana Desa');
       setV('rut_kerusakan', found.tingkatKerusakan || 'Rusak Berat');
       setV('rut_status', found.statusPengajuan || 'Belum Mendapat Bantuan');
       setV('rut_tahun', found.tahunUsulan || String(new Date().getFullYear()));
@@ -115783,12 +115910,14 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         st.rutDocs[dl.key] = found[dl.field] || '';
         st.rutDocsDeleted[dl.key] = false;
       });
+      st.rutBahanPhotos = normalisasiFotoBahanListClient_(found.fotoBahanBangunan);
     } else {
       if (titleEl) titleEl.innerHTML = '<i class="fas fa-house-damage me-2"></i>Tambah Data Rutilahu &amp; Foto Kondisi 0%';
       setV('rut_id', '');
       setV('rut_nik', '');
       setV('rut_nkk', '');
       setV('rut_nama_kepala', '');
+      setV('rut_ttl', '');
       setV('rut_jumlah_anggota', '1');
       setV('rut_no_hp', '');
       setV('rut_alamat', '');
@@ -115809,8 +115938,8 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       setV('rut_air', 'Sumur Gali / Mata Air');
       setV('rut_listrik', 'PLN 450 VA Subsidi');
       setV('rut_nomor_listrik', '');
-      setV('rut_daya_listrik', '450 VA (0.45 kWh)');
       setV('rut_ketersediaan_swadaya', 'Ya');
+      setV('rut_sumber_anggaran', 'Dana Desa');
       setV('rut_kerusakan', 'Rusak Berat');
       setV('rut_status', 'Belum Mendapat Bantuan');
       setV('rut_tahun', String(new Date().getFullYear()));
@@ -115832,10 +115961,12 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         st.rutDocs[dl.key] = '';
         st.rutDocsDeleted[dl.key] = false;
       });
+      st.rutBahanPhotos = [];
     }
     window.onChangeJenisKomponenRutilahuUI_('lantai');
     window.onChangeJenisKomponenRutilahuUI_('dinding');
     refreshSemuaDocSlotsRutilahu_();
+    refreshFotoBahanRutilahuUI_();
 
     window.setRealisasiFormRutilahuUI_(realVal);
     if (typeof openModalSafe === 'function') openModalSafe('modalFormRutilahu');
@@ -116112,6 +116243,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
     if (isKesDemoMode_()) {
       tampilkanHasilCariPendudukKes_('rut', [{
         nik: '3211070506700001', nkk: '3211070901050004', nama: 'DEDE ROHMAN',
+        tempatLahir: 'Sumedang', tanggalLahir: '1970-06-05',
         alamat: 'Dusun Babakan RT 001 RW 002', rt: '001', rw: '002', dusun: 'Babakan',
         nomorHp: '082118889900', jumlahAnggotaKeluarga: '4'
       }]);
@@ -116168,6 +116300,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       nik: getV('rut_nik'),
       nkk: getV('rut_nkk'),
       namaKepala: getV('rut_nama_kepala'),
+      tempatTglLahir: getV('rut_ttl'),
       jumlahAnggota: getV('rut_jumlah_anggota') || '1',
       noHp: getV('rut_no_hp'),
       alamat: getV('rut_alamat'),
@@ -116194,14 +116327,18 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       sumberAir: getV('rut_air'),
       peneranganListrik: getV('rut_listrik'),
       nomorListrik: getV('rut_nomor_listrik'),
-      dayaListrikKwh: getV('rut_daya_listrik'),
+      dayaListrikKwh: '',
       ketersediaanSwadaya: getV('rut_ketersediaan_swadaya') || 'Ya',
+      sumberAnggaran: getV('rut_sumber_anggaran') || 'Dana Desa',
       tingkatKerusakan: getV('rut_kerusakan'),
       statusPengajuan: getV('rut_status'),
       statusRealisasi: getRealisasiFormValue_(),
       tahunUsulan: getV('rut_tahun'),
       estimasiBantuan: getV('rut_estimasi'),
       keterangan: getV('rut_keterangan'),
+      fotoBahanBangunan: (st.rutBahanPhotos || []).filter(function(it) {
+        return it && (String(it.url || '').trim() || String(it.caption || '').trim());
+      }),
       sessionToken: getKesToken_()
     };
 
@@ -116348,6 +116485,28 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       });
     }
 
+    var listBahanDetail = normalisasiFotoBahanListClient_(r.fotoBahanBangunan);
+    var gridBahanHtml = '';
+    if (listBahanDetail.length > 0) {
+      gridBahanHtml = '<h6 class="fw-bold text-dark mt-3 mb-2"><i class="fas fa-cubes me-1 text-warning"></i> Foto Bahan Bangunan (' + listBahanDetail.length + ' Foto)</h6>' +
+        '<div class="row g-2">' +
+          listBahanDetail.map(function(bh, bi) {
+            var bSrc = resolveKesImgSrc_(bh.url);
+            var bCap = String(bh.caption || ('Bahan Bangunan #' + (bi + 1))).trim();
+            return '<div class="col-md-3 col-6">' +
+              '<div class="card border border-warning-subtle rounded-3 h-100 overflow-hidden">' +
+                '<div class="card-header bg-warning-subtle py-1 px-2 small fw-bold text-dark text-truncate">' + kesEscHtml_(bCap) + '</div>' +
+                '<div class="bg-white d-flex align-items-center justify-content-center" style="height:145px;overflow:hidden;">' +
+                  (bSrc
+                    ? '<img src="' + kesEscHtml_(bSrc) + '" referrerpolicy="no-referrer" alt="' + kesEscHtml_(bCap) + '" class="w-100 h-100" style="object-fit:cover;cursor:pointer;" onclick="bukaLightboxFotoKes_(\'' + bSrc.replace(/'/g, "\\'") + '\', \'' + kesEscHtml_(bCap + ' - ' + r.namaKepala).replace(/'/g, "\\'") + '\')">'
+                    : '<span class="text-muted small">Belum ada gambar</span>') +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+    }
+
     body.innerHTML =
       '<div class="row g-3 mb-3">' +
         '<div class="col-md-6">' +
@@ -116356,6 +116515,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
             '<table class="table table-sm table-borderless small mb-0">' +
               '<tr><td class="text-muted" width="42%">Kepala Keluarga</td><td><b>' + kesEscHtml_(r.namaKepala) + '</b></td></tr>' +
               '<tr><td class="text-muted">NIK / No. KK</td><td class="font-monospace">' + kesEscHtml_(r.nik || '-') + ' / ' + kesEscHtml_(r.nkk || '-') + '</td></tr>' +
+              '<tr><td class="text-muted">Tempat, Tgl Lahir</td><td>' + kesEscHtml_(r.tempatTglLahir || '-') + '</td></tr>' +
               '<tr><td class="text-muted">Jumlah Jiwa KK</td><td>' + kesEscHtml_(r.jumlahAnggota || '1') + ' Orang</td></tr>' +
               '<tr><td class="text-muted">Alamat / Dusun</td><td>' + kesEscHtml_(r.alamat || '-') + ' RT ' + kesEscHtml_(r.rt || '-') + '/RW ' + kesEscHtml_(r.rw || '-') + ' (Dusun ' + kesEscHtml_(r.dusun || '-') + ')</td></tr>' +
               '<tr><td class="text-muted">No. HP / WA</td><td>' + kesEscHtml_(r.noHp || '-') + '</td></tr>' +
@@ -116365,23 +116525,22 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         '</div>' +
         '<div class="col-md-6">' +
           '<div class="card border rounded-4 p-3 h-100 bg-light">' +
-            '<h6 class="fw-bold text-dark mb-2"><i class="fas fa-tools me-1 text-danger"></i> Kondisi Fisik Bangunan &amp; Realisasi</h6>' +
+            '<h6 class="fw-bold text-dark mb-2"><i class="fas fa-tools me-1 text-danger"></i> Kondisi Fisik Bangunan &amp; Anggaran</h6>' +
             '<table class="table table-sm table-borderless small mb-0">' +
               '<tr><td class="text-muted" width="42%">Kepemilikan / Luas</td><td>' + kesEscHtml_(r.statusKepemilikan || '-') + ' (' + kesEscHtml_(r.luasRumahM2 || '-') + ' m&sup2;)</td></tr>' +
               '<tr><td class="text-muted">Lantai Terluas &amp; Kondisi</td><td>' + kesEscHtml_(formatKomponenDisplayRutilahu_('lantai', r)) + '</td></tr>' +
               '<tr><td class="text-muted">Dinding Terluas &amp; Kondisi</td><td>' + kesEscHtml_(formatKomponenDisplayRutilahu_('dinding', r)) + '</td></tr>' +
               '<tr><td class="text-muted">Atap Terluas &amp; Kondisi</td><td>' + kesEscHtml_(formatKomponenDisplayRutilahu_('atap', r)) + '</td></tr>' +
               '<tr><td class="text-muted">WC / Sumber Air</td><td>' + kesEscHtml_(r.kondisiWc || '-') + ' &bull; ' + kesEscHtml_(r.sumberAir || '-') + '</td></tr>' +
-              '<tr><td class="text-muted">Listrik / No. &amp; Daya</td><td>' + kesEscHtml_(r.peneranganListrik || '-') + (r.nomorListrik ? (' &bull; No: <span class="font-monospace">' + kesEscHtml_(r.nomorListrik) + '</span>') : '') + (r.dayaListrikKwh ? (' &bull; ' + kesEscHtml_(r.dayaListrikKwh)) : '') + '</td></tr>' +
+              '<tr><td class="text-muted">Listrik &amp; ID PLN</td><td>' + kesEscHtml_(r.peneranganListrik || r.dayaListrikKwh || '-') + (r.nomorListrik ? (' &bull; No: <span class="font-monospace">' + kesEscHtml_(r.nomorListrik) + '</span>') : '') + '</td></tr>' +
+              '<tr><td class="text-muted">Sumber Anggaran</td><td><b class="text-primary">' + kesEscHtml_(r.sumberAnggaran || r.sumberAnggaranPerbaikan || '-') + '</b></td></tr>' +
               '<tr><td class="text-muted">Ketersediaan Swadaya</td><td><span class="badge ' + (String(r.ketersediaanSwadaya || '').toLowerCase() === 'tidak' ? 'bg-secondary' : 'bg-success') + '">' + kesEscHtml_(r.ketersediaanSwadaya || '-') + '</span></td></tr>' +
               '<tr><td class="text-muted">Berkas Pendukung</td><td>' + buildDocChecklistBadgesRutilahu_(r) + '</td></tr>' +
               '<tr><td class="text-muted">Kerusakan / Status</td><td><span class="badge bg-danger">' + kesEscHtml_(r.tingkatKerusakan || '-') + '</span> <span class="badge bg-primary">' + kesEscHtml_(r.statusPengajuan || '-') + '</span></td></tr>' +
               '<tr><td class="text-muted">Status Realisasi</td><td><span class="badge ' + (isTerealisasi ? 'bg-success' : 'bg-warning text-dark') + '">' + (isTerealisasi ? 'Terealisasi' : 'Belum Terealisasi') + '</span></td></tr>' +
               '<tr><td class="text-muted">Tahun / Catatan</td><td>' + kesEscHtml_(r.tahunUsulan || '-') + ' — ' + kesEscHtml_(r.keterangan || '-') + '</td></tr>' +
               ((r.sumberAnggaranPerbaikan || r.nominalAnggaranPerbaikan || r.tanggalPelaksanaanPerbaikan)
-                ? ('<tr><td class="text-muted">Sumber Anggaran</td><td><b class="text-success">' + kesEscHtml_(r.sumberAnggaranPerbaikan || '-') + '</b></td></tr>' +
-                   '<tr><td class="text-muted">Nominal Anggaran</td><td><b class="text-success">Rp ' + (Number(String(r.nominalAnggaranPerbaikan || 0).replace(/[^0-9.-]/g, '')) || 0).toLocaleString('id-ID') + '</b></td></tr>' +
-                   '<tr><td class="text-muted">Tgl Pelaksanaan</td><td><b>' + kesEscHtml_(r.tanggalPelaksanaanPerbaikan || '-') + '</b></td></tr>')
+                ? ('<tr><td class="text-muted">Realisasi Anggaran</td><td><b class="text-success">' + kesEscHtml_(r.sumberAnggaranPerbaikan || r.sumberAnggaran || '-') + '</b> &bull; Rp ' + (Number(String(r.nominalAnggaranPerbaikan || 0).replace(/[^0-9.-]/g, '')) || 0).toLocaleString('id-ID') + ' &bull; ' + kesEscHtml_(r.tanggalPelaksanaanPerbaikan || '-') + '</td></tr>')
                 : '') +
             '</table>' +
           '</div>' +
@@ -116414,7 +116573,8 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
           : ('Dokumentasi Foto Kondisi Awal 0% (' + hitungFotoStageRutilahu_(r, '0') + '/' + RUTILAHU_PHOTO_SLOTS.length + ' Foto)')) +
         ' <span class="small fw-normal text-muted">(Klik foto untuk perbesar)</span>' +
       '</h6>' +
-      '<div class="row g-2">' + gridFotos + '</div>';
+      '<div class="row g-2">' + gridFotos + '</div>' +
+      gridBahanHtml;
 
     if (typeof openModalSafe === 'function') openModalSafe('modalDetailRutilahu');
   };
@@ -116476,7 +116636,9 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         NIK: r.nik,
         No_KK: r.nkk,
         Nama_Kepala_Keluarga: r.namaKepala,
+        Tempat_Tgl_Lahir: r.tempatTglLahir || '',
         Jml_Anggota: r.jumlahAnggota,
+        No_HP: r.noHp || '',
         Alamat: r.alamat,
         RT: r.rt,
         RW: r.rw,
@@ -116489,14 +116651,15 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         Jenis_Dinding: formatKomponenDisplayRutilahu_('dinding', r),
         WC: r.kondisiWc,
         Air: r.sumberAir,
-        Listrik: r.peneranganListrik,
+        Listrik: r.peneranganListrik || r.dayaListrikKwh || '',
         Nomor_Listrik: r.nomorListrik || '',
-        Daya_kWh: r.dayaListrikKwh || '',
+        Sumber_Anggaran: r.sumberAnggaran || r.sumberAnggaranPerbaikan || '',
         Ketersediaan_Swadaya: r.ketersediaanSwadaya || '',
         Berkas_Legalitas_Tanah: r.fileLegalitasTanah || '',
         Berkas_Pernyataan_Swadaya: r.filePernyataanSwadaya || '',
         Berkas_KK: r.fileKk || '',
         Berkas_eKTP: r.fileEktp || '',
+        Foto_Bahan_Bangunan: normalisasiFotoBahanListClient_(r.fotoBahanBangunan).map(function(b) { return (b.caption ? (b.caption + ': ') : '') + (b.url || ''); }).filter(Boolean).join(' | '),
         Tingkat_Kerusakan: r.tingkatKerusakan,
         Status_Pengajuan: r.statusPengajuan,
         Status_Realisasi: isReal ? 'Terealisasi' : 'Belum Terealisasi',
@@ -116750,8 +116913,9 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       var cnt100 = hitungFotoStageRutilahu_(r, '100');
       var statusText = '<b>' + (isReal ? 'Terealisasi' : 'Belum Terealisasi') + '</b> — ' + kesEscHtml_(r.statusPengajuan || '-');
       if (r.tahunUsulan) statusText += ' (' + kesEscHtml_(r.tahunUsulan) + ')';
-      if (r.sumberAnggaranPerbaikan || nomRp || r.tanggalPelaksanaanPerbaikan) {
-        statusText += '<br><small>Sumber: ' + kesEscHtml_(r.sumberAnggaranPerbaikan || '-') +
+      var sumberDispCtk = r.sumberAnggaranPerbaikan || r.sumberAnggaran || '';
+      if (sumberDispCtk || nomRp || r.tanggalPelaksanaanPerbaikan) {
+        statusText += '<br><small>Sumber: ' + kesEscHtml_(sumberDispCtk || '-') +
           (nomRp ? (' | Rp ' + nomRp.toLocaleString('id-ID')) : '') +
           (r.tanggalPelaksanaanPerbaikan ? (' | Tgl: ' + kesEscHtml_(r.tanggalPelaksanaanPerbaikan)) : '') + '</small>';
       }
@@ -116763,7 +116927,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         '<td><b>' + kesEscHtml_(r.namaKepala || '-') + '</b><br><small>NIK: ' + kesEscHtml_(r.nik || '-') + '</small><br><small>KK: ' + kesEscHtml_(r.nkk || '-') + '</small></td>' +
         '<td>' + kesEscHtml_(r.alamat || '-') + rtRw + '<br><small>Dusun ' + kesEscHtml_(r.dusun || '-') + '</small></td>' +
         '<td style="font-family:monospace;font-size:9px;white-space:nowrap;">' + kesEscHtml_(r.titikKoordinat || '-') + '</td>' +
-        '<td><b>' + kesEscHtml_(r.tingkatKerusakan || '-') + '</b><br><small>Atap: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('atap', r)) + ' &bull; Lantai: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('lantai', r)) + ' &bull; Dinding: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('dinding', r)) + ' &bull; WC: ' + kesEscHtml_(r.kondisiWc || '-') + '</small><br><small>Listrik: ' + kesEscHtml_(r.dayaListrikKwh || r.peneranganListrik || '-') + (r.nomorListrik ? (' (' + kesEscHtml_(r.nomorListrik) + ')') : '') + ' &bull; Swadaya: <b>' + kesEscHtml_(r.ketersediaanSwadaya || '-') + '</b></small></td>' +
+        '<td><b>' + kesEscHtml_(r.tingkatKerusakan || '-') + '</b><br><small>Atap: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('atap', r)) + ' &bull; Lantai: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('lantai', r)) + ' &bull; Dinding: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('dinding', r)) + ' &bull; WC: ' + kesEscHtml_(r.kondisiWc || '-') + '</small><br><small>Listrik: ' + kesEscHtml_(r.peneranganListrik || r.dayaListrikKwh || '-') + (r.nomorListrik ? (' (' + kesEscHtml_(r.nomorListrik) + ')') : '') + ' &bull; Swadaya: <b>' + kesEscHtml_(r.ketersediaanSwadaya || '-') + '</b></small></td>' +
         '<td>' + statusText + '</td>' +
         '<td style="text-align:center;white-space:nowrap;">' + fotoTxt + '</td>' +
       '</tr>';
@@ -116798,82 +116962,92 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
 
   function getFormSnapshotSwadayaRutilahu_() {
     var getV = function(id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
-    var lantaiJenis = getV('rut_jenis_lantai');
-    var lantaiLain = getV('rut_jenis_lantai_lainnya');
-    var dindingJenis = getV('rut_jenis_dinding');
-    var dindingLain = getV('rut_jenis_dinding_lainnya');
-    var fmt = function(j, l, s) {
-      var jd = (j.toLowerCase().indexOf('lainnya') !== -1 && l) ? (j + ': ' + l) : j;
-      return [jd, s ? ('(' + s + ')') : ''].filter(Boolean).join(' ');
-    };
+    var nmRaw = getV('rut_nama_kepala');
+    var nikRaw = getV('rut_nik');
+    var ttlRaw = getV('rut_ttl');
+    var rtRaw = getV('rut_rt');
+    var rwRaw = getV('rut_rw');
+    var dsnRaw = getV('rut_dusun');
+    var hpRaw = getV('rut_no_hp');
     return {
-      namaKepala: getV('rut_nama_kepala') || '........................................',
-      nik: getV('rut_nik') || '................................',
-      nkk: getV('rut_nkk') || '................................',
-      noHp: getV('rut_no_hp') || '-',
-      alamat: getV('rut_alamat') || '-',
-      rt: getV('rut_rt') || '-',
-      rw: getV('rut_rw') || '-',
-      dusun: getV('rut_dusun') || '-',
-      statusKepemilikan: getV('rut_kepemilikan') || 'Milik Sendiri',
-      luasRumahM2: getV('rut_luas') || '-',
-      nomorListrik: getV('rut_nomor_listrik') || '-',
-      dayaListrikKwh: getV('rut_daya_listrik') || getV('rut_listrik') || '-',
-      lantaiStr: fmt(lantaiJenis, lantaiLain, getV('rut_kondisi_lantai_status')),
-      dindingStr: fmt(dindingJenis, dindingLain, getV('rut_kondisi_dinding_status')),
-      atapStr: fmt(getV('rut_jenis_atap'), '', getV('rut_kondisi_atap_status')),
-      tingkatKerusakan: getV('rut_kerusakan') || 'Rusak Berat',
-      tahunUsulan: getV('rut_tahun') || String(new Date().getFullYear()),
-      ketersediaanSwadaya: getV('rut_ketersediaan_swadaya') || 'Ya'
+      namaKepalaRaw: nmRaw,
+      namaKepala: nmRaw || '....................................................................................',
+      nik: nikRaw || '....................................................................................',
+      tempatTglLahir: ttlRaw || '....................................................................................',
+      dusun: dsnRaw || '..............................................',
+      rtRaw: rtRaw,
+      rwRaw: rwRaw,
+      rt: rtRaw || '.........',
+      rw: rwRaw || '.........',
+      noHp: hpRaw || '....................................................................................',
+      sumberAnggaran: getV('rut_sumber_anggaran'),
+      tahunUsulan: getV('rut_tahun') || ''
     };
   }
 
   function buildHtmlPernyataanSwadayaRutilahu_(d) {
     var cfg = (typeof window !== 'undefined' && window.WEBSITE_SETTING) ? window.WEBSITE_SETTING : {};
     var idn = (typeof getIdentitasDesaAktifClient_ === 'function') ? getIdentitasDesaAktifClient_(cfg) : {
-      desaPlain: 'Desa', desaUpper: 'DESA', kecTitle: 'Kecamatan', kabTitle: 'Kabupaten', kadesTitle: 'Kepala Desa'
+      desaPlain: 'Desa', desaTitle: 'Desa Situraja Utara', kecTitle: 'Kecamatan Situraja', kabTitle: 'Kabupaten Sumedang', kadesTitle: 'Kepala Desa'
     };
     var pej = (typeof window.getPejabatDesaSistem_ === 'function') ? window.getPejabatDesaSistem_() : {};
-    var namaKades = pej.namaKades || cfg.nama_kades || idn.kadesTitle || 'Kepala Desa';
-    var tglHariIni = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    var isYa = String(d.ketersediaanSwadaya || 'Ya').toLowerCase() !== 'tidak';
-    var kalimatSwadaya = isYa
-      ? ('menyatakan dengan sebenar-benarnya bahwa saya <b>BERSEDIA MELAKUKAN SWADAYA MASYARAKAT</b> (tenaga, bahan bangunan tambahan, atau biaya pendukung sesuai kemampuan) guna mendukung kelancaran pelaksanaan rehabilitasi Rumah Tidak Layak Huni (RUTILAHU) Tahun <b>' + kesEscHtml_(d.tahunUsulan) + '</b>.')
-      : ('menyatakan dengan sebenar-benarnya bahwa kondisi ekonomi keluarga saya saat ini <b>BELUM MAMPU / TIDAK TERSEDIA SWADAYA</b> secara finansial maupun material dalam pengajuan rehabilitasi Rumah Tidak Layak Huni (RUTILAHU) Tahun <b>' + kesEscHtml_(d.tahunUsulan) + '</b>.');
+    var namaKadesRaw = String(pej.namaKades || cfg.nama_kades || '').trim();
+    var kadesInvalid = (typeof isNamaPejabatInvalidClient_ === 'function') ? isNamaPejabatInvalidClient_(namaKadesRaw) : (!namaKadesRaw || /^[.\-\s]+$/.test(namaKadesRaw));
+    var namaKadesDisp = (!kadesInvalid && namaKadesRaw) ? kesEscHtml_(namaKadesRaw) : '....................................................';
+    var namaPemohonDisp = d.namaKepalaRaw ? kesEscHtml_(d.namaKepalaRaw) : '....................................................';
+    var sumberStr = d.sumberAnggaran
+      ? ('<b>' + kesEscHtml_(d.sumberAnggaran) + '</b>')
+      : '<b>[Dana Desa / APBD Kabupaten / APBD Provinsi / BSPS (Kementerian PKP)]</b>';
+    var tahunStr = d.tahunUsulan ? kesEscHtml_(d.tahunUsulan) : '...............';
+    var tahunTtd = d.tahunUsulan ? kesEscHtml_(d.tahunUsulan) : '202...';
+    var kecDisp = idn.kecTitle || 'Kecamatan Situraja';
+    var kabDisp = idn.kabTitle || 'Kabupaten Sumedang';
+    var desaTitleDisp = idn.desaTitle || ('Desa ' + (idn.desaPlain || 'Situraja Utara'));
+    var desaPlainDisp = idn.desaPlain || 'Situraja Utara';
 
-    return '<div style="font-family:\'Times New Roman\',Times,serif;font-size:11.5pt;color:#000;line-height:1.45;padding:4px 8px;">' +
-      bangunKopSuratCetakKes_() +
-      '<div style="text-align:center;margin:10px 0 14px 0;">' +
-        '<div style="font-size:13pt;font-weight:bold;text-decoration:underline;">SURAT PERNYATAAN KETERSEDIAAN SWADAYA RUTILAHU</div>' +
-        '<div style="font-size:10.5pt;">Program Bantuan Stimulan Rumah Tidak Layak Huni (Tahun Usulan ' + kesEscHtml_(d.tahunUsulan) + ')</div>' +
+    return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#000;line-height:1.42;padding:6px 12px;">' +
+      '<div style="text-align:center;margin:0 0 16px 0;font-size:11pt;font-weight:bold;text-decoration:underline;line-height:1.35;">' +
+        'SURAT PERNYATAAN KESIAPAN SWADAYA<br>PENERIMA MANFAAT RUTILAHU' +
       '</div>' +
       '<p style="margin:0 0 8px 0;">Yang bertanda tangan di bawah ini:</p>' +
-      '<table border="0" cellspacing="0" cellpadding="3" style="width:100%;font-size:11pt;margin-bottom:10px;">' +
-        '<tr><td style="width:210px;">Nama Lengkap / Pemilik</td><td style="width:14px;">:</td><td><b>' + kesEscHtml_(d.namaKepala) + '</b></td></tr>' +
-        '<tr><td>NIK</td><td>:</td><td>' + kesEscHtml_(d.nik) + '</td></tr>' +
-        '<tr><td>Nomor Kartu Keluarga (KK)</td><td>:</td><td>' + kesEscHtml_(d.nkk) + '</td></tr>' +
-        '<tr><td>No. HP / Telepon</td><td>:</td><td>' + kesEscHtml_(d.noHp) + '</td></tr>' +
-        '<tr><td>Alamat Rumah</td><td>:</td><td>' + kesEscHtml_(d.alamat) + ', RT ' + kesEscHtml_(d.rt) + ' / RW ' + kesEscHtml_(d.rw) + ', Dusun ' + kesEscHtml_(d.dusun) + ', ' + kesEscHtml_(idn.desaPlain) + ', Kec. ' + kesEscHtml_(idn.kecTitle) + ', Kab. ' + kesEscHtml_(idn.kabTitle) + '</td></tr>' +
-        '<tr><td>Kepemilikan &amp; Luas Rumah</td><td>:</td><td>' + kesEscHtml_(d.statusKepemilikan) + ' (' + kesEscHtml_(d.luasRumahM2) + ' m&sup2;)</td></tr>' +
-        '<tr><td>Nomor Listrik / Daya kWh</td><td>:</td><td>' + kesEscHtml_(d.nomorListrik) + ' / ' + kesEscHtml_(d.dayaListrikKwh) + '</td></tr>' +
-        '<tr><td>Kondisi Fisik Terluas</td><td>:</td><td>Lantai: ' + kesEscHtml_(d.lantaiStr) + '; Dinding: ' + kesEscHtml_(d.dindingStr) + '; Atap: ' + kesEscHtml_(d.atapStr) + ' (' + kesEscHtml_(d.tingkatKerusakan) + ')</td></tr>' +
-        '<tr><td>Ketersediaan Swadaya</td><td>:</td><td><b>' + kesEscHtml_(d.ketersediaanSwadaya) + '</b></td></tr>' +
+      '<table border="0" cellspacing="0" cellpadding="2" style="width:100%;font-size:10.5pt;margin-bottom:10px;border-collapse:collapse;">' +
+        '<tr><td style="width:175px;vertical-align:top;padding:2px 0;">Nama Lengkap</td><td style="width:14px;vertical-align:top;padding:2px 0;">:</td><td style="vertical-align:top;padding:2px 0;">' + (d.namaKepalaRaw ? ('<b>' + kesEscHtml_(d.namaKepalaRaw) + '</b>') : kesEscHtml_(d.namaKepala)) + '</td></tr>' +
+        '<tr><td style="vertical-align:top;padding:2px 0;">NIK</td><td style="vertical-align:top;padding:2px 0;">:</td><td style="vertical-align:top;padding:2px 0;">' + kesEscHtml_(d.nik) + '</td></tr>' +
+        '<tr><td style="vertical-align:top;padding:2px 0;">Tempat, Tanggal Lahir</td><td style="vertical-align:top;padding:2px 0;">:</td><td style="vertical-align:top;padding:2px 0;">' + kesEscHtml_(d.tempatTglLahir) + '</td></tr>' +
+        '<tr><td style="vertical-align:top;padding:2px 0;">Alamat Rumah</td><td style="vertical-align:top;padding:2px 0;">:</td><td style="vertical-align:top;padding:2px 0;">Dusun ' + kesEscHtml_(d.dusun) + ' RT/RW ' + kesEscHtml_(d.rt) + ' / ' + kesEscHtml_(d.rw) + '<br>' + kesEscHtml_(desaTitleDisp) + ', ' + kesEscHtml_(kecDisp) + '<br>' + kesEscHtml_(kabDisp) + '</td></tr>' +
+        '<tr><td style="vertical-align:top;padding:2px 0;">No. HP / WhatsApp</td><td style="vertical-align:top;padding:2px 0;">:</td><td style="vertical-align:top;padding:2px 0;">' + kesEscHtml_(d.noHp) + '</td></tr>' +
       '</table>' +
-      '<p style="text-align:justify;margin:0 0 10px 0;">Dengan ini ' + kalimatSwadaya + '</p>' +
-      '<p style="text-align:justify;margin:0 0 18px 0;">Demikian surat pernyataan ini saya buat dengan penuh kesadaran tanpa ada paksaan dari pihak mana pun untuk digunakan sebagai kelengkapan administrasi pengajuan bantuan Rutilahu dan dapat dipertanggungjawabkan sesuai ketentuan yang berlaku.</p>' +
-      '<table border="0" cellspacing="0" cellpadding="2" style="width:100%;font-size:11pt;margin-top:16px;">' +
+      '<p style="text-align:justify;margin:0 0 8px 0;">Dengan ini menyatakan bahwa sebagai calon penerima manfaat bantuan <b>Rumah Tidak Layak Huni (RUTILAHU)</b> sumber anggaran ' + sumberStr + ' Tahun Anggaran ' + tahunStr + ', saya telah menerima sosialisasi dan <b>siap serta sanggup melaksanakan swadaya</b> dengan ketentuan sebagai berikut:</p>' +
+      '<table border="0" cellspacing="0" cellpadding="2" style="width:100%;font-size:10.5pt;margin:0 0 10px 6px;border-collapse:collapse;">' +
+        '<tr><td style="width:22px;vertical-align:top;padding:2px 0;">1.</td><td style="text-align:justify;vertical-align:top;padding:2px 0;">Menyediakan swadaya berupa tenaga kerja, konsumsi/gotong royong warga, dan/atau tambahan bahan material sesuai kemampuan guna mendukung kelancaran pelaksanaan pekerjaan.</td></tr>' +
+        '<tr><td style="vertical-align:top;padding:2px 0;">2.</td><td style="text-align:justify;vertical-align:top;padding:2px 0;">Memahami bahwa bantuan Rutilahu tidak mencakup biaya pembongkaran awal bangunan lama (jika diperlukan), pembersihan/pengangkutan sisa bongkaran (gragal) ke titik angkut, serta biaya penyambungan/instalasi baru PLN maupun PDAM, kecuali diatur lain dalam ketentuan program.</td></tr>' +
+        '<tr><td style="vertical-align:top;padding:2px 0;">3.</td><td style="text-align:justify;vertical-align:top;padding:2px 0;">Bersedia mengawasi, merawat, dan menyelesaikan pekerjaan sesuai jangka waktu serta rencana teknis yang disepakati bersama tim pelaksana/pendamping dan Pemerintah ' + kesEscHtml_(desaTitleDisp) + '.</td></tr>' +
+        '<tr><td style="vertical-align:top;padding:2px 0;">4.</td><td style="text-align:justify;vertical-align:top;padding:2px 0;">Menjamin bahwa tanah dan bangunan yang diusulkan berada dalam penguasaan sah saya dan tidak sedang dalam sengketa dengan pihak mana pun.</td></tr>' +
+        '<tr><td style="vertical-align:top;padding:2px 0;">5.</td><td style="text-align:justify;vertical-align:top;padding:2px 0;">Tidak akan mengalihkan, memperjualbelikan, atau menyewakan bantuan maupun hasil perbaikan rumah tersebut sesuai ketentuan peraturan perundang-undangan yang berlaku.</td></tr>' +
+      '</table>' +
+      '<p style="text-align:justify;margin:0 0 14px 0;">Surat pernyataan ini saya buat dalam keadaan sadar, tanpa paksaan dari pihak mana pun, dan dapat dipertanggungjawabkan sebagaimana mestinya.</p>' +
+      '<div style="text-align:right;margin:0 18px 2px 0;">' + kesEscHtml_(desaPlainDisp) + ', ............................... ' + tahunTtd + '</div>' +
+      '<table border="0" cellspacing="0" cellpadding="2" style="width:100%;font-size:10.5pt;margin-bottom:14px;border-collapse:collapse;">' +
         '<tr>' +
           '<td style="width:48%;text-align:center;vertical-align:top;">' +
-            'Mengetahui,<br><b>' + kesEscHtml_(idn.kadesTitle || 'Kepala Desa') + '</b>' +
-            '<div style="height:58px;"></div>' +
-            '<u><b>' + kesEscHtml_(namaKades) + '</b></u>' +
+            'Mengetahui,<br>Kepala ' + kesEscHtml_(desaTitleDisp) +
+            '<div style="height:64px;"></div>' +
+            '( ' + namaKadesDisp + ' )' +
           '</td>' +
           '<td style="width:52%;text-align:center;vertical-align:top;">' +
-            kesEscHtml_(idn.desaPlain) + ', ' + kesEscHtml_(tglHariIni) + '<br>Yang Membuat Pernyataan,' +
-            '<div style="height:58px;display:flex;align-items:center;justify-content:center;font-size:8.5pt;color:#64748b;"><i>(Materai Rp10.000)</i></div>' +
-            '<u><b>' + kesEscHtml_(d.namaKepala) + '</b></u>' +
+            'Yang Membuat Pernyataan,<br>Penerima Manfaat' +
+            '<div style="height:64px;padding-top:14px;font-size:10pt;"><i>Materai<br>Rp10.000</i></div>' +
+            '( ' + namaPemohonDisp + ' )' +
           '</td>' +
         '</tr>' +
+      '</table>' +
+      '<div style="margin:4px 0 4px 0;">Mengetahui,</div>' +
+      '<table border="0" cellspacing="0" cellpadding="3" style="width:100%;font-size:10.5pt;border-collapse:collapse;">' +
+        '<tr><td style="width:28%;padding:3px 0;">Jabatan</td><td style="width:36%;padding:3px 0;">Nama Lengkap</td><td style="width:36%;padding:3px 0;">Tanda Tangan</td></tr>' +
+        '<tr><td style="padding:5px 0;">1. BPD</td><td style="padding:5px 0;">&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;</td><td style="padding:5px 0;">&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;</td></tr>' +
+        '<tr><td style="padding:5px 0;">2. LPM</td><td style="padding:5px 0;">&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;</td><td style="padding:5px 0;">&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;</td></tr>' +
+        '<tr><td style="padding:5px 0;">3. Ketua RT ' + (d.rtRaw ? kesEscHtml_(d.rtRaw) : '&hellip;.') + '</td><td style="padding:5px 0;">&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;</td><td style="padding:5px 0;">&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;</td></tr>' +
+        '<tr><td style="padding:5px 0;">4. Ketua RW ' + (d.rwRaw ? kesEscHtml_(d.rwRaw) : '&hellip;.') + '</td><td style="padding:5px 0;">&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;</td><td style="padding:5px 0;">&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;&hellip;</td></tr>' +
       '</table>' +
     '</div>';
   }
@@ -116882,10 +117056,10 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
     var d = getFormSnapshotSwadayaRutilahu_();
     var bodyHtml = buildHtmlPernyataanSwadayaRutilahu_(d);
     var docWrap = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
-      '<head><meta charset="utf-8"><title>Surat Pernyataan Swadaya Rutilahu</title>' +
-      '<style>@page{size:215mm 330mm;margin:15mm 18mm;}body{font-family:"Times New Roman",serif;font-size:11.5pt;}</style>' +
+      '<head><meta charset="utf-8"><title>Surat Pernyataan Kesiapan Swadaya Rutilahu</title>' +
+      '<style>@page{size:215mm 330mm;margin:16mm 20mm;}body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;}</style>' +
       '</head><body>' + bodyHtml + '</body></html>';
-    var slugNama = String(d.namaKepala || 'Warga').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Warga';
+    var slugNama = String(d.namaKepalaRaw || 'Warga').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Warga';
     var fn = 'Pernyataan_Swadaya_Rutilahu_' + slugNama + '.doc';
     var blob = new Blob(['\ufeff', docWrap], { type: 'application/msword' });
     if (typeof window.unduhBlobAtauDataUrlAmanRsm_ === 'function') {
@@ -116984,6 +117158,23 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         buildThreeColTableGrid(docImageCards);
     }
 
+    var bahanPrintCards = [];
+    normalisasiFotoBahanListClient_(r.fotoBahanBangunan).forEach(function(bh, bi) {
+      var uRaw = String(bh && bh.url || '').trim();
+      if (!uRaw) return;
+      var lblBh = String(bh.caption || ('Bahan Bangunan #' + (bi + 1))).trim();
+      bahanPrintCards.push(
+        '<div class="kes-foto-card" style="break-inside:avoid;page-break-inside:avoid;">' +
+          buildPrintImgBox('Bahan #' + (bi + 1) + ' — ' + lblBh, uRaw, 108) +
+        '</div>'
+      );
+    });
+    if (bahanPrintCards.length > 0) {
+      docPreviewsHtml +=
+        '<div style="font-weight:bold;font-size:10px;margin:8px 0 4px 0;text-transform:uppercase;">Dokumentasi Foto Bahan Bangunan (' + bahanPrintCards.length + ' Foto)</div>' +
+        buildThreeColTableGrid(bahanPrintCards);
+    }
+
     var nomPerb = Number(String(r.nominalAnggaranPerbaikan || 0).replace(/[^0-9.-]/g, '')) || 0;
     var rtRw = (r.rt || r.rw) ? (' RT ' + kesEscHtml_(r.rt || '-') + '/RW ' + kesEscHtml_(r.rw || '-')) : '';
     var hasPerbaikanInfo = !!(r.sumberAnggaranPerbaikan || nomPerb || r.tanggalPelaksanaanPerbaikan || isReal);
@@ -117000,8 +117191,8 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         '<tr><td style="background:#f8fafc;"><b>Alamat / Wilayah</b></td><td>' + kesEscHtml_(r.alamat || '-') + rtRw + ' &bull; Dusun ' + kesEscHtml_(r.dusun || '-') + (r.noHp ? (' &bull; HP: ' + kesEscHtml_(r.noHp)) : '') + '</td></tr>' +
         '<tr><td style="background:#f8fafc;"><b>Koordinat &amp; Kepemilikan</b></td><td><span style="font-family:monospace;">' + kesEscHtml_(r.titikKoordinat || '-') + '</span> &bull; Kepemilikan: <b>' + kesEscHtml_(r.statusKepemilikan || '-') + '</b> &bull; Luas: ' + kesEscHtml_(r.luasRumahM2 || '-') + ' m&sup2;</td></tr>' +
         '<tr><td style="background:#f8fafc;"><b>Komponen Bangunan Terluas</b></td><td><b>Lantai:</b> ' + kesEscHtml_(formatKomponenDisplayRutilahu_('lantai', r)) + ' &bull; <b>Dinding:</b> ' + kesEscHtml_(formatKomponenDisplayRutilahu_('dinding', r)) + ' &bull; <b>Atap:</b> ' + kesEscHtml_(formatKomponenDisplayRutilahu_('atap', r)) + '</td></tr>' +
-        '<tr><td style="background:#f8fafc;"><b>Sanitasi, Air &amp; Listrik</b></td><td>WC: ' + kesEscHtml_(r.kondisiWc || '-') + ' &bull; Air: ' + kesEscHtml_(r.sumberAir || '-') + ' &bull; Listrik: ' + kesEscHtml_(r.peneranganListrik || '-') + (r.nomorListrik ? (' &bull; No. PLN: ' + kesEscHtml_(r.nomorListrik)) : '') + (r.dayaListrikKwh ? (' &bull; Daya: ' + kesEscHtml_(r.dayaListrikKwh)) : '') + '</td></tr>' +
-        '<tr><td style="background:#f8fafc;"><b>Swadaya &amp; Kelengkapan Berkas</b></td><td>Ketersediaan Swadaya: <b>' + kesEscHtml_(r.ketersediaanSwadaya || '-') + '</b> &bull; ' + docSummaryParts.join(' &bull; ') + '</td></tr>' +
+        '<tr><td style="background:#f8fafc;"><b>Sanitasi, Air &amp; Listrik</b></td><td>WC: ' + kesEscHtml_(r.kondisiWc || '-') + ' &bull; Air: ' + kesEscHtml_(r.sumberAir || '-') + ' &bull; Listrik: ' + kesEscHtml_(r.peneranganListrik || r.dayaListrikKwh || '-') + (r.nomorListrik ? (' &bull; No. PLN: ' + kesEscHtml_(r.nomorListrik)) : '') + '</td></tr>' +
+        '<tr><td style="background:#f8fafc;"><b>Swadaya &amp; Kelengkapan Berkas</b></td><td>Sumber Anggaran: <b>' + kesEscHtml_(r.sumberAnggaran || r.sumberAnggaranPerbaikan || '-') + '</b> &bull; Swadaya: <b>' + kesEscHtml_(r.ketersediaanSwadaya || '-') + '</b> &bull; ' + docSummaryParts.join(' &bull; ') + '</td></tr>' +
         '<tr><td style="background:#f8fafc;"><b>Kerusakan &amp; Pengajuan</b></td><td>Kerusakan: <b>' + kesEscHtml_(r.tingkatKerusakan || '-') + '</b> &bull; Status: <b>' + (isReal ? 'TEREALISASI' : 'BELUM TEREALISASI') + '</b> (' + kesEscHtml_(r.statusPengajuan || '-') + ', Tahun ' + kesEscHtml_(r.tahunUsulan || '-') + ')' + (r.keterangan ? (' — ' + kesEscHtml_(r.keterangan)) : '') + '</td></tr>' +
         (hasPerbaikanInfo
           ? ('<tr><td style="background:#ecfdf5;"><b>Realisasi Perbaikan</b></td><td>Sumber Anggaran: <b>' + kesEscHtml_(r.sumberAnggaranPerbaikan || '-') + '</b> &bull; Nominal: <b>Rp ' + nomPerb.toLocaleString('id-ID') + '</b> &bull; Tgl Pelaksanaan: <b>' + kesEscHtml_(r.tanggalPelaksanaanPerbaikan || '-') + '</b></td></tr>')
@@ -117046,6 +117237,9 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       RUTILAHU_DOC_SLOTS.forEach(function(dl) {
         addU(r[dl.field]);
       });
+      normalisasiFotoBahanListClient_(r.fotoBahanBangunan).forEach(function(bh) {
+        addU(bh && bh.url);
+      });
     });
     return urls;
   }
@@ -117057,8 +117251,8 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         '<td style="text-align:center;">' + (idx + 1) + '</td>' +
         '<td><b>' + kesEscHtml_(r.namaKepala || '-') + '</b><br><small>NIK: ' + kesEscHtml_(r.nik || '-') + '</small></td>' +
         '<td>' + kesEscHtml_(r.alamat || '-') + rtRw + ', Dusun ' + kesEscHtml_(r.dusun || '-') + '</td>' +
-        '<td>' + kesEscHtml_(r.nomorListrik || '-') + ' / ' + kesEscHtml_(r.dayaListrikKwh || r.peneranganListrik || '-') + '</td>' +
-        '<td>' + kesEscHtml_(r.ketersediaanSwadaya || '-') + '</td>' +
+        '<td>' + kesEscHtml_(r.peneranganListrik || r.dayaListrikKwh || '-') + (r.nomorListrik ? ('<br><small>' + kesEscHtml_(r.nomorListrik) + '</small>') : '') + '</td>' +
+        '<td>' + kesEscHtml_(r.sumberAnggaran || r.sumberAnggaranPerbaikan || '-') + '<br><small>Swadaya: ' + kesEscHtml_(r.ketersediaanSwadaya || '-') + '</small></td>' +
         '<td>Lantai: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('lantai', r)) + '<br>Dinding: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('dinding', r)) + '<br>Atap: ' + kesEscHtml_(formatKomponenDisplayRutilahu_('atap', r)) + '</td>' +
         '<td style="text-align:center;"><b>' + kesEscHtml_(r.tingkatKerusakan || '-') + '</b><br><small>Foto 0%: ' + hitungFotoStageRutilahu_(r, '0') + '/7</small></td>' +
       '</tr>';
@@ -117072,7 +117266,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
       '</div>' +
       '<table class="kes-data-table" border="1" cellspacing="0" cellpadding="4" style="width:100%;border-collapse:collapse;font-size:9.5px;">' +
         '<thead><tr style="background:#e2e8f0;text-align:center;">' +
-          '<th style="width:26px;">No</th><th>Pemilik / NIK</th><th>Alamat &amp; Dusun</th><th>No. Listrik &amp; Daya</th><th>Swadaya</th><th>Jenis &amp; Kondisi Lantai / Dinding / Atap</th><th>Kerusakan &amp; Foto</th>' +
+          '<th style="width:26px;">No</th><th>Pemilik / NIK</th><th>Alamat &amp; Dusun</th><th>Listrik &amp; ID PLN</th><th>Sumber &amp; Swadaya</th><th>Jenis &amp; Kondisi Lantai / Dinding / Atap</th><th>Kerusakan &amp; Foto</th>' +
         '</tr></thead>' +
         '<tbody>' + summaryRows + '</tbody>' +
       '</table>' +
@@ -117217,7 +117411,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
 
     var selSrc = document.getElementById('rut_rep_sumber');
     var custSrc = document.getElementById('rut_rep_sumber_custom');
-    var curSrc = String(r.sumberAnggaranPerbaikan || '').trim();
+    var curSrc = String(r.sumberAnggaranPerbaikan || r.sumberAnggaran || '').trim();
     if (selSrc) {
       var matched = curSrc ? Array.from(selSrc.options).find(function(o) { return o.value !== 'CUSTOM' && o.value.toLowerCase() === curSrc.toLowerCase(); }) : null;
       if (matched) {
@@ -117227,7 +117421,7 @@ window.cetakDaftarTanahKasPasar = cetakDaftarTanahKasPasar;
         selSrc.value = 'CUSTOM';
         if (custSrc) { custSrc.classList.remove('d-none'); custSrc.value = curSrc; }
       } else {
-        selSrc.value = 'Dana Desa (DDS)';
+        selSrc.value = 'Dana Desa';
         if (custSrc) { custSrc.classList.add('d-none'); custSrc.value = ''; }
       }
     }
