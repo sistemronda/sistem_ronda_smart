@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261226010652"></script>
-  <script src="./gas-shim.js?v=20261226010652"></script>
+  <script src="./config.js?v=20261226225920"></script>
+  <script src="./gas-shim.js?v=20261226225920"></script>
   <title>Sistem Ronda SMART - Desa Situraja Utara</title>
   <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
   <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -6093,6 +6093,12 @@
                 <button type="button" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm fw-bold" id="btnTambahPendudukTop" onclick="bukaModalTambahPenduduk()">
                   <i class="fas fa-user-plus me-1"></i> Tambah Penduduk
                 </button>
+                <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm fw-bold" id="btnCatatPindahDatangTop" style="display:none;" onclick="bukaModalTambahPenduduk(null, 'pindah_datang')">
+                  <i class="fas fa-truck-pickup me-1"></i> + Catat Pindah Datang
+                </button>
+                <button type="button" class="btn btn-info text-white btn-sm rounded-pill px-3 shadow-sm fw-bold" id="btnUploadArsipSuratPindahTop" style="display:none;" onclick="bukaModalArsipSuratPindah()">
+                  <i class="fas fa-file-upload me-1"></i> Upload Arsip Surat Pindah (Non-DB)
+                </button>
                 <button type="button" class="btn btn-info text-white btn-sm rounded-pill px-3 shadow-sm fw-bold" id="btnUploadDatabasePenduduk" onclick="bukaModalUploadPenduduk()">
                   <i class="fas fa-file-upload me-1"></i> Upload Database Penduduk
                 </button>
@@ -6228,6 +6234,45 @@
                     <button type="button" class="btn btn-outline-primary" id="btnPddkPrev" onclick="gantiHalamanPenduduk(-1)"><i class="fas fa-chevron-left"></i> Prev</button>
                     <span class="btn btn-white disabled fw-bold text-dark border" id="pddkPageNum">1 / 1</span>
                     <button type="button" class="btn btn-outline-primary" id="btnPddkNext" onclick="gantiHalamanPenduduk(1)">Next <i class="fas fa-chevron-right"></i></button>
+                  </div>
+                </div>
+
+                <!-- PANEL ARSIP SURAT PINDAH (TIDAK MASUK DATABASE PENDUDUK & STATISTIK) -->
+                <div id="panelArsipSuratPindahNonDb" class="border-top bg-light p-3" style="display:none;">
+                  <div class="card border-info shadow-sm rounded-3 overflow-hidden">
+                    <div class="card-header bg-info-subtle py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                      <div>
+                        <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-folder-open text-info me-2"></i>Arsip Surat Pindah (Tidak Masuk Database Penduduk)</h6>
+                        <small class="text-muted">Arsip dokumen Surat Pindah / SKPWNI ini <b>tidak menambah data ke Database Penduduk Aktif</b> dan <b>tidak dihitung pada statistik / mutasi penduduk</b>.</small>
+                      </div>
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-dark text-white rounded-pill px-3 py-1" id="badgeJumlahArsipSuratPindah">0 Arsip</span>
+                        <button type="button" class="btn btn-sm btn-info text-white fw-bold rounded-pill px-3" onclick="bukaModalArsipSuratPindah()">
+                          <i class="fas fa-cloud-upload-alt me-1"></i> Upload Arsip Surat Pindah
+                        </button>
+                      </div>
+                    </div>
+                    <div class="table-responsive" style="max-height: 360px;">
+                      <table class="table table-sm table-hover align-middle mb-0 text-nowrap">
+                        <thead class="table-light">
+                          <tr>
+                            <th class="ps-3 text-center" width="4%">No</th>
+                            <th>ID Arsip</th>
+                            <th>Jenis Surat</th>
+                            <th>No. Surat Pindah / SKPWNI</th>
+                            <th>Nama Warga &amp; Identitas</th>
+                            <th>Jiwa</th>
+                            <th>Daerah Asal / Tujuan</th>
+                            <th>Tanggal Surat</th>
+                            <th>Berkas Arsip</th>
+                            <th class="text-center">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody id="tbodyArsipSuratPindahNonDb">
+                          <tr><td colspan="10" class="text-center py-3 text-muted">Belum ada arsip surat pindah tanpa database penduduk.</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -21421,7 +21466,18 @@
 
             <!-- Form Khusus Pindah Datang -->
             <div id="sectionPindahDatang" class="p-3 mb-3 border rounded bg-white shadow-sm" style="display:none; border-left: 4px solid #1e7e34 !important;">
-              <h6 class="fw-bold text-success mb-2"><i class="fas fa-map-marked-alt me-1"></i> Data Daerah Asal & Tanggal Kedatangan</h6>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h6 class="fw-bold text-success mb-0"><i class="fas fa-map-marked-alt me-1"></i> Data Daerah Asal, Kedatangan &amp; Anggota Pindah Datang</h6>
+                <div class="form-check form-switch mb-0 bg-info-subtle border border-info rounded-pill px-3 py-1">
+                  <input class="form-check-input ms-0 me-2" type="checkbox" id="p_datang_hanya_arsip" onchange="toggleModeHanyaArsipPindahDatang_()">
+                  <label class="form-check-label small fw-bold text-dark" for="p_datang_hanya_arsip" style="cursor:pointer;">
+                    Hanya Upload Arsip Surat Pindah (TIDAK masuk Database Penduduk)
+                  </label>
+                </div>
+              </div>
+              <div id="alertModeHanyaArsipDatang" class="alert alert-info py-2 px-3 small mb-2 d-none">
+                <i class="fas fa-archive me-1"></i> <b>Mode Arsip Surat Pindah Aktif:</b> Data dan berkas yang diunggah akan disimpan ke <b>Arsip Surat Pindah</b> saja dan <b>TIDAK dimasukkan ke Database Penduduk maupun hitungan statistik penduduk</b>.
+              </div>
               <div class="row g-2">
                 <div class="col-md-3">
                   <label class="small fw-bold">Tanggal Datang</label>
@@ -21450,6 +21506,49 @@
                 <div class="col-md-3">
                   <label class="small fw-bold">4. Desa / Kelurahan Asal</label>
                   <select id="p_desaAsal" class="form-select form-select-sm"></select>
+                </div>
+
+                <!-- Upload Arsip Surat Pindah (Hanya tersimpan di Buku Pindah Datang / Arsip Drive, bukan Data_Penduduk) -->
+                <div class="col-12 mt-2">
+                  <div class="p-2 rounded border border-info-subtle bg-light">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                      <label class="small fw-bold text-info-emphasis mb-0">
+                        <i class="fas fa-file-upload me-1"></i> Upload Scan / Arsip Surat Pindah (SKPWNI — PDF / Gambar / Word, Opsional)
+                      </label>
+                      <small class="text-muted">File arsip tersimpan di Drive/Arsip Surat Pindah &amp; <b>tidak masuk ke Database Penduduk</b>.</small>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                      <input type="file" id="p_arsip_surat_file" accept="application/pdf,.pdf,image/*,.doc,.docx" class="form-control form-control-sm" style="max-width: 360px;" onchange="handlePilihArsipSuratPindahUI_(this, 'p_arsip')">
+                      <button type="button" class="btn btn-sm btn-outline-info d-none fw-bold" id="p_arsip_preview_btn" onclick="previewArsipFormStateUI_('p_arsip')">
+                        <i class="fas fa-eye me-1"></i> Lihat Berkas
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-danger d-none" id="p_arsip_clear_btn" onclick="hapusStateArsipSuratPindahUI_('p_arsip')" title="Hapus file arsip">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                    <div id="p_arsip_surat_info" class="small text-muted mt-1">Belum ada berkas dipilih (maks. 8 MB).</div>
+                  </div>
+                </div>
+
+                <!-- Daftar Anggota Keluarga Ikut Pindah Datang -->
+                <div class="col-12 mt-2" id="boxAnggotaPindahDatang">
+                  <div class="border border-success-subtle rounded-3 p-2 bg-success-subtle bg-opacity-10">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                      <div>
+                        <span class="fw-bold small text-success"><i class="fas fa-users me-1"></i> Anggota Keluarga Tambahan yang Ikut Pindah Datang</span>
+                        <span class="badge bg-success ms-1" id="badgeJmlAnggotaDatang">0 Anggota Tambahan</span>
+                        <div class="text-muted" style="font-size: 11px;">Data Keluarga (No. KK, Alamat Tujuan, RT/RW, Dusun) &amp; Daerah Asal mengikuti Pemohon Utama. Klik <b>+ Tambah Anggota</b> untuk menambah anggota keluarga (Istri, Anak, dll.).</div>
+                      </div>
+                      <button type="button" id="btnTambahAnggotaDatang" class="btn btn-sm btn-success fw-bold rounded-pill px-3 shadow-sm" onclick="tambahBarisAnggotaPindahDatangUI('p_datang')">
+                        <i class="fas fa-user-plus me-1"></i> + Tambah Anggota
+                      </button>
+                    </div>
+                    <div id="containerAnggotaPindahDatang" class="d-flex flex-column gap-2">
+                      <div class="text-center text-muted small py-2 bg-white rounded border border-dashed" id="emptyAnggotaDatangInfo">
+                        Belum ada anggota tambahan. Klik <b>+ Tambah Anggota</b> jika pendatang membawa anggota keluarga lain.
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -23811,6 +23910,325 @@
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL EDIT DATA PENDUDUK PINDAH DATANG + TAMBAH ANGGOTA + ARSIP SKPWNI -->
+  <!-- ===================================================================== -->
+  <div class="modal fade" id="modalEditPindahDatang" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header bg-info text-dark py-2 px-3 border-0">
+          <h5 class="modal-title fw-bold mb-0" id="ed_datang_modal_title">
+            <i class="fas fa-edit me-2"></i>Edit Data Penduduk Pindah Datang
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3" style="background:#f8fbfd;">
+          <form id="formEditPindahDatang" onsubmit="event.preventDefault(); simpanEditPindahDatangUI();">
+            <input type="hidden" id="ed_datang_id" value="">
+            <input type="hidden" id="ed_datang_group_id" value="">
+            <input type="hidden" id="ed_datang_old_nik" value="">
+
+            <div class="card border-info-subtle shadow-sm mb-3">
+              <div class="card-header bg-info-subtle py-2 fw-bold small text-dark">
+                <i class="fas fa-map-marked-alt me-1 text-info"></i> 1. Data Surat Pindah (SKPWNI), Daerah Asal &amp; Arsip Surat Pindah
+              </div>
+              <div class="card-body p-3">
+                <div class="row g-2">
+                  <div class="col-md-3">
+                    <label class="small fw-bold">Tanggal Datang</label>
+                    <input type="date" id="ed_tglDatang" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="small fw-bold text-success">Nomor SKPWNI / Surat Pindah</label>
+                    <input type="text" id="ed_noSkpwni" class="form-control form-control-sm font-monospace" placeholder="SKP-...">
+                  </div>
+                  <div class="col-md-5">
+                    <label class="small fw-bold">Alamat Asal (Jalan / Blok / No. Rumah)</label>
+                    <input type="text" id="ed_alamatAsal" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="small fw-bold">Provinsi Asal</label>
+                    <select id="ed_provAsal" class="form-select form-select-sm"></select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="small fw-bold">Kabupaten / Kota Asal</label>
+                    <select id="ed_kabAsal" class="form-select form-select-sm"></select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="small fw-bold">Kecamatan Asal</label>
+                    <select id="ed_kecAsal" class="form-select form-select-sm"></select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="small fw-bold">Desa / Kelurahan Asal</label>
+                    <select id="ed_desaAsal" class="form-select form-select-sm"></select>
+                  </div>
+
+                  <div class="col-12 mt-2">
+                    <div class="p-2 rounded border bg-light">
+                      <label class="small fw-bold text-info-emphasis mb-1 d-block">
+                        <i class="fas fa-file-upload me-1"></i> Upload / Ganti Arsip Surat Pindah (Hanya Arsip Buku Pindah Datang, Tidak Masuk Database Penduduk)
+                      </label>
+                      <div class="d-flex flex-wrap align-items-center gap-2">
+                        <input type="file" id="ed_arsip_surat_file" accept="application/pdf,.pdf,image/*,.doc,.docx" class="form-control form-control-sm" style="max-width:360px;" onchange="handlePilihArsipSuratPindahUI_(this, 'ed_arsip')">
+                        <button type="button" class="btn btn-sm btn-outline-info d-none fw-bold" id="ed_arsip_preview_btn" onclick="previewArsipFormStateUI_('ed_arsip')">
+                          <i class="fas fa-eye me-1"></i> Lihat Arsip Saat Ini
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger d-none" id="ed_arsip_clear_btn" onclick="hapusStateArsipSuratPindahUI_('ed_arsip')" title="Hapus file arsip">
+                          <i class="fas fa-trash"></i> Hapus Berkas
+                        </button>
+                      </div>
+                      <div id="ed_arsip_surat_info" class="small text-muted mt-1">Belum ada arsip terunggah.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-success-subtle shadow-sm mb-3">
+              <div class="card-header bg-success-subtle py-2 fw-bold small text-dark">
+                <i class="fas fa-home me-1 text-success"></i> 2. Alamat Tujuan &amp; Identitas Pendatang
+              </div>
+              <div class="card-body p-3">
+                <div class="row g-2">
+                  <div class="col-md-3">
+                    <label class="small fw-bold">No. KK Tujuan (16 Digit)</label>
+                    <input type="text" id="ed_nkk" maxlength="16" inputmode="numeric" class="form-control form-control-sm font-monospace fw-bold" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="small fw-bold">Alamat Tujuan</label>
+                    <input type="text" id="ed_alamat" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="small fw-bold">Dusun</label>
+                    <input type="text" id="ed_dusun" list="daftarWilayahKadusAuto" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-md-1">
+                    <label class="small fw-bold">RT</label>
+                    <input type="text" id="ed_rt" class="form-control form-control-sm text-center font-monospace">
+                  </div>
+                  <div class="col-md-1">
+                    <label class="small fw-bold">RW</label>
+                    <input type="text" id="ed_rw" class="form-control form-control-sm text-center font-monospace">
+                  </div>
+
+                  <div class="col-md-3">
+                    <label class="small fw-bold">NIK (16 Digit) <span class="text-danger">*</span></label>
+                    <input type="text" id="ed_nik" maxlength="16" inputmode="numeric" class="form-control form-control-sm font-monospace fw-bold" required oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="small fw-bold">Nama Lengkap <span class="text-danger">*</span></label>
+                    <input type="text" id="ed_nama" class="form-control form-control-sm fw-bold text-uppercase" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="small fw-bold">Jenis Kelamin</label>
+                    <select id="ed_jk" class="form-select form-select-sm">
+                      <option value="LAKI-LAKI">LAKI-LAKI</option>
+                      <option value="PEREMPUAN">PEREMPUAN</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="small fw-bold">Hubungan Keluarga (SHDK)</label>
+                    <select id="ed_hubKel" class="form-select form-select-sm">
+                      <option value="KEPALA KELUARGA">KEPALA KELUARGA</option>
+                      <option value="SUAMI">SUAMI</option>
+                      <option value="ISTRI">ISTRI</option>
+                      <option value="ANAK">ANAK</option>
+                      <option value="MENANTU">MENANTU</option>
+                      <option value="CUCU">CUCU</option>
+                      <option value="ORANG TUA">ORANG TUA</option>
+                      <option value="MERTUA">MERTUA</option>
+                      <option value="FAMILI LAIN">FAMILI LAIN</option>
+                      <option value="PEMBANTU">PEMBANTU</option>
+                      <option value="LAINNYA">LAINNYA</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="small fw-bold">Tempat Lahir</label>
+                    <input type="text" id="ed_tempatLahir" class="form-control form-control-sm text-uppercase">
+                  </div>
+                  <div class="col-md-2">
+                    <label class="small fw-bold">Tanggal Lahir</label>
+                    <input type="date" id="ed_tanggalLahir" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-md-2">
+                    <label class="small fw-bold">Status Kawin</label>
+                    <select id="ed_statusKawin" class="form-select form-select-sm">
+                      <option value="Belum Kawin">Belum Kawin</option>
+                      <option value="Kawin">Kawin</option>
+                      <option value="Cerai Hidup">Cerai Hidup</option>
+                      <option value="Cerai Mati">Cerai Mati</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="small fw-bold">Agama</label>
+                    <select id="ed_agama" class="form-select form-select-sm">
+                      <option value="ISLAM">ISLAM</option>
+                      <option value="KRISTEN">KRISTEN</option>
+                      <option value="KATOLIK">KATOLIK</option>
+                      <option value="HINDU">HINDU</option>
+                      <option value="BUDDHA">BUDDHA</option>
+                      <option value="KHONGHUCU">KHONGHUCU</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="small fw-bold">No. HP / WhatsApp</label>
+                    <input type="text" id="ed_nomorHp" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="small fw-bold">Pendidikan Terakhir</label>
+                    <input type="text" id="ed_pddk" class="form-control form-control-sm" placeholder="SLTA/SEDERAJAT">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="small fw-bold">Pekerjaan</label>
+                    <input type="text" id="ed_pekerjaan" class="form-control form-control-sm" placeholder="BELUM/TIDAK BEKERJA">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-primary-subtle shadow-sm mb-3">
+              <div class="card-header bg-primary-subtle py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="fw-bold small text-dark">
+                  <i class="fas fa-users me-1 text-primary"></i> 3. Anggota Keluarga Lain dalam Surat Pindah Ini
+                  <span class="badge bg-primary ms-1" id="ed_badgeJmlAnggotaDatang">0 Anggota</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary fw-bold rounded-pill px-3" onclick="tambahBarisAnggotaPindahDatangUI('ed_datang')">
+                  <i class="fas fa-user-plus me-1"></i> + Tambah Anggota
+                </button>
+              </div>
+              <div class="card-body p-2">
+                <div id="ed_containerAnggotaDatang" class="d-flex flex-column gap-2">
+                  <div class="text-center text-muted small py-2">Tidak ada anggota keluarga tambahan pada entri ini.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+              <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-info text-dark rounded-pill px-4 fw-bold shadow">
+                <i class="fas fa-save me-1"></i> Simpan Perubahan Pindah Datang
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL UPLOAD / EDIT ARSIP SURAT PINDAH (TIDAK MASUK DATABASE PENDUDUK)-->
+  <!-- ===================================================================== -->
+  <div class="modal fade" id="modalArsipSuratPindah" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header bg-info text-dark border-0 py-3">
+          <h5 class="modal-title fw-bold mb-0" id="arsp_modal_title">
+            <i class="fas fa-folder-plus me-2"></i>Upload Arsip Surat Pindah (Tidak Masuk Database Penduduk)
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="alert alert-info py-2 px-3 small mb-3">
+            <i class="fas fa-info-circle me-1"></i>
+            <b>Catatan Penting:</b> Dokumen &amp; data yang diunggah di sini hanya tersimpan sebagai <b>Arsip Surat Pindah</b>. Data warga <b>TIDAK masuk ke Database Penduduk Aktif</b> dan <b>TIDAK dihitung dalam statistik / mutasi penduduk</b>.
+          </div>
+          <form id="formArsipSuratPindah" onsubmit="event.preventDefault(); simpanArsipSuratPindahUI();">
+            <input type="hidden" id="arsp_id" value="">
+            <div class="row g-3">
+              <div class="col-md-5">
+                <label class="small fw-bold">Jenis Arsip Surat Pindah</label>
+                <select id="arsp_jenis" class="form-select form-select-sm">
+                  <option value="Surat Pindah Datang (SKPWNI)">Surat Pindah Datang (SKPWNI Masuk)</option>
+                  <option value="Surat Pindah Keluar (SKPWNI)">Surat Pindah Keluar (SKPWNI Keluar)</option>
+                  <option value="Surat Pindah / SKPWNI Lainnya">Surat Pindah / SKPWNI Lainnya</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="small fw-bold">Nomor Surat Pindah / SKPWNI <span class="text-danger">*</span></label>
+                <input type="text" id="arsp_no_surat" class="form-control form-control-sm font-monospace" placeholder="SKP- / Nomor Surat..." required>
+              </div>
+              <div class="col-md-3">
+                <label class="small fw-bold">Tanggal Surat</label>
+                <input type="date" id="arsp_tgl_surat" class="form-control form-control-sm">
+              </div>
+
+              <div class="col-md-4">
+                <label class="small fw-bold">NIK Pemohon / Kepala (Opsional)</label>
+                <input type="text" id="arsp_nik" maxlength="16" inputmode="numeric" class="form-control form-control-sm font-monospace" placeholder="16 Digit NIK (jika ada)" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+              </div>
+              <div class="col-md-4">
+                <label class="small fw-bold">No. KK (Opsional)</label>
+                <input type="text" id="arsp_nkk" maxlength="16" inputmode="numeric" class="form-control form-control-sm font-monospace" placeholder="16 Digit No. KK (jika ada)" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+              </div>
+              <div class="col-md-4">
+                <label class="small fw-bold">Nama Warga / Kepala <span class="text-danger">*</span></label>
+                <input type="text" id="arsp_nama" class="form-control form-control-sm fw-bold text-uppercase" placeholder="Nama lengkap pada surat" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="small fw-bold">Jumlah Jiwa / Keterangan Anggota</label>
+                <input type="text" id="arsp_jiwa" class="form-control form-control-sm" value="1 Orang" placeholder="Misal: 3 Orang (Suami, Istri, 1 Anak)">
+              </div>
+              <div class="col-md-8">
+                <label class="small fw-bold">Daerah Asal / Tujuan</label>
+                <input type="text" id="arsp_wilayah" class="form-control form-control-sm" placeholder="Contoh: Dari Kec. Sumedang Selatan -> Desa Situraja Utara">
+              </div>
+
+              <div class="col-12">
+                <label class="small fw-bold">Keterangan / Alasan Pengarsipan</label>
+                <input type="text" id="arsp_catatan" class="form-control form-control-sm" value="Arsip Surat Pindah — Tidak Masuk Database Penduduk" placeholder="Contoh: Hanya arsip surat pindah, belum/tidak masuk KK desa...">
+              </div>
+
+              <div class="col-12">
+                <div class="p-3 rounded-3 border border-info bg-light">
+                  <label class="small fw-bold text-dark d-block mb-1">
+                    <i class="fas fa-cloud-upload-alt text-info me-1"></i> Pilih File Scan Surat Pindah (PDF / Foto JPG/PNG / Word .doc/.docx)
+                  </label>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <input type="file" id="arsp_file_input" accept="application/pdf,.pdf,image/*,.doc,.docx" class="form-control form-control-sm" style="max-width:360px;" onchange="handlePilihArsipSuratPindahUI_(this, 'modal_arsp')">
+                    <button type="button" class="btn btn-sm btn-outline-info d-none fw-bold" id="modal_arsp_preview_btn" onclick="previewArsipFormStateUI_('modal_arsp')">
+                      <i class="fas fa-eye me-1"></i> Lihat Berkas
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger d-none" id="modal_arsp_clear_btn" onclick="hapusStateArsipSuratPindahUI_('modal_arsp')" title="Hapus file">
+                      <i class="fas fa-trash"></i> Hapus
+                    </button>
+                  </div>
+                  <div id="modal_arsp_surat_info" class="small text-muted mt-1">Maksimal 8 MB. Format: PDF, JPG/PNG, DOC/DOCX.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+              <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-info text-dark rounded-pill px-4 fw-bold shadow">
+                <i class="fas fa-save me-1"></i> Simpan Arsip Surat Pindah
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PRATINJAU BERKAS ARSIP SURAT PINDAH                             -->
+  <!-- ===================================================================== -->
+  <div class="modal fade" id="modalPreviewArsipSuratPindah" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header bg-dark text-white py-2 px-3">
+          <h6 class="modal-title fw-bold mb-0" id="prev_arsp_title"><i class="fas fa-file-alt me-2 text-info"></i>Pratinjau Arsip Surat Pindah</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3 bg-light text-center" id="prev_arsp_body" style="min-height: 460px;"></div>
+        <div class="modal-footer py-2">
+          <a id="prev_arsp_dl_link" href="#" target="_blank" download class="btn btn-sm btn-primary rounded-pill px-3"><i class="fas fa-download me-1"></i> Unduh / Buka Drive</a>
+          <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
         </div>
       </div>
     </div>
@@ -40621,10 +41039,10 @@
           title: 'Kependudukan, Kartu Keluarga (KK), Mutasi & Laporan Statistik',
           badge: 'Kependudukan',
           moduleTarget: 'buku-module',
-          keywords: 'penduduk buku induk kk kartu keluarga pisah kk kelahiran datang pindah meninggal statistik kelainan fisik disabilitas',
+          keywords: 'penduduk buku induk kk kartu keluarga pisah kk kelahiran datang pindah anggota arsip surat pindah meninggal statistik kelainan fisik disabilitas',
           steps: [
-            '<b>Buku Administrasi -&gt; Tab Penduduk</b>: Kelola 9 tampilan standar Kemendagri: <code>Buku Induk</code> (50+ kolom), <code>Database KK</code>, <code>Kelahiran (F-2.01)</code>, <code>Datang</code>, <code>Penduduk Sementara</code>, <code>Meninggal</code>, <code>Pindah (F-1.03)</code>, <code>Laporan Statistik Cetak/PDF</code>, dan <code>Laporan Mutasi Bulanan</code>.',
-            '<b>Aksi Cepat Penduduk &amp; KK</b>: Gunakan <b>+ Input Header KK</b>, <b>Pisah KK</b>, <b>Tambah Penduduk</b> (input <b>Kelainan Fisik</b> memunculkan <b>Jenis Kelainan Fisik</b> saat dipilih <code>2 - Ada</code>, sedangkan input <b>Penyandang Disabilitas</b> selalu tampil terpisah tanpa bergantung pada Kelainan Fisik), <b>Upload Database Penduduk</b> (impor Excel massal), dan <b>Export Excel</b>.',
+            '<b>Buku Administrasi -&gt; Tab Penduduk</b>: Kelola 9 tampilan standar Kemendagri: <code>Buku Induk</code> (50+ kolom), <code>Database KK</code>, <code>Kelahiran (F-2.01)</code>, <code>Penduduk Pindah Datang</code> (tersedia <b>+ Tambah Anggota</b>, <b>Edit Pindah Datang</b>, serta <b>Upload Arsip Surat Pindah Non-Database</b>), <code>Penduduk Sementara</code>, <code>Meninggal</code>, <code>Pindah (F-1.03)</code>, <code>Laporan Statistik Cetak/PDF</code>, dan <code>Laporan Mutasi Bulanan</code>.',
+            '<b>Aksi Cepat Penduduk &amp; KK</b>: Gunakan <b>+ Input Header KK</b>, <b>Pisah KK</b>, <b>Tambah Penduduk</b> (input <b>Kelainan Fisik</b> memunculkan <b>Jenis Kelainan Fisik</b> saat dipilih <code>2 - Ada</code>, sedangkan input <b>Penyandang Disabilitas</b> selalu tampil terpisah; pada <b>Pindah Datang</b> bisa tambah anggota keluarga sekaligus maupun mengarsipkan scan Surat Pindah tanpa masuk ke Database Penduduk), <b>Upload Database Penduduk</b>, dan <b>Export Excel</b>.',
             '<b>Laporan Statistik &amp; Mutasi Bulanan</b>: Saring statistik menurut Dusun/RW/RT lalu cetak 7 tabel rekap resmi; untuk <b>Laporan Bulanan Kelahiran, Kematian &amp; Perpindahan</b>, data dikelompokkan mengikuti <b>bulan penginputan/pencatatan</b> (misalnya kelahiran bulan September yang diinput pada Desember otomatis masuk ke laporan bulan Desember).'
           ]
         },
@@ -49193,6 +49611,15 @@
           defaultProv: 'JAWA BARAT'
         });
 
+        // 2.B Edit Pindah Datang (#modalEditPindahDatang) - Daerah Asal
+        bindWilayahCascade_({
+          provId: 'ed_provAsal',
+          kabId: 'ed_kabAsal',
+          kecId: 'ed_kecAsal',
+          desaId: 'ed_desaAsal',
+          defaultProv: 'JAWA BARAT'
+        });
+
         // 3. Data Keluarga (#modalPenduduk) - Wilayah Domisili
         bindWilayahCascade_({
           provId: 'p_provinsi',
@@ -49673,16 +50100,22 @@
       if (pnlBln) pnlBln.style.display = 'none';
       if (pnlPkb) pnlPkb.style.display = 'none';
 
-      // Atur tombol tambah di header card
+      // Atur tombol tambah di header card & panel Arsip Non-Database
       const btnKelahiran = document.getElementById('btnCatatKelahiranTop');
       const btnSementara = document.getElementById('btnTambahSementaraTop');
       const btnPenduduk = document.getElementById('btnTambahPendudukTop');
+      const btnDatangTop = document.getElementById('btnCatatPindahDatangTop');
+      const btnArsipPindahTop = document.getElementById('btnUploadArsipSuratPindahTop');
       const btnCetakPisah = document.getElementById('btnCetakRiwayatPisahKkTop');
+      const pnlArsipPindah = document.getElementById('panelArsipSuratPindahNonDb');
 
       if (btnKelahiran) btnKelahiran.style.display = (kat === 'kelahiran') ? 'inline-block' : 'none';
       if (btnSementara) btnSementara.style.display = (kat === 'sementara') ? 'inline-block' : 'none';
       if (btnPenduduk) btnPenduduk.style.display = (kat === 'aktif') ? 'inline-block' : 'none';
+      if (btnDatangTop) btnDatangTop.style.display = (kat === 'datang') ? 'inline-block' : 'none';
+      if (btnArsipPindahTop) btnArsipPindahTop.style.display = (kat === 'datang' || kat === 'pindah') ? 'inline-block' : 'none';
       if (btnCetakPisah) btnCetakPisah.style.display = (kat === 'riwayat_pisah_kk') ? 'inline-block' : 'none';
+      if (pnlArsipPindah) pnlArsipPindah.style.display = (kat === 'datang') ? 'block' : 'none';
 
       const searchInp = document.getElementById('cariPendudukInput');
       if (searchInp) searchInp.value = '';
@@ -49709,7 +50142,10 @@
       document.getElementById('btnCatatKelahiranTop').style.display = 'none';
       document.getElementById('btnTambahSementaraTop').style.display = 'none';
       document.getElementById('btnTambahPendudukTop').style.display = 'none';
+      if (document.getElementById('btnCatatPindahDatangTop')) document.getElementById('btnCatatPindahDatangTop').style.display = 'none';
+      if (document.getElementById('btnUploadArsipSuratPindahTop')) document.getElementById('btnUploadArsipSuratPindahTop').style.display = 'none';
       if (document.getElementById('btnCetakRiwayatPisahKkTop')) document.getElementById('btnCetakRiwayatPisahKkTop').style.display = 'none';
+      if (document.getElementById('panelArsipSuratPindahNonDb')) document.getElementById('panelArsipSuratPindahNonDb').style.display = 'none';
 
       // Pastikan data penduduk aktif termuat untuk analisis statistik
       if ((window.__PDDK_MASTER_SOURCE__ && window.__PDDK_MASTER_SOURCE__ !== 'aktif') || !Array.isArray(dataPendudukMasterAll) || dataPendudukMasterAll.length === 0) {
@@ -49779,7 +50215,10 @@
       document.getElementById('btnCatatKelahiranTop').style.display = 'none';
       document.getElementById('btnTambahSementaraTop').style.display = 'none';
       document.getElementById('btnTambahPendudukTop').style.display = 'none';
+      if (document.getElementById('btnCatatPindahDatangTop')) document.getElementById('btnCatatPindahDatangTop').style.display = 'none';
+      if (document.getElementById('btnUploadArsipSuratPindahTop')) document.getElementById('btnUploadArsipSuratPindahTop').style.display = 'none';
       if (document.getElementById('btnCetakRiwayatPisahKkTop')) document.getElementById('btnCetakRiwayatPisahKkTop').style.display = 'none';
+      if (document.getElementById('panelArsipSuratPindahNonDb')) document.getElementById('panelArsipSuratPindahNonDb').style.display = 'none';
 
       const now = new Date();
       const blnSel = document.getElementById('blnFilterBulan');
@@ -49803,6 +50242,9 @@
       pddkPageSekarang = 1;
       const reqSeq = ++window.__PDDK_LOAD_SEQ__;
       const tbody = document.getElementById('tabelPendudukBody');
+      if (kat === 'datang' && typeof muatDaftarArsipSuratPindahNonDb_ === 'function') {
+        muatDaftarArsipSuratPindahNonDb_(!!forceRefresh);
+      }
 
       // Gunakan cache client (TTL 5 menit) agar perpindahan tab/modul tidak lemot untuk ribuan data
       const cachedEntry = !forceRefresh ? window.__PENDUDUK_CACHE__[kat] : null;
@@ -50035,9 +50477,12 @@
               ["PNDH-20261010-01", "3211071234560088", "BUDI SANTOSO", "3211071234560088", "Pekerjaan", "Antar Kabupaten", "Kepala Keluarga Saja", "KK Tetap", "Membuat KK Baru", "Jl. Asia Afrika No. 10", "002", "004", "Braga", "Sumur Bandung", "Kota Bandung", "Jawa Barat", "40111", "0", "-", "2026-10-10", "SELESAI", ""]
             ];
           } else if (kat === 'datang') {
-            dataPendudukMasterAll = [
-              ["DTNG-20261001-01", "3211071234560077", "HENDRA WIJAYA", "3211071234560077", "LAKI-LAKI", "Bandung", "1992-04-10", "Jl. Sukajadi No. 44", "Pasteur", "Sukajadi", "Kota Bandung", "Jawa Barat", "Dusun Situraja", "001", "002", "Dusun Situraja", "2026-10-01", "SELESAI", ""]
-            ];
+            if (!Array.isArray(window.__DEMO_MUTASI_DATANG__)) {
+              window.__DEMO_MUTASI_DATANG__ = [
+                ["DTNG-20261001-01", "SKPWNI/3273/2026/001", "3211071234560077", "HENDRA WIJAYA", "3211071234560077", "LAKI-LAKI", "Bandung", "1992-04-10", "Jl. Sukajadi No. 44", "Pasteur", "Sukajadi", "Kota Bandung", "Jawa Barat", "Dusun Situraja", "001", "002", "Dusun Situraja", "2026-10-01", "SELESAI (MASUK DATABASE PENDUDUK)", "", "2026-10-01", "", "", ""]
+              ];
+            }
+            dataPendudukMasterAll = window.__DEMO_MUTASI_DATANG__.slice();
           } else {
             if (Array.isArray(window.__DEMO_PENDUDUK_AKTIF__)) {
               dataPendudukMasterAll = window.__DEMO_PENDUDUK_AKTIF__.slice();
@@ -50640,65 +51085,52 @@
               <th>Alamat Asal</th>
               <th>Alamat Tujuan di ${(typeof getIdentitasDesaAktifClient_ === 'function') ? getIdentitasDesaAktifClient_().desaPlain : 'Situraja Utara'}</th>
               <th>Tanggal Datang</th>
-              <th>Status Berkas</th>
+              <th>Status &amp; Arsip Surat</th>
+              <th class="text-center">Aksi</th>
             </tr>
           `;
         }
         if (!dataPendudukList || dataPendudukList.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4 text-muted">Belum ada catatan penduduk pindah datang.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="13" class="text-center py-4 text-muted">Belum ada catatan penduduk pindah datang.</td></tr>`;
           return;
         }
         tbody.innerHTML = dataPendudukList.map((r, i) => {
-          let noSkpwni = '-';
-          let nik = '-';
-          let nama = '-';
-          let nkk = '-';
-          let jk = '-';
-          let tptTgl = '-';
-          let alamatAsal = '-';
-          let alamatTujuan = '-';
-          let tglDatang = '-';
-          let statusBerkas = 'SELESAI';
-
-          const col1Str = String(r[1] === undefined || r[1] === null ? '' : r[1]);
-          if (r.length >= 19 || (col1Str && (col1Str.includes('SKP') || col1Str.includes('/') || col1Str.length < 16 || isNaN(col1Str)))) {
-            noSkpwni = col1Str || '-';
-            nik = r[2] || '-';
-            nama = r[3] || '-';
-            nkk = r[4] || '-';
-            jk = r[5] || 'LAKI-LAKI';
-            tptTgl = `${escHtmlKep_(r[6] || '-')}, ${escHtmlKep_(r[7] || '-')}`;
-            alamatAsal = `<small>${escHtmlKep_(r[8] || '-')}<br><b>${escHtmlKep_(r[9] || '-')}, ${escHtmlKep_(r[10] || '-')}, ${escHtmlKep_(r[11] || '-')}</b></small>`;
-            alamatTujuan = `<small class="fw-bold text-success">${escHtmlKep_(r[13] || '-')} RT ${escHtmlKep_(r[14] || '-')}/${escHtmlKep_(r[15] || '-')}</small>`;
-            tglDatang = r[17] || '-';
-            statusBerkas = r[18] || 'SELESAI';
-          } else {
-            noSkpwni = '-';
-            nik = col1Str || '-';
-            nama = r[2] || '-';
-            nkk = r[3] || '-';
-            jk = r[4] || 'LAKI-LAKI';
-            tptTgl = `${escHtmlKep_(r[5] || '-')}, ${escHtmlKep_(r[6] || '-')}`;
-            alamatAsal = `<small>${escHtmlKep_(r[7] || '-')}<br><b>${escHtmlKep_(r[8] || '-')}, ${escHtmlKep_(r[9] || '-')}, ${escHtmlKep_(r[10] || '-')}</b></small>`;
-            alamatTujuan = `<small class="fw-bold text-success">${escHtmlKep_(r[12] || '-')} RT ${escHtmlKep_(r[13] || '-')}/${escHtmlKep_(r[14] || '-')}</small>`;
-            tglDatang = r[16] || '-';
-            statusBerkas = r[17] || 'SELESAI';
-          }
+          const d = parseRowMutasiDatangClient_(r);
+          const tptTgl = `${escHtmlKep_(d.tempatLahir || '-')}, ${escHtmlKep_(d.tanggalLahir || '-')}`;
+          const alamatAsal = `<small>${escHtmlKep_(d.alamatAsal || '-')}<br><b>${escHtmlKep_(d.desaAsal || '-')}, ${escHtmlKep_(d.kecAsal || '-')}, ${escHtmlKep_(d.kabAsal || '-')}</b></small>`;
+          const alamatTujuan = `<small class="fw-bold text-success">${escHtmlKep_(d.alamatTujuan || '-')} RT ${escHtmlKep_(d.rt || '-')}/${escHtmlKep_(d.rw || '-')}${d.dusun ? (' (' + escHtmlKep_(d.dusun) + ')') : ''}</small>`;
+          const metaMembers = (d.groupMeta && Array.isArray(d.groupMeta.members)) ? d.groupMeta.members : [];
+          const shdkLbl = (d.groupMeta && d.groupMeta.hubKel) ? d.groupMeta.hubKel : '';
+          const arsipBtnHtml = d.arsipUrl
+            ? `<div class="mt-1"><button type="button" class="btn btn-xs btn-outline-info py-0 px-2 rounded-pill fw-semibold" style="font-size:11px;" onclick="bukaPreviewArsipSuratPindah_('${escJsKep_(d.arsipUrl)}', '${escJsKep_(d.arsipName || 'Arsip_Surat_Pindah')}', 'Arsip Surat Pindah - ${escJsKep_(d.nama)}')"><i class="fas fa-file-alt me-1"></i>Lihat Arsip</button></div>`
+            : '';
 
           return `
             <tr>
               <td class="text-center">${i + 1}</td>
-              <td class="small fw-bold text-info">${escHtmlKep_(r[0] || '-')}</td>
-              <td class="small fw-bold text-primary font-monospace">${escHtmlKep_(noSkpwni)}</td>
-              <td class="fw-bold font-monospace">${escHtmlKep_(nik)}</td>
-              <td class="fw-bold text-uppercase text-dark">${escHtmlKep_(nama)}</td>
-              <td>${escHtmlKep_(nkk)}</td>
-              <td><span class="badge ${jk === 'PEREMPUAN' ? 'bg-danger' : 'bg-primary'}">${escHtmlKep_(jk)}</span></td>
+              <td class="small fw-bold text-info">${escHtmlKep_(d.idDatang || '-')}</td>
+              <td class="small fw-bold text-primary font-monospace">${escHtmlKep_(d.noSkpwni || '-')}</td>
+              <td class="fw-bold font-monospace">${escHtmlKep_(d.nik || '-')}</td>
+              <td class="fw-bold text-uppercase text-dark">
+                ${escHtmlKep_(d.nama || '-')}
+                ${shdkLbl ? `<br><small class="text-muted fw-normal">${escHtmlKep_(shdkLbl)}</small>` : ''}
+                ${(d.groupMeta && d.groupMeta.isHead && metaMembers.length > 1) ? ` <span class="badge bg-primary-subtle text-primary border border-primary-subtle">+${metaMembers.length - 1} Anggota</span>` : ''}
+              </td>
+              <td>${escHtmlKep_(d.nkk || '-')}</td>
+              <td><span class="badge ${d.jk === 'PEREMPUAN' ? 'bg-danger' : 'bg-primary'}">${escHtmlKep_(d.jk)}</span></td>
               <td>${tptTgl}</td>
               <td>${alamatAsal}</td>
               <td>${alamatTujuan}</td>
-              <td>${escHtmlKep_(tglDatang)}</td>
-              <td><span class="badge bg-success-subtle text-success border border-success">${escHtmlKep_(statusBerkas)}</span></td>
+              <td>${escHtmlKep_(d.tglDatang || '-')}</td>
+              <td>
+                <span class="badge bg-success-subtle text-success border border-success">${escHtmlKep_(d.statusBerkas || 'SELESAI')}</span>
+                ${arsipBtnHtml}
+              </td>
+              <td class="text-center text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-2 shadow-sm fw-bold" onclick="bukaModalEditPindahDatang('${escJsKep_(d.idDatang)}')" title="Edit Data Pindah Datang, Anggota &amp; Upload Arsip Surat Pindah">
+                  <i class="fas fa-edit me-1"></i> Edit
+                </button>
+              </td>
             </tr>
           `;
         }).join('');
@@ -52857,6 +53289,7 @@
       document.getElementById('p_is_edit').value = '0';
       document.getElementById('p_old_nik').value = '';
       if (typeof bersihkanPencarianKkPenduduk_ === 'function') bersihkanPencarianKkPenduduk_();
+      if (typeof resetAnggotaDanArsipPindahDatangModalPenduduk_ === 'function') resetAnggotaDanArsipPindahDatangModalPenduduk_();
       ensureSelectPekerjaanOptionsKep_('p_kl_ibu_pekerjaan');
       ensureSelectPekerjaanOptionsKep_('p_kl_ayah_pekerjaan');
 
@@ -54209,6 +54642,12 @@
       const bannerKl = document.getElementById('infoBannerKelahiranSimultan');
       if (bannerKl) bannerKl.setAttribute('style', kat === 'kelahiran' ? 'display: flex !important;' : 'display: none !important;');
 
+      if (kat !== 'pindah_datang') {
+        const chkArs = document.getElementById('p_datang_hanya_arsip');
+        if (chkArs) chkArs.checked = false;
+        if (typeof toggleModeHanyaArsipPindahDatang_ === 'function') toggleModeHanyaArsipPindahDatang_();
+      }
+
       const btnSubmit = document.querySelector('#formInputPenduduk button[type="submit"]');
       if (btnSubmit && document.getElementById('p_is_edit')?.value !== '1') {
         btnSubmit.innerText = (kat === 'kelahiran') ? 'Simpan Penduduk & Akta Kelahiran (F-2.01)' : 'Simpan Data Penduduk';
@@ -54219,6 +54658,7 @@
         if (pflag) pflag.value = 'TD';
         const tglDatang = document.getElementById('p_tglDatang');
         if (tglDatang && !tglDatang.value) tglDatang.value = new Date().toISOString().slice(0, 10);
+        if (typeof toggleModeHanyaArsipPindahDatang_ === 'function') toggleModeHanyaArsipPindahDatang_();
       } else if (kat === 'kelahiran') {
         ensureSelectPekerjaanOptionsKep_('p_kl_ibu_pekerjaan');
         ensureSelectPekerjaanOptionsKep_('p_kl_ayah_pekerjaan');
@@ -54326,11 +54766,43 @@
     function simpanPendudukForm() {
       const isEdit = document.getElementById('p_is_edit')?.value === '1';
       const oldNik = (document.getElementById('p_old_nik')?.value || '').toString().trim();
+      const katCurForm = document.querySelector('input[name="kat_pendaftaran"]:checked')?.value || 'tidak_terdata';
+      const isHanyaArsipDatang = !isEdit && katCurForm === 'pindah_datang' && !!(document.getElementById('p_datang_hanya_arsip')?.checked);
       const rdBelumNik = document.getElementById('p_status_nik_belum');
-      const isBelumNik = !isEdit && !!(rdBelumNik && rdBelumNik.checked);
+      const isBelumNik = !isEdit && !isHanyaArsipDatang && !!(rdBelumNik && rdBelumNik.checked);
       let newNik = (document.getElementById('p_nik')?.value || '').toString().replace(/[^0-9]/g, '').trim();
       const nkk = (document.getElementById('p_nkk')?.value || '').toString().trim();
       const noSkpwni = document.getElementById('p_noSkpwni')?.value || '';
+
+      if (isHanyaArsipDatang) {
+        const namaArsp = (document.getElementById('p_nama')?.value || document.getElementById('p_namaKepalaKeluarga')?.value || '').trim();
+        const arspState = getArsipSuratPindahState_('p_arsip');
+        if (!String(noSkpwni).trim() && !namaArsp && !arspState.base64 && !arspState.url) {
+          Swal.fire('Data Arsip Belum Lengkap', 'Isi Nomor SKPWNI / Nama Warga atau pilih berkas Arsip Surat Pindah terlebih dahulu.', 'warning');
+          return;
+        }
+        const asalGab = [
+          document.getElementById('p_alamatAsal')?.value || '',
+          document.getElementById('p_desaAsal')?.value || '',
+          document.getElementById('p_kecAsal')?.value || '',
+          document.getElementById('p_kabAsal')?.value || '',
+          document.getElementById('p_provAsal')?.value || ''
+        ].filter(Boolean).join(', ');
+        const payloadArsp = {
+          jenisArsip: 'Surat Pindah Datang (SKPWNI)',
+          noSurat: noSkpwni || '-',
+          tglSurat: document.getElementById('p_tglDatang')?.value || new Date().toISOString().slice(0, 10),
+          nikPemohon: newNik,
+          noKk: nkk,
+          namaWarga: namaArsp || '-',
+          jumlahJiwa: '1 Orang',
+          daerahAsalTujuan: asalGab || '-',
+          catatan: 'Upload Arsip Surat Pindah (Tidak Masuk Database Penduduk)',
+          arsipSuratPindah: arspState
+        };
+        eksekusiSimpanArsipSuratPindahPayload_(payloadArsp, 'modalPenduduk');
+        return;
+      }
 
       if (isBelumNik && !newNik) {
         newNik = generatePreviewNikSementara06Local_(document.getElementById('p_tglLahir')?.value || '');
@@ -54346,6 +54818,34 @@
       if (nkk && (nkk.length !== 16 || !/^\d{16}$/.test(nkk))) {
         Swal.fire('Format Nomor KK Salah', 'Nomor Kartu Keluarga (KK) harus terdiri dari tepat 16 digit angka.', 'warning');
         return;
+      }
+
+      // Validasi Anggota Tambahan jika mode Pindah Datang
+      let anggotaDatangList = [];
+      if (!isEdit && katCurForm === 'pindah_datang') {
+        anggotaDatangList = ambilSemuaAnggotaDatangUI_('p_datang');
+        const usedNiksBatch = new Set([newNik]);
+        for (let ai = 0; ai < anggotaDatangList.length; ai++) {
+          const mem = anggotaDatangList[ai];
+          if (!/^\d{16}$/.test(mem.nik || '')) {
+            Swal.fire('Format NIK Anggota Salah', `NIK Anggota Tambahan #${ai + 1} (${mem.nama || '-'}) harus terdiri dari tepat 16 digit angka.`, 'warning');
+            return;
+          }
+          if (!String(mem.nama || '').trim()) {
+            Swal.fire('Nama Anggota Kosong', `Nama lengkap Anggota Tambahan #${ai + 1} wajib diisi.`, 'warning');
+            return;
+          }
+          if (usedNiksBatch.has(mem.nik)) {
+            Swal.fire('NIK Anggota Ganda', `NIK Anggota Tambahan #${ai + 1} (${mem.nik}) sama dengan NIK pemohon atau anggota lain.`, 'warning');
+            return;
+          }
+          const dupDb = (dataPendudukMasterAll || []).find(r => r[0] && String(r[0]).trim() === mem.nik);
+          if (dupDb) {
+            Swal.fire('NIK Anggota Sudah Terdaftar', `NIK Anggota Tambahan #${ai + 1} (${mem.nik}) sudah terdaftar atas nama ${dupDb[2]}.`, 'error');
+            return;
+          }
+          usedNiksBatch.add(mem.nik);
+        }
       }
 
       // Validasi Peringatan NIK Ganda pada Pendaftaran Warga Baru
@@ -54447,6 +54947,9 @@
         tglCerai: document.getElementById('p_tglCerai')?.value || '',
         kelainanFisik: kelainanFisikSaveVal,
         ketKelainanFisik: ketKelainanSaveVal,
+        arsipSuratPindah: (!isEdit && katDaftar === 'pindah_datang') ? getArsipSuratPindahState_('p_arsip') : null,
+        anggotaDatang: (!isEdit && katDaftar === 'pindah_datang') ? (typeof anggotaDatangList !== 'undefined' ? anggotaDatangList : []) : [],
+        hanyaArsipTanpaDatabase: false,
         nikIbu: document.getElementById('p_nikIbu')?.value || '',
         nikAyah: document.getElementById('p_nikAyah')?.value || '',
         nomorHp: document.getElementById('p_noHp')?.value || '',
@@ -54561,6 +55064,9 @@
             if (currentKategoriPenduduk === 'kelahiran') {
               if (window.__PENDUDUK_CACHE__) delete window.__PENDUDUK_CACHE__['aktif'];
               muatTabelPenduduk('kelahiran', true);
+            } else if (currentKategoriPenduduk === 'datang' || (data.kategoriPendaftaran === 'pindah_datang' && Array.isArray(data.anggotaDatang) && data.anggotaDatang.length > 0)) {
+              if (window.__PENDUDUK_CACHE__) delete window.__PENDUDUK_CACHE__['aktif'];
+              muatTabelPenduduk(currentKategoriPenduduk === 'datang' ? 'datang' : 'aktif', true);
             } else {
               sinkronisasiMemoriPenduduk(data, data.isEdit, oldNik, newNik);
               if (window.__PENDUDUK_CACHE__) {
@@ -54598,7 +55104,11 @@
         setTimeout(() => {
           document.getElementById('loader-overlay').style.display = 'none';
           closeModalSafe('modalPenduduk');
-          sinkronisasiMemoriPenduduk(data, data.isEdit, oldNik, newNik);
+          if (!data.isEdit && data.kategoriPendaftaran === 'pindah_datang') {
+            eksekusiSimpanPindahDatangDemo_(data);
+          } else {
+            sinkronisasiMemoriPenduduk(data, data.isEdit, oldNik, newNik);
+          }
           if (data.isEdit) {
             const pesan = isReplaceNik 
               ? `NIK warga ${data.nama} berhasil diganti menjadi ${newNik} beserta seluruh relasi keluarga!` 
@@ -56335,6 +56845,998 @@
         doExecute();
       }
     }
+
+    // =========================================================================
+    // MODUL PINDAH DATANG (TAMBAH ANGGOTA, EDIT PINDAH DATANG & ARSIP NON-DB)
+    // =========================================================================
+    window.__ARSIP_PINDAH_STATE__ = window.__ARSIP_PINDAH_STATE__ || {};
+    window.__ARSIP_SURAT_PINDAH_LIST__ = window.__ARSIP_SURAT_PINDAH_LIST__ || [];
+
+    function parseRowMutasiDatangClient_(r) {
+      const arr = Array.isArray(r) ? r : [];
+      const col1Str = String(arr[1] === undefined || arr[1] === null ? '' : arr[1]).trim();
+      const isNew = arr.length >= 19 || (col1Str && (col1Str.includes('SKP') || col1Str.includes('/') || col1Str.length < 16 || isNaN(col1Str)));
+      let groupMeta = {};
+      const rawGroup = isNew ? (arr[23] || '') : '';
+      if (rawGroup) {
+        try { groupMeta = JSON.parse(String(rawGroup)) || {}; } catch (eG) {}
+      }
+      return {
+        idDatang: String(arr[0] || '').trim(),
+        noSkpwni: isNew ? (col1Str || '-') : '-',
+        nik: String(isNew ? (arr[2] || '') : (col1Str || '')).replace(/^'/, '').trim(),
+        nama: String(isNew ? (arr[3] || '') : (arr[2] || '')).trim(),
+        nkk: String(isNew ? (arr[4] || '') : (arr[3] || '')).replace(/^'/, '').trim(),
+        jk: String(isNew ? (arr[5] || 'LAKI-LAKI') : (arr[4] || 'LAKI-LAKI')).trim(),
+        tempatLahir: String(isNew ? (arr[6] || '') : (arr[5] || '')).trim(),
+        tanggalLahir: String(isNew ? (arr[7] || '') : (arr[6] || '')).trim(),
+        alamatAsal: String(isNew ? (arr[8] || '') : (arr[7] || '')).trim(),
+        desaAsal: String(isNew ? (arr[9] || '') : (arr[8] || '')).trim(),
+        kecAsal: String(isNew ? (arr[10] || '') : (arr[9] || '')).trim(),
+        kabAsal: String(isNew ? (arr[11] || '') : (arr[10] || '')).trim(),
+        provAsal: String(isNew ? (arr[12] || '') : (arr[11] || '')).trim(),
+        alamatTujuan: String(isNew ? (arr[13] || '') : (arr[12] || '')).trim(),
+        rt: String(isNew ? (arr[14] || '') : (arr[13] || '')).trim(),
+        rw: String(isNew ? (arr[15] || '') : (arr[14] || '')).trim(),
+        dusun: String(isNew ? (arr[16] || '') : (arr[15] || '')).trim(),
+        tglDatang: String(isNew ? (arr[17] || '') : (arr[16] || '')).trim(),
+        statusBerkas: String(isNew ? (arr[18] || 'SELESAI') : (arr[17] || 'SELESAI')).trim(),
+        backupJson: String(isNew ? (arr[19] || '') : (arr[18] || '')).trim(),
+        tglCatat: String(isNew ? (arr[20] || '') : (arr[19] || '')).trim(),
+        arsipUrl: String(isNew ? (arr[21] || '') : '').trim(),
+        arsipName: String(isNew ? (arr[22] || '') : '').trim(),
+        groupMeta: groupMeta
+      };
+    }
+    window.parseRowMutasiDatangClient_ = parseRowMutasiDatangClient_;
+
+    function getArsipDomIds_(ctxKey) {
+      if (ctxKey === 'ed_arsip') {
+        return { fileId: 'ed_arsip_surat_file', infoId: 'ed_arsip_surat_info', prevBtnId: 'ed_arsip_preview_btn', clearBtnId: 'ed_arsip_clear_btn' };
+      }
+      if (ctxKey === 'modal_arsp') {
+        return { fileId: 'arsp_file_input', infoId: 'modal_arsp_surat_info', prevBtnId: 'modal_arsp_preview_btn', clearBtnId: 'modal_arsp_clear_btn' };
+      }
+      return { fileId: 'p_arsip_surat_file', infoId: 'p_arsip_surat_info', prevBtnId: 'p_arsip_preview_btn', clearBtnId: 'p_arsip_clear_btn' };
+    }
+
+    function getArsipSuratPindahState_(ctxKey) {
+      const cur = window.__ARSIP_PINDAH_STATE__[ctxKey];
+      return cur ? Object.assign({}, cur) : { base64: '', url: '', downloadUrl: '', fileName: '', mimeType: '', hapusFile: false };
+    }
+
+    function syncArsipSuratPindahUiControls_(ctxKey) {
+      const st = getArsipSuratPindahState_(ctxKey);
+      const ids = getArsipDomIds_(ctxKey);
+      const infoEl = document.getElementById(ids.infoId);
+      const prevBtn = document.getElementById(ids.prevBtnId);
+      const clearBtn = document.getElementById(ids.clearBtnId);
+      const hasFile = !!(st.base64 || st.url);
+
+      if (prevBtn) prevBtn.classList.toggle('d-none', !hasFile);
+      if (clearBtn) clearBtn.classList.toggle('d-none', !hasFile);
+      if (infoEl) {
+        if (st.base64) {
+          infoEl.innerHTML = `<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Siap Diunggah</span> <b>${escHtmlKep_(st.fileName || 'Berkas')}</b> (tersimpan hanya sebagai Arsip Surat Pindah, tidak masuk Database Penduduk).`;
+        } else if (st.url) {
+          infoEl.innerHTML = `<span class="badge bg-primary"><i class="fas fa-cloud me-1"></i>Tersimpan</span> <b>${escHtmlKep_(st.fileName || 'Arsip_Surat_Pindah')}</b>`;
+        } else {
+          infoEl.innerHTML = ctxKey === 'modal_arsp'
+            ? 'Maksimal 8 MB. Format: PDF, JPG/PNG, DOC/DOCX.'
+            : 'Belum ada berkas dipilih (maks. 8 MB).';
+        }
+      }
+    }
+
+    function setStateArsipSuratPindahUI_(ctxKey, obj) {
+      window.__ARSIP_PINDAH_STATE__[ctxKey] = Object.assign(
+        { base64: '', url: '', downloadUrl: '', fileName: '', mimeType: '', hapusFile: false },
+        obj || {}
+      );
+      const ids = getArsipDomIds_(ctxKey);
+      const inp = document.getElementById(ids.fileId);
+      if (inp && !obj) inp.value = '';
+      syncArsipSuratPindahUiControls_(ctxKey);
+    }
+
+    function handlePilihArsipSuratPindahUI_(inputEl, ctxKey) {
+      const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        Swal.fire('Ukuran Berkas Terlalu Besar', 'Maksimal ukuran file arsip adalah 8 MB.', 'warning');
+        inputEl.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const rawB64 = String(e.target.result || '');
+        if ((file.type || '').startsWith('image/')) {
+          const img = new Image();
+          img.onload = function() {
+            const maxDim = 1400;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(img, 0, 0, w, h);
+            setStateArsipSuratPindahUI_(ctxKey, {
+              base64: cv.toDataURL('image/jpeg', 0.85),
+              url: '',
+              downloadUrl: '',
+              fileName: file.name,
+              mimeType: 'image/jpeg',
+              hapusFile: false
+            });
+          };
+          img.onerror = function() {
+            setStateArsipSuratPindahUI_(ctxKey, { base64: rawB64, url: '', downloadUrl: '', fileName: file.name, mimeType: file.type || 'image/jpeg', hapusFile: false });
+          };
+          img.src = rawB64;
+        } else {
+          setStateArsipSuratPindahUI_(ctxKey, { base64: rawB64, url: '', downloadUrl: '', fileName: file.name, mimeType: file.type || 'application/pdf', hapusFile: false });
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+    window.handlePilihArsipSuratPindahUI_ = handlePilihArsipSuratPindahUI_;
+
+    function hapusStateArsipSuratPindahUI_(ctxKey) {
+      const ids = getArsipDomIds_(ctxKey);
+      const inp = document.getElementById(ids.fileId);
+      if (inp) inp.value = '';
+      setStateArsipSuratPindahUI_(ctxKey, { base64: '', url: '', downloadUrl: '', fileName: '', mimeType: '', hapusFile: true });
+    }
+    window.hapusStateArsipSuratPindahUI_ = hapusStateArsipSuratPindahUI_;
+
+    function previewArsipFormStateUI_(ctxKey) {
+      const st = getArsipSuratPindahState_(ctxKey);
+      const src = st.base64 || st.url;
+      if (!src) {
+        Swal.fire('Belum Ada Berkas', 'Belum ada file Arsip Surat Pindah yang dilampirkan.', 'info');
+        return;
+      }
+      bukaPreviewArsipSuratPindah_(src, st.fileName || 'Arsip_Surat_Pindah', 'Pratinjau Arsip Surat Pindah');
+    }
+    window.previewArsipFormStateUI_ = previewArsipFormStateUI_;
+
+    function bukaPreviewArsipSuratPindah_(rawUrl, fileName, titleText) {
+      const src = String(rawUrl || '').trim();
+      if (!src) return;
+      const bodyEl = document.getElementById('prev_arsp_body');
+      const titleEl = document.getElementById('prev_arsp_title');
+      const dlLink = document.getElementById('prev_arsp_dl_link');
+      if (titleEl) titleEl.innerHTML = `<i class="fas fa-file-alt me-2 text-info"></i>${escHtmlKep_(titleText || 'Pratinjau Arsip Surat Pindah')}`;
+
+      const fNameLow = String(fileName || '').toLowerCase();
+      const isDataUrl = src.indexOf('data:') === 0;
+      const isImg = /^data:image\//i.test(src) || /\.(png|jpe?g|gif|webp|bmp)(\?|$)/i.test(src) || /\.(png|jpe?g|gif|webp|bmp)$/i.test(fNameLow) || src.indexOf('drive.google.com/thumbnail') !== -1;
+      const isPdf = /^data:application\/pdf/i.test(src) || /\.pdf(\?|$)/i.test(src) || /\.pdf$/i.test(fNameLow);
+
+      let dlUrl = src;
+      const mId = src.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]{15,})/);
+      if (mId && mId[1] && !isDataUrl) {
+        dlUrl = 'https://drive.google.com/uc?export=download&id=' + mId[1];
+      }
+      if (dlLink) {
+        dlLink.href = dlUrl;
+        dlLink.download = fileName || 'Arsip_Surat_Pindah';
+      }
+
+      if (!bodyEl) return;
+      if (isImg) {
+        bodyEl.innerHTML = `<img src="${escHtmlKep_(src)}" referrerpolicy="no-referrer" alt="${escHtmlKep_(fileName || 'Arsip')}" class="img-fluid rounded border shadow-sm" style="max-height: 70vh; object-fit: contain;">`;
+      } else if (isPdf && isDataUrl) {
+        try {
+          const b64 = src.split('base64,')[1] || '';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blobUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+          bodyEl.innerHTML = `<iframe src="${blobUrl}" style="width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px; background:#fff;"></iframe>`;
+          if (dlLink) dlLink.href = blobUrl;
+        } catch (ePdf) {
+          bodyEl.innerHTML = `<div class="p-4 text-muted">Berkas PDF siap diunduh melalui tombol di bawah.</div>`;
+        }
+      } else if (mId && mId[1]) {
+        const previewDriveUrl = 'https://drive.google.com/file/d/' + mId[1] + '/preview';
+        bodyEl.innerHTML = `<iframe src="${previewDriveUrl}" style="width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px; background:#fff;" allow="autoplay"></iframe>`;
+      } else {
+        bodyEl.innerHTML = `
+          <div class="py-5">
+            <i class="fas fa-file-word fa-3x text-primary mb-3"></i>
+            <h6 class="fw-bold text-dark">${escHtmlKep_(fileName || 'Dokumen Arsip Surat Pindah')}</h6>
+            <p class="small text-muted mb-0">Pratinjau langsung tidak tersedia untuk format ini. Klik tombol <b>Unduh / Buka Drive</b> di bawah.</p>
+          </div>
+        `;
+      }
+      openModalSafe('modalPreviewArsipSuratPindah');
+    }
+    window.bukaPreviewArsipSuratPindah_ = bukaPreviewArsipSuratPindah_;
+
+    function toggleModeHanyaArsipPindahDatang_() {
+      const kat = document.querySelector('input[name="kat_pendaftaran"]:checked')?.value || 'tidak_terdata';
+      const chk = document.getElementById('p_datang_hanya_arsip');
+      const isHanya = (kat === 'pindah_datang') && !!(chk && chk.checked);
+      const alertEl = document.getElementById('alertModeHanyaArsipDatang');
+      const boxAng = document.getElementById('boxAnggotaPindahDatang');
+      const inpNik = document.getElementById('p_nik');
+      const inpNama = document.getElementById('p_nama');
+      const btnSubmit = document.querySelector('#formInputPenduduk button[type="submit"]');
+      const isEditMode = document.getElementById('p_is_edit')?.value === '1';
+
+      if (alertEl) alertEl.classList.toggle('d-none', !isHanya);
+      if (boxAng) boxAng.style.display = isHanya ? 'none' : 'block';
+      if (inpNik) inpNik.required = !isHanya;
+      if (inpNama) inpNama.required = !isHanya;
+      if (btnSubmit && !isEditMode) {
+        if (isHanya) {
+          btnSubmit.innerHTML = '<i class="fas fa-archive me-1"></i> Simpan Arsip Surat Pindah (Non-Database)';
+        } else if (kat === 'kelahiran') {
+          btnSubmit.innerText = 'Simpan Penduduk & Akta Kelahiran (F-2.01)';
+        } else {
+          btnSubmit.innerText = 'Simpan Data Penduduk';
+        }
+      }
+    }
+    window.toggleModeHanyaArsipPindahDatang_ = toggleModeHanyaArsipPindahDatang_;
+
+    function resetAnggotaDanArsipPindahDatangModalPenduduk_() {
+      const chk = document.getElementById('p_datang_hanya_arsip');
+      if (chk) chk.checked = false;
+      setStateArsipSuratPindahUI_('p_arsip', null);
+      const cont = document.getElementById('containerAnggotaPindahDatang');
+      if (cont) {
+        cont.innerHTML = '<div class="text-center text-muted small py-2 bg-white rounded border border-dashed" id="emptyAnggotaDatangInfo">Belum ada anggota tambahan. Klik <b>+ Tambah Anggota</b> jika pendatang membawa anggota keluarga lain.</div>';
+      }
+      updateBadgeAnggotaDatangUI_('p_datang');
+      toggleModeHanyaArsipPindahDatang_();
+    }
+    window.resetAnggotaDanArsipPindahDatangModalPenduduk_ = resetAnggotaDanArsipPindahDatangModalPenduduk_;
+
+    function getContainerIdAnggotaDatang_(prefix) {
+      return (prefix === 'ed_datang') ? 'ed_containerAnggotaDatang' : 'containerAnggotaPindahDatang';
+    }
+
+    function updateBadgeAnggotaDatangUI_(prefix) {
+      const cont = document.getElementById(getContainerIdAnggotaDatang_(prefix));
+      const count = cont ? cont.querySelectorAll('.anggota-datang-card').length : 0;
+      const badgeId = (prefix === 'ed_datang') ? 'ed_badgeJmlAnggotaDatang' : 'badgeJmlAnggotaDatang';
+      const badge = document.getElementById(badgeId);
+      if (badge) {
+        badge.innerText = (prefix === 'ed_datang')
+          ? (count + ' Anggota')
+          : (count + ' Anggota Tambahan');
+      }
+    }
+
+    function buildOpsiSelectDatang_(listOpts, selectedVal) {
+      const selUpper = String(selectedVal || '').trim().toUpperCase();
+      return listOpts.map(opt => {
+        const val = typeof opt === 'object' ? opt.val : opt;
+        const lbl = typeof opt === 'object' ? opt.lbl : opt;
+        const isSel = String(val).toUpperCase() === selUpper ? ' selected' : '';
+        return `<option value="${escHtmlKep_(val)}"${isSel}>${escHtmlKep_(lbl)}</option>`;
+      }).join('');
+    }
+
+    function tambahBarisAnggotaPindahDatangUI(prefix, presetItem) {
+      const pfx = (prefix === 'ed_datang') ? 'ed_datang' : 'p_datang';
+      const cont = document.getElementById(getContainerIdAnggotaDatang_(pfx));
+      if (!cont) return;
+      const emptyBanner = cont.querySelector('#emptyAnggotaDatangInfo, .empty-anggota-placeholder');
+      if (emptyBanner) emptyBanner.remove();
+      if (cont.children.length === 1 && !cont.querySelector('.anggota-datang-card')) {
+        cont.innerHTML = '';
+      }
+
+      const item = presetItem || {};
+      const existingId = String(item.idDatang || '').trim();
+      const oldNik = String(item.oldNik || item.nik || '').replace(/^'/, '').trim();
+      const idxNo = cont.querySelectorAll('.anggota-datang-card').length + 1;
+      const shdkOpts = ['ISTRI', 'SUAMI', 'ANAK', 'MENANTU', 'CUCU', 'ORANG TUA', 'MERTUA', 'FAMILI LAIN', 'KEPALA KELUARGA', 'PEMBANTU', 'LAINNYA', 'ANGGOTA KELUARGA'];
+      const jkOpts = [{ val: 'LAKI-LAKI', lbl: 'LAKI-LAKI' }, { val: 'PEREMPUAN', lbl: 'PEREMPUAN' }];
+      const agamaOpts = ['ISLAM', 'KRISTEN', 'KATOLIK', 'HINDU', 'BUDDHA', 'KHONGHUCU'];
+      const kawinOpts = ['Belum Kawin', 'Kawin', 'Cerai Hidup', 'Cerai Mati'];
+
+      const card = document.createElement('div');
+      card.className = 'card border shadow-sm anggota-datang-card bg-white';
+      card.dataset.existingId = existingId;
+      card.dataset.oldNik = oldNik;
+      card.innerHTML = `
+        <div class="card-header py-1 px-2 d-flex justify-content-between align-items-center ${existingId ? 'bg-primary-subtle' : 'bg-light'}">
+          <span class="small fw-bold text-dark">
+            <i class="fas fa-user me-1 text-success"></i> Anggota #${idxNo}
+            ${existingId ? `<span class="badge bg-primary ms-1">${escHtmlKep_(existingId)}</span>` : '<span class="badge bg-success ms-1">Baru</span>'}
+          </span>
+          ${existingId
+            ? '<span class="small text-muted fw-semibold">Tersimpan</span>'
+            : '<button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="hapusBarisAnggotaPindahDatangUI(this)"><i class="fas fa-trash-alt me-1"></i>Hapus</button>'}
+        </div>
+        <div class="card-body p-2">
+          <div class="row g-2">
+            <div class="col-md-3">
+              <label class="small fw-bold">NIK (16 Digit) <span class="text-danger">*</span></label>
+              <input type="text" maxlength="16" inputmode="numeric" class="form-control form-control-sm font-monospace ang-nik" value="${escHtmlKep_(oldNik)}" placeholder="16 Digit NIK" oninput="this.value=this.value.replace(/[^0-9]/g,'');">
+            </div>
+            <div class="col-md-4">
+              <label class="small fw-bold">Nama Lengkap <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm fw-bold text-uppercase ang-nama" value="${escHtmlKep_(item.nama || '')}" placeholder="Nama Lengkap Sesuai KTP/KK">
+            </div>
+            <div class="col-md-3">
+              <label class="small fw-bold">Hubungan Keluarga (SHDK)</label>
+              <select class="form-select form-select-sm ang-hubkel">
+                ${buildOpsiSelectDatang_(shdkOpts, item.hubKel || 'ISTRI')}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="small fw-bold">Jenis Kelamin</label>
+              <select class="form-select form-select-sm ang-jk">
+                ${buildOpsiSelectDatang_(jkOpts, item.jk || item.jeniskelamin || 'PEREMPUAN')}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="small fw-bold">Tempat Lahir</label>
+              <input type="text" class="form-control form-control-sm text-uppercase ang-tpt-lahir" value="${escHtmlKep_(item.tempatLahir || '')}" placeholder="Tempat Lahir">
+            </div>
+            <div class="col-md-2">
+              <label class="small fw-bold">Tanggal Lahir</label>
+              <input type="date" class="form-control form-control-sm ang-tgl-lahir" value="${escHtmlKep_(normTglIsoKepMati_ ? normTglIsoKepMati_(item.tanggalLahir) : (item.tanggalLahir || ''))}">
+            </div>
+            <div class="col-md-2">
+              <label class="small fw-bold">Status Kawin</label>
+              <select class="form-select form-select-sm ang-kawin">
+                ${buildOpsiSelectDatang_(kawinOpts, item.statusKawin || item.statuskawin || 'Kawin')}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="small fw-bold">Agama</label>
+              <select class="form-select form-select-sm ang-agama">
+                ${buildOpsiSelectDatang_(agamaOpts, item.agama || 'ISLAM')}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="small fw-bold">Pendidikan Terakhir</label>
+              <input type="text" class="form-control form-control-sm ang-pddk" value="${escHtmlKep_(item.pddk || 'SLTA/SEDERAJAT')}" placeholder="SLTA/SEDERAJAT">
+            </div>
+            <div class="col-md-4">
+              <label class="small fw-bold">Pekerjaan</label>
+              <input type="text" class="form-control form-control-sm ang-pekerjaan" value="${escHtmlKep_(item.pekerjaan || 'MENGURUS RUMAH TANGGA')}" placeholder="Pekerjaan">
+            </div>
+            <div class="col-md-2">
+              <label class="small fw-bold">Gol. Darah</label>
+              <input type="text" class="form-control form-control-sm ang-goldarah" value="${escHtmlKep_(item.golDarah || 'TIDAK TAHU')}" placeholder="O / A / B / AB">
+            </div>
+            <div class="col-md-3">
+              <label class="small fw-bold">No. HP / WhatsApp</label>
+              <input type="text" class="form-control form-control-sm ang-nohp" value="${escHtmlKep_(item.nomorHp || '')}" placeholder="08...">
+            </div>
+          </div>
+        </div>
+      `;
+      cont.appendChild(card);
+      updateBadgeAnggotaDatangUI_(pfx);
+    }
+    window.tambahBarisAnggotaPindahDatangUI = tambahBarisAnggotaPindahDatangUI;
+
+    function hapusBarisAnggotaPindahDatangUI(btnEl) {
+      const card = btnEl ? btnEl.closest('.anggota-datang-card') : null;
+      const cont = card ? card.parentElement : null;
+      const prefix = (cont && cont.id === 'ed_containerAnggotaDatang') ? 'ed_datang' : 'p_datang';
+      if (card) card.remove();
+      if (cont) {
+        const cards = cont.querySelectorAll('.anggota-datang-card');
+        if (cards.length === 0) {
+          cont.innerHTML = (prefix === 'ed_datang')
+            ? '<div class="text-center text-muted small py-2 empty-anggota-placeholder">Tidak ada anggota keluarga tambahan pada entri ini.</div>'
+            : '<div class="text-center text-muted small py-2 bg-white rounded border border-dashed" id="emptyAnggotaDatangInfo">Belum ada anggota tambahan. Klik <b>+ Tambah Anggota</b> jika pendatang membawa anggota keluarga lain.</div>';
+        }
+      }
+      updateBadgeAnggotaDatangUI_(prefix);
+    }
+    window.hapusBarisAnggotaPindahDatangUI = hapusBarisAnggotaPindahDatangUI;
+
+    function ambilSemuaAnggotaDatangUI_(prefix) {
+      const cont = document.getElementById(getContainerIdAnggotaDatang_(prefix));
+      if (!cont) return [];
+      const cards = cont.querySelectorAll('.anggota-datang-card');
+      const list = [];
+      cards.forEach(card => {
+        const gv = (sel) => {
+          const el = card.querySelector(sel);
+          return el ? String(el.value || '').trim() : '';
+        };
+        const jkVal = gv('.ang-jk') || 'LAKI-LAKI';
+        list.push({
+          idDatang: String(card.dataset.existingId || '').trim(),
+          oldNik: String(card.dataset.oldNik || '').trim(),
+          nik: gv('.ang-nik').replace(/[^0-9]/g, ''),
+          nama: gv('.ang-nama').toUpperCase(),
+          hubKel: gv('.ang-hubkel') || 'ANGGOTA KELUARGA',
+          jeniskelamin: jkVal,
+          jk: jkVal,
+          kodeJk: jkVal.indexOf('PEREMPUAN') !== -1 ? '2' : '1',
+          tempatLahir: gv('.ang-tpt-lahir').toUpperCase(),
+          tanggalLahir: gv('.ang-tgl-lahir'),
+          statuskawin: gv('.ang-kawin') || 'Belum Kawin',
+          statusKawin: gv('.ang-kawin') || 'Belum Kawin',
+          agama: gv('.ang-agama') || 'ISLAM',
+          pddk: gv('.ang-pddk') || 'SLTA/SEDERAJAT',
+          pekerjaan: gv('.ang-pekerjaan') || 'BELUM/TIDAK BEKERJA',
+          golDarah: gv('.ang-goldarah') || 'TIDAK TAHU',
+          nomorHp: gv('.ang-nohp')
+        });
+      });
+      return list;
+    }
+
+    function buildRowPenduduk64DemoDariItem_(item, shared) {
+      const d = item || {};
+      const s = shared || {};
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const tglLahir = d.tanggalLahir || '';
+      const usiaHitung = tglLahir ? hitungUsiaDariTanggal(tglLahir) : '';
+      const jkU = String(d.jeniskelamin || d.jk || 'LAKI-LAKI').toUpperCase();
+      return [
+        d.nik || '', s.nkk || '', String(d.nama || '').toUpperCase(), 'TD',
+        (jkU.indexOf('PEREMPUAN') !== -1 ? '2' : '1'), jkU,
+        String(d.tempatLahir || '').toUpperCase(), tglLahir, '13', d.golDarah || 'TIDAK TAHU', '1', d.agama || 'ISLAM',
+        '1', d.pddk || 'SLTA/SEDERAJAT', '1', d.pekerjaan || 'BELUM/TIDAK BEKERJA', '1', String(d.hubKel || 'ANGGOTA KELUARGA').toUpperCase(),
+        '1', d.statuskawin || d.statusKawin || 'Belum Kawin', '0', '-', '', '', '', '',
+        '1', 'Tidak Ada', '', '1', 'Tidak Ada', '', '', '1', 'Tidak Ada', '', '',
+        '0', '0 - Tidak', '1', '1', '0', todayIso, '', '', String(s.namaKepalaKeluarga || d.nama || '').toUpperCase(),
+        (usiaHitung !== '-' && !isNaN(usiaHitung) ? String(usiaHitung) : ''), s.alamat || '', s.rt || '001', s.rw || '001', s.dusun || '',
+        '', '', d.nomorHp || '', s.email || '', getPetugasPencatatAktif(), '', getPetugasPencatatAktif(), todayIso, s.noKec || '06', s.noKel || '2001', '', 'Tidak Ada', ''
+      ];
+    }
+
+    function eksekusiSimpanPindahDatangDemo_(data) {
+      if (!Array.isArray(window.__DEMO_PENDUDUK_AKTIF__)) {
+        window.__DEMO_PENDUDUK_AKTIF__ = [];
+      }
+      if (!Array.isArray(window.__DEMO_MUTASI_DATANG__)) {
+        window.__DEMO_MUTASI_DATANG__ = [];
+      }
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const anggota = Array.isArray(data.anggotaDatang) ? data.anggotaDatang : [];
+      const groupId = 'DTNG-' + Date.now().toString().slice(-6);
+      const allItems = [Object.assign({}, data, { isHead: true })].concat(anggota.map(a => Object.assign({}, a, { isHead: false })));
+      const membersMeta = allItems.map((it, idx) => ({
+        idDatang: idx === 0 ? groupId : (groupId + '-A' + idx),
+        groupId: groupId,
+        headIdDatang: groupId,
+        isHead: idx === 0,
+        nik: it.nik,
+        nama: String(it.nama || '').toUpperCase(),
+        jk: String(it.jeniskelamin || it.jk || 'LAKI-LAKI').toUpperCase(),
+        tempatLahir: String(it.tempatLahir || '').toUpperCase(),
+        tanggalLahir: it.tanggalLahir || '',
+        hubKel: String(it.hubKel || (idx === 0 ? 'KEPALA KELUARGA' : 'ANGGOTA KELUARGA')).toUpperCase(),
+        statusKawin: it.statuskawin || it.statusKawin || 'Belum Kawin',
+        agama: it.agama || 'ISLAM',
+        pddk: it.pddk || 'SLTA/SEDERAJAT',
+        pekerjaan: it.pekerjaan || 'BELUM/TIDAK BEKERJA',
+        golDarah: it.golDarah || 'TIDAK TAHU',
+        nomorHp: it.nomorHp || ''
+      }));
+      const arspSt = data.arsipSuratPindah || {};
+      const arspSrc = arspSt.base64 || arspSt.url || '';
+
+      allItems.forEach((it, idx) => {
+        const meta = membersMeta[idx];
+        const pddkRow = buildRowPenduduk64DemoDariItem_(it, data);
+        window.__DEMO_PENDUDUK_AKTIF__.unshift(pddkRow);
+        const dtgRow = [
+          meta.idDatang, data.noSkpwni || '-', meta.nik, meta.nama, data.nkk || '', meta.jk, meta.tempatLahir, meta.tanggalLahir,
+          data.alamatAsal || '-', data.desaAsal || '-', data.kecAsal || '-', data.kabAsal || '-', data.provAsal || '-',
+          data.alamat || '', data.rt || '001', data.rw || '001', data.dusun || '', data.tglDatang || todayIso,
+          idx === 0 ? (anggota.length > 0 ? `SELESAI (MASUK DATABASE + ${anggota.length} ANGGOTA)` : 'SELESAI (MASUK DATABASE PENDUDUK)') : `SELESAI (ANGGOTA PINDAH - ${groupId})`,
+          JSON.stringify(pddkRow), todayIso, arspSrc, arspSt.fileName || '',
+          JSON.stringify({ groupId: groupId, headIdDatang: groupId, isHead: idx === 0, hubKel: meta.hubKel, members: membersMeta })
+        ];
+        window.__DEMO_MUTASI_DATANG__.unshift(dtgRow);
+      });
+
+      if (window.__PENDUDUK_CACHE__) {
+        delete window.__PENDUDUK_CACHE__['aktif'];
+        delete window.__PENDUDUK_CACHE__['datang'];
+      }
+      if (currentKategoriPenduduk === 'datang') {
+        dataPendudukMasterAll = window.__DEMO_MUTASI_DATANG__.slice();
+      } else {
+        dataPendudukMasterAll = window.__DEMO_PENDUDUK_AKTIF__.slice();
+      }
+      dataPendudukList = dataPendudukMasterAll.slice();
+    }
+
+    function bukaModalEditPindahDatang(idDatang) {
+      const targetId = String(idDatang || '').trim();
+      const row = (dataPendudukList || dataPendudukMasterAll || []).find(r => String(r[0] || '').trim() === targetId);
+      if (!row) {
+        Swal.fire('Tidak Ditemukan', 'Data Pindah Datang tidak ditemukan pada tabel.', 'warning');
+        return;
+      }
+      const d = parseRowMutasiDatangClient_(row);
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v !== undefined && v !== null) ? String(v) : ''; };
+
+      let backupArr = [];
+      if (d.backupJson) {
+        try { backupArr = JSON.parse(d.backupJson) || []; } catch (eB) {}
+      }
+
+      setV('ed_datang_id', d.idDatang);
+      setV('ed_datang_group_id', (d.groupMeta && d.groupMeta.groupId) ? d.groupMeta.groupId : d.idDatang);
+      setV('ed_datang_old_nik', d.nik);
+
+      const titleEl = document.getElementById('ed_datang_modal_title');
+      if (titleEl) titleEl.innerHTML = `<i class="fas fa-edit me-2"></i>Edit Pindah Datang (${escHtmlKep_(d.idDatang)}) — ${escHtmlKep_(d.nama)}`;
+
+      setV('ed_tglDatang', normTglIsoKepMati_(d.tglDatang) || new Date().toISOString().slice(0, 10));
+      setV('ed_noSkpwni', d.noSkpwni === '-' ? '' : d.noSkpwni);
+      setV('ed_alamatAsal', d.alamatAsal === '-' ? '' : d.alamatAsal);
+      if (window.RSMWilayahIndonesia && typeof window.RSMWilayahIndonesia.setValues === 'function') {
+        window.RSMWilayahIndonesia.setValues('ed_provAsal', {
+          prov: (d.provAsal && d.provAsal !== '-') ? d.provAsal : 'JAWA BARAT',
+          kab: (d.kabAsal && d.kabAsal !== '-') ? d.kabAsal : '',
+          kec: (d.kecAsal && d.kecAsal !== '-') ? d.kecAsal : '',
+          desa: (d.desaAsal && d.desaAsal !== '-') ? d.desaAsal : ''
+        });
+      }
+
+      setV('ed_nkk', d.nkk);
+      setV('ed_alamat', d.alamatTujuan);
+      setV('ed_dusun', d.dusun);
+      setV('ed_rt', d.rt);
+      setV('ed_rw', d.rw);
+      setV('ed_nik', d.nik);
+      setV('ed_nama', d.nama);
+      setV('ed_jk', (String(d.jk || '').toUpperCase().indexOf('PEREMPUAN') !== -1) ? 'PEREMPUAN' : 'LAKI-LAKI');
+      setV('ed_hubKel', (d.groupMeta && d.groupMeta.hubKel) || backupArr[17] || 'KEPALA KELUARGA');
+      setV('ed_tempatLahir', d.tempatLahir);
+      setV('ed_tanggalLahir', normTglIsoKepMati_(d.tanggalLahir));
+      setV('ed_statusKawin', backupArr[19] || 'Belum Kawin');
+      setV('ed_agama', backupArr[11] || 'ISLAM');
+      setV('ed_nomorHp', backupArr[53] || '');
+      setV('ed_pddk', backupArr[13] || 'SLTA/SEDERAJAT');
+      setV('ed_pekerjaan', backupArr[15] || 'BELUM/TIDAK BEKERJA');
+
+      setStateArsipSuratPindahUI_('ed_arsip', d.arsipUrl
+        ? { base64: '', url: d.arsipUrl, downloadUrl: '', fileName: d.arsipName || 'Arsip_Surat_Pindah', mimeType: '', hapusFile: false }
+        : null);
+
+      // Muat anggota keluarga lain yang tergabung dalam surat pindah yang sama
+      const contAng = document.getElementById('ed_containerAnggotaDatang');
+      if (contAng) contAng.innerHTML = '';
+      const groupIdCur = (d.groupMeta && d.groupMeta.groupId) ? String(d.groupMeta.groupId).trim() : '';
+      const linkedItems = [];
+      const seenIds = new Set([d.idDatang]);
+      (dataPendudukMasterAll || []).forEach(otherRow => {
+        const od = parseRowMutasiDatangClient_(otherRow);
+        if (!od.idDatang || seenIds.has(od.idDatang)) return;
+        const odGroup = (od.groupMeta && od.groupMeta.groupId) ? String(od.groupMeta.groupId).trim() : '';
+        const sameGroup = (groupIdCur && odGroup && odGroup === groupIdCur)
+          || (d.noSkpwni && d.noSkpwni !== '-' && od.noSkpwni === d.noSkpwni && od.tglDatang === d.tglDatang);
+        if (sameGroup) {
+          seenIds.add(od.idDatang);
+          let obkp = [];
+          if (od.backupJson) { try { obkp = JSON.parse(od.backupJson) || []; } catch (eOb) {} }
+          linkedItems.push({
+            idDatang: od.idDatang,
+            oldNik: od.nik,
+            nik: od.nik,
+            nama: od.nama,
+            jk: od.jk,
+            tempatLahir: od.tempatLahir,
+            tanggalLahir: od.tanggalLahir,
+            hubKel: (od.groupMeta && od.groupMeta.hubKel) || obkp[17] || 'ANGGOTA KELUARGA',
+            statusKawin: obkp[19] || 'Belum Kawin',
+            agama: obkp[11] || 'ISLAM',
+            pddk: obkp[13] || 'SLTA/SEDERAJAT',
+            pekerjaan: obkp[15] || 'BELUM/TIDAK BEKERJA',
+            golDarah: obkp[9] || 'TIDAK TAHU',
+            nomorHp: obkp[53] || ''
+          });
+        }
+      });
+
+      if (linkedItems.length > 0) {
+        linkedItems.forEach(it => tambahBarisAnggotaPindahDatangUI('ed_datang', it));
+      } else if (contAng) {
+        contAng.innerHTML = '<div class="text-center text-muted small py-2 empty-anggota-placeholder">Tidak ada anggota keluarga tambahan pada entri ini. Klik <b>+ Tambah Anggota</b> untuk menambah anggota.</div>';
+        updateBadgeAnggotaDatangUI_('ed_datang');
+      }
+
+      openModalSafe('modalEditPindahDatang');
+    }
+    window.bukaModalEditPindahDatang = bukaModalEditPindahDatang;
+
+    function simpanEditPindahDatangUI() {
+      const gv = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+      const idDatang = gv('ed_datang_id');
+      const oldNik = gv('ed_datang_old_nik');
+      const nik = gv('ed_nik').replace(/[^0-9]/g, '');
+      const nama = gv('ed_nama').toUpperCase();
+      const nkk = gv('ed_nkk').replace(/[^0-9]/g, '');
+
+      if (!/^\d{16}$/.test(nik)) {
+        Swal.fire('Format NIK Salah', 'NIK Pendatang harus terdiri dari tepat 16 digit angka.', 'warning');
+        return;
+      }
+      if (!nama) {
+        Swal.fire('Nama Kosong', 'Nama lengkap pendatang wajib diisi.', 'warning');
+        return;
+      }
+      if (nkk && !/^\d{16}$/.test(nkk)) {
+        Swal.fire('Format No. KK Salah', 'Nomor KK harus terdiri dari tepat 16 digit angka.', 'warning');
+        return;
+      }
+
+      const anggotaDomList = ambilSemuaAnggotaDatangUI_('ed_datang');
+      const anggotaUpdate = [];
+      const anggotaBaru = [];
+      const usedNiks = new Set([nik]);
+
+      for (let i = 0; i < anggotaDomList.length; i++) {
+        const m = anggotaDomList[i];
+        if (!/^\d{16}$/.test(m.nik || '')) {
+          Swal.fire('Format NIK Anggota Salah', `NIK Anggota #${i + 1} (${m.nama || '-'}) harus terdiri dari tepat 16 digit angka.`, 'warning');
+          return;
+        }
+        if (!m.nama) {
+          Swal.fire('Nama Anggota Kosong', `Nama Anggota #${i + 1} wajib diisi.`, 'warning');
+          return;
+        }
+        if (usedNiks.has(m.nik)) {
+          Swal.fire('NIK Anggota Ganda', `NIK Anggota #${i + 1} (${m.nik}) ganda dengan pemohon atau anggota lain.`, 'warning');
+          return;
+        }
+        usedNiks.add(m.nik);
+        if (m.idDatang) anggotaUpdate.push(m);
+        else anggotaBaru.push(m);
+      }
+
+      const payload = {
+        idDatang: idDatang,
+        groupId: gv('ed_datang_group_id') || idDatang,
+        oldNik: oldNik,
+        nik: nik,
+        nama: nama,
+        namaKepalaKeluarga: gv('ed_hubKel').toUpperCase().indexOf('KEPALA KELUARGA') !== -1 ? nama : undefined,
+        nkk: nkk,
+        jeniskelamin: gv('ed_jk') || 'LAKI-LAKI',
+        hubKel: gv('ed_hubKel') || 'KEPALA KELUARGA',
+        tempatLahir: gv('ed_tempatLahir').toUpperCase(),
+        tanggalLahir: gv('ed_tanggalLahir'),
+        statusKawin: gv('ed_statusKawin') || 'Belum Kawin',
+        agama: gv('ed_agama') || 'ISLAM',
+        nomorHp: gv('ed_nomorHp'),
+        pddk: gv('ed_pddk') || 'SLTA/SEDERAJAT',
+        pekerjaan: gv('ed_pekerjaan') || 'BELUM/TIDAK BEKERJA',
+        noSkpwni: gv('ed_noSkpwni') || '-',
+        tglDatang: gv('ed_tglDatang') || new Date().toISOString().slice(0, 10),
+        alamatAsal: gv('ed_alamatAsal') || '-',
+        provAsal: gv('ed_provAsal') || '-',
+        kabAsal: gv('ed_kabAsal') || '-',
+        kecAsal: gv('ed_kecAsal') || '-',
+        desaAsal: gv('ed_desaAsal') || '-',
+        alamat: gv('ed_alamat'),
+        dusun: gv('ed_dusun'),
+        rt: gv('ed_rt') || '001',
+        rw: gv('ed_rw') || '001',
+        arsipSuratPindah: getArsipSuratPindahState_('ed_arsip'),
+        anggotaUpdate: anggotaUpdate,
+        anggotaBaru: anggotaBaru
+      };
+
+      const loader = document.getElementById('loader-overlay');
+      if (loader) loader.style.display = 'flex';
+      const runner = getKepRunner_();
+      if (runner && typeof runner.editMutasiDatang === 'function') {
+        runner
+          .withSuccessHandler(res => {
+            if (loader) loader.style.display = 'none';
+            if (!res || !res.success) {
+              Swal.fire('Gagal', (res && res.message) || 'Gagal memperbarui data Pindah Datang.', 'error');
+              return;
+            }
+            closeModalSafe('modalEditPindahDatang');
+            if (window.__PENDUDUK_CACHE__) {
+              delete window.__PENDUDUK_CACHE__['datang'];
+              delete window.__PENDUDUK_CACHE__['aktif'];
+            }
+            Swal.fire('Berhasil', res.message || 'Data Pindah Datang berhasil diperbarui!', 'success');
+            muatTabelPenduduk('datang', true);
+          })
+          .withFailureHandler(err => {
+            if (loader) loader.style.display = 'none';
+            Swal.fire('Error', err && err.message ? err.message : String(err), 'error');
+          })
+          .editMutasiDatang(payload);
+      } else {
+        setTimeout(() => {
+          if (loader) loader.style.display = 'none';
+          if (!Array.isArray(window.__DEMO_MUTASI_DATANG__)) window.__DEMO_MUTASI_DATANG__ = [];
+          const arspSt = payload.arsipSuratPindah || {};
+          const arspUrl = arspSt.hapusFile ? '' : (arspSt.base64 || arspSt.url || '');
+          const arspName = arspSt.hapusFile ? '' : (arspSt.fileName || '');
+          const idxMain = window.__DEMO_MUTASI_DATANG__.findIndex(r => String(r[0] || '').trim() === idDatang);
+          const groupIdD = payload.groupId || idDatang;
+          const allDemoMembers = [payload].concat(anggotaUpdate, anggotaBaru);
+          const metaListDemo = allDemoMembers.map((m, ix) => ({
+            idDatang: ix === 0 ? idDatang : (m.idDatang || (groupIdD + '-A' + (Date.now().toString().slice(-3) + ix))),
+            groupId: groupIdD,
+            headIdDatang: idDatang,
+            isHead: ix === 0,
+            nik: m.nik, nama: m.nama, jk: m.jeniskelamin || m.jk || 'LAKI-LAKI',
+            tempatLahir: m.tempatLahir || '', tanggalLahir: m.tanggalLahir || '',
+            hubKel: m.hubKel || 'ANGGOTA KELUARGA', statusKawin: m.statusKawin || 'Belum Kawin',
+            agama: m.agama || 'ISLAM', pddk: m.pddk || 'SLTA/SEDERAJAT', pekerjaan: m.pekerjaan || 'BELUM/TIDAK BEKERJA'
+          }));
+
+          const makeRowDemo24 = (m, mt, stLabel) => {
+            const pRow = buildRowPenduduk64DemoDariItem_(m, payload);
+            return [
+              mt.idDatang, payload.noSkpwni, mt.nik, mt.nama, payload.nkk, mt.jk, mt.tempatLahir, mt.tanggalLahir,
+              payload.alamatAsal, payload.desaAsal, payload.kecAsal, payload.kabAsal, payload.provAsal,
+              payload.alamat, payload.rt, payload.rw, payload.dusun, payload.tglDatang, stLabel,
+              JSON.stringify(pRow), new Date().toISOString().slice(0, 10), arspUrl, arspName,
+              JSON.stringify({ groupId: groupIdD, headIdDatang: idDatang, isHead: mt.isHead, hubKel: mt.hubKel, members: metaListDemo })
+            ];
+          };
+
+          if (idxMain !== -1) {
+            window.__DEMO_MUTASI_DATANG__[idxMain] = makeRowDemo24(payload, metaListDemo[0], allDemoMembers.length > 1 ? `SELESAI (MASUK DATABASE + ${allDemoMembers.length - 1} ANGGOTA)` : 'SELESAI (MASUK DATABASE PENDUDUK)');
+          }
+          anggotaUpdate.forEach((au, uIdx) => {
+            const mtU = metaListDemo[1 + uIdx];
+            const idxU = window.__DEMO_MUTASI_DATANG__.findIndex(r => String(r[0] || '').trim() === mtU.idDatang);
+            if (idxU !== -1) {
+              window.__DEMO_MUTASI_DATANG__[idxU] = makeRowDemo24(au, mtU, `SELESAI (ANGGOTA PINDAH - ${groupIdD})`);
+            }
+          });
+          anggotaBaru.forEach((nb, bIdx) => {
+            const mtB = metaListDemo[1 + anggotaUpdate.length + bIdx];
+            window.__DEMO_MUTASI_DATANG__.unshift(makeRowDemo24(nb, mtB, `SELESAI (ANGGOTA PINDAH - ${groupIdD})`));
+            if (!Array.isArray(window.__DEMO_PENDUDUK_AKTIF__)) window.__DEMO_PENDUDUK_AKTIF__ = [];
+            window.__DEMO_PENDUDUK_AKTIF__.unshift(buildRowPenduduk64DemoDariItem_(nb, payload));
+          });
+          if (window.__PENDUDUK_CACHE__) {
+            delete window.__PENDUDUK_CACHE__['datang'];
+            delete window.__PENDUDUK_CACHE__['aktif'];
+          }
+          closeModalSafe('modalEditPindahDatang');
+          dataPendudukMasterAll = window.__DEMO_MUTASI_DATANG__.slice();
+          dataPendudukList = dataPendudukMasterAll.slice();
+          tampilkanDataPenduduk(true);
+          Swal.fire('Berhasil (Demo)', 'Data Pindah Datang berhasil diperbarui!', 'success');
+        }, 250);
+      }
+    }
+    window.simpanEditPindahDatangUI = simpanEditPindahDatangUI;
+
+    function muatDaftarArsipSuratPindahNonDb_(forceRefresh) {
+      const tbody = document.getElementById('tbodyArsipSuratPindahNonDb');
+      if (tbody && (!window.__ARSIP_SURAT_PINDAH_LIST__ || forceRefresh)) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-3 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>Memuat Arsip Surat Pindah...</td></tr>';
+      }
+      const runner = getKepRunner_();
+      if (runner && typeof runner.ambilDataArsipSuratPindah === 'function') {
+        runner
+          .withSuccessHandler(res => {
+            const rows = (Array.isArray(res) && res.length > 1) ? res.slice(1) : [];
+            window.__ARSIP_SURAT_PINDAH_LIST__ = rows;
+            renderTabelArsipSuratPindahNonDb_();
+          })
+          .withFailureHandler(() => {
+            window.__ARSIP_SURAT_PINDAH_LIST__ = window.__ARSIP_SURAT_PINDAH_LIST__ || [];
+            renderTabelArsipSuratPindahNonDb_();
+          })
+          .ambilDataArsipSuratPindah();
+      } else {
+        if (!Array.isArray(window.__DEMO_ARSIP_SURAT_PINDAH__)) window.__DEMO_ARSIP_SURAT_PINDAH__ = [];
+        window.__ARSIP_SURAT_PINDAH_LIST__ = window.__DEMO_ARSIP_SURAT_PINDAH__.slice();
+        renderTabelArsipSuratPindahNonDb_();
+      }
+    }
+
+    function renderTabelArsipSuratPindahNonDb_() {
+      const list = Array.isArray(window.__ARSIP_SURAT_PINDAH_LIST__) ? window.__ARSIP_SURAT_PINDAH_LIST__ : [];
+      const tbody = document.getElementById('tbodyArsipSuratPindahNonDb');
+      const badge = document.getElementById('badgeJumlahArsipSuratPindah');
+      if (badge) badge.innerText = list.length + ' Arsip';
+      if (!tbody) return;
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-3 text-muted">Belum ada Arsip Surat Pindah (Non-Database Penduduk). Klik <b>Upload Arsip Surat Pindah</b> untuk menambahkan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((r, idx) => {
+        const idA = String(r[0] || '').trim();
+        const fileUrl = String(r[10] || '').trim();
+        const fileName = String(r[12] || 'Arsip_Surat_Pindah').trim();
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="small fw-bold text-info font-monospace">${escHtmlKep_(idA || '-')}</td>
+            <td><span class="badge bg-info-subtle text-dark border border-info">${escHtmlKep_(r[1] || 'Arsip Surat Pindah')}</span></td>
+            <td class="small fw-bold font-monospace text-primary">${escHtmlKep_(r[2] || '-')}</td>
+            <td>
+              <span class="fw-bold text-uppercase">${escHtmlKep_(r[6] || '-')}</span>
+              ${(r[4] || r[5]) ? `<br><small class="text-muted font-monospace">NIK: ${escHtmlKep_(r[4] || '-')} | KK: ${escHtmlKep_(r[5] || '-')}</small>` : ''}
+            </td>
+            <td><span class="badge bg-secondary">${escHtmlKep_(r[7] || '1')}</span></td>
+            <td style="white-space:normal; min-width:170px; max-width:260px;"><small>${escHtmlKep_(r[8] || '-')}${r[9] ? `<br><span class="text-muted">${escHtmlKep_(r[9])}</span>` : ''}</small></td>
+            <td class="small">${escHtmlKep_(r[3] || r[15] || '-')}</td>
+            <td>
+              ${fileUrl
+                ? `<button type="button" class="btn btn-xs btn-outline-info rounded-pill px-2 py-0 fw-bold" onclick="bukaPreviewArsipSuratPindah_('${escJsKep_(fileUrl)}', '${escJsKep_(fileName)}', 'Arsip Surat Pindah - ${escJsKep_(r[6] || r[2] || idA)}')"><i class="fas fa-eye me-1"></i>Lihat (${escHtmlKep_(fileName.slice(0, 18))})</button>`
+                : '<span class="badge bg-light text-muted border">Tanpa File</span>'}
+            </td>
+            <td class="text-center text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-2 me-1 fw-bold" onclick="bukaModalArsipSuratPindah('${escJsKep_(idA)}')" title="Edit Arsip Surat Pindah"><i class="fas fa-edit"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="hapusArsipSuratPindahUI('${escJsKep_(idA)}')" title="Hapus Arsip"><i class="fas fa-trash-alt"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function bukaModalArsipSuratPindah(idEdit) {
+      const form = document.getElementById('formArsipSuratPindah');
+      if (form) form.reset();
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v !== undefined && v !== null) ? String(v) : ''; };
+      const titleEl = document.getElementById('arsp_modal_title');
+      const targetId = String(idEdit || '').trim();
+
+      if (targetId) {
+        const rec = (window.__ARSIP_SURAT_PINDAH_LIST__ || []).find(r => String(r[0] || '').trim() === targetId);
+        if (!rec) {
+          Swal.fire('Tidak Ditemukan', 'Data arsip tidak ditemukan.', 'warning');
+          return;
+        }
+        if (titleEl) titleEl.innerHTML = `<i class="fas fa-edit me-2"></i>Edit Arsip Surat Pindah (${escHtmlKep_(targetId)})`;
+        setV('arsp_id', targetId);
+        setV('arsp_jenis', rec[1] || 'Surat Pindah Datang (SKPWNI)');
+        setV('arsp_no_surat', rec[2] === '-' ? '' : (rec[2] || ''));
+        setV('arsp_tgl_surat', normTglIsoKepMati_(rec[3]) || new Date().toISOString().slice(0, 10));
+        setV('arsp_nik', rec[4] || '');
+        setV('arsp_nkk', rec[5] || '');
+        setV('arsp_nama', rec[6] === '-' ? '' : (rec[6] || ''));
+        setV('arsp_jiwa', rec[7] || '1 Orang');
+        setV('arsp_wilayah', rec[8] === '-' ? '' : (rec[8] || ''));
+        setV('arsp_catatan', rec[9] || 'Arsip Surat Pindah — Tidak Masuk Database Penduduk');
+        setStateArsipSuratPindahUI_('modal_arsp', rec[10]
+          ? { base64: '', url: rec[10], downloadUrl: rec[11] || '', fileName: rec[12] || 'Arsip_Surat_Pindah', mimeType: '', hapusFile: false }
+          : null);
+      } else {
+        if (titleEl) titleEl.innerHTML = '<i class="fas fa-folder-plus me-2"></i>Upload Arsip Surat Pindah (Tidak Masuk Database Penduduk)';
+        setV('arsp_id', '');
+        setV('arsp_tgl_surat', new Date().toISOString().slice(0, 10));
+        setV('arsp_jiwa', '1 Orang');
+        setV('arsp_catatan', 'Arsip Surat Pindah — Tidak Masuk Database Penduduk');
+        setStateArsipSuratPindahUI_('modal_arsp', null);
+      }
+      openModalSafe('modalArsipSuratPindah');
+    }
+    window.bukaModalArsipSuratPindah = bukaModalArsipSuratPindah;
+
+    function eksekusiSimpanArsipSuratPindahPayload_(payload, modalToCloseId) {
+      const loader = document.getElementById('loader-overlay');
+      if (loader) loader.style.display = 'flex';
+      const runner = getKepRunner_();
+      if (runner && typeof runner.simpanArsipSuratPindah === 'function') {
+        runner
+          .withSuccessHandler(res => {
+            if (loader) loader.style.display = 'none';
+            if (!res || !res.success) {
+              Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan Arsip Surat Pindah.', 'error');
+              return;
+            }
+            if (modalToCloseId) closeModalSafe(modalToCloseId);
+            Swal.fire('Tersimpan di Arsip', res.message || 'Arsip Surat Pindah berhasil disimpan (tidak masuk Database Penduduk).', 'success');
+            if (currentKategoriPenduduk !== 'datang') {
+              const btnDtg = document.querySelector('#subPddkTabs button[onclick*="datang"]');
+              if (btnDtg && typeof gantiKategoriPenduduk === 'function') gantiKategoriPenduduk('datang', btnDtg);
+            } else {
+              muatDaftarArsipSuratPindahNonDb_(true);
+            }
+          })
+          .withFailureHandler(err => {
+            if (loader) loader.style.display = 'none';
+            Swal.fire('Error', err && err.message ? err.message : String(err), 'error');
+          })
+          .simpanArsipSuratPindah(payload);
+      } else {
+        setTimeout(() => {
+          if (loader) loader.style.display = 'none';
+          if (!Array.isArray(window.__DEMO_ARSIP_SURAT_PINDAH__)) window.__DEMO_ARSIP_SURAT_PINDAH__ = [];
+          const todayIso = new Date().toISOString().slice(0, 10);
+          const idFinal = payload.idArsip || ('ARSP-' + todayIso.replace(/-/g, '') + '-' + Date.now().toString().slice(-4));
+          const ar = payload.arsipSuratPindah || {};
+          const fUrl = ar.hapusFile ? '' : (ar.base64 || ar.url || '');
+          const fName = ar.hapusFile ? '' : (ar.fileName || '');
+          const rowNew = [
+            idFinal, payload.jenisArsip || 'Surat Pindah Datang (SKPWNI)', payload.noSurat || '-',
+            payload.tglSurat || todayIso, payload.nikPemohon || '', payload.noKk || '',
+            String(payload.namaWarga || '-').toUpperCase(), payload.jumlahJiwa || '1 Orang',
+            payload.daerahAsalTujuan || '-', payload.catatan || 'Arsip Surat Pindah — Tidak Masuk Database Penduduk',
+            fUrl, ar.downloadUrl || fUrl, fName, 'TIDAK MASUK DATABASE PENDUDUK', getPetugasPencatatAktif(), todayIso
+          ];
+          const idxEx = window.__DEMO_ARSIP_SURAT_PINDAH__.findIndex(r => String(r[0] || '') === idFinal);
+          if (idxEx !== -1) window.__DEMO_ARSIP_SURAT_PINDAH__[idxEx] = rowNew;
+          else window.__DEMO_ARSIP_SURAT_PINDAH__.unshift(rowNew);
+          window.__ARSIP_SURAT_PINDAH_LIST__ = window.__DEMO_ARSIP_SURAT_PINDAH__.slice();
+          if (modalToCloseId) closeModalSafe(modalToCloseId);
+          if (currentKategoriPenduduk !== 'datang') {
+            const btnDtg = document.querySelector('#subPddkTabs button[onclick*="datang"]');
+            if (btnDtg && typeof gantiKategoriPenduduk === 'function') gantiKategoriPenduduk('datang', btnDtg);
+          } else {
+            renderTabelArsipSuratPindahNonDb_();
+          }
+          Swal.fire('Tersimpan di Arsip (Demo)', 'Arsip Surat Pindah tersimpan & TIDAK masuk ke Database Penduduk maupun statistik.', 'success');
+        }, 250);
+      }
+    }
+
+    function simpanArsipSuratPindahUI() {
+      const gv = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+      const payload = {
+        idArsip: gv('arsp_id'),
+        jenisArsip: gv('arsp_jenis') || 'Surat Pindah Datang (SKPWNI)',
+        noSurat: gv('arsp_no_surat'),
+        tglSurat: gv('arsp_tgl_surat') || new Date().toISOString().slice(0, 10),
+        nikPemohon: gv('arsp_nik').replace(/[^0-9]/g, ''),
+        noKk: gv('arsp_nkk').replace(/[^0-9]/g, ''),
+        namaWarga: gv('arsp_nama').toUpperCase(),
+        jumlahJiwa: gv('arsp_jiwa') || '1 Orang',
+        daerahAsalTujuan: gv('arsp_wilayah') || '-',
+        catatan: gv('arsp_catatan') || 'Arsip Surat Pindah — Tidak Masuk Database Penduduk',
+        arsipSuratPindah: getArsipSuratPindahState_('modal_arsp')
+      };
+      if (!payload.noSurat && !payload.namaWarga && !payload.arsipSuratPindah.base64 && !payload.arsipSuratPindah.url) {
+        Swal.fire('Data Belum Lengkap', 'Isi Nomor Surat, Nama Warga, atau pilih file Arsip Surat Pindah.', 'warning');
+        return;
+      }
+      eksekusiSimpanArsipSuratPindahPayload_(payload, 'modalArsipSuratPindah');
+    }
+    window.simpanArsipSuratPindahUI = simpanArsipSuratPindahUI;
+
+    function hapusArsipSuratPindahUI(idArsip) {
+      const tgt = String(idArsip || '').trim();
+      if (!tgt) return;
+      Swal.fire({
+        title: 'Hapus Arsip Surat Pindah?',
+        text: 'Arsip berkas (' + tgt + ') akan dihapus dari daftar Arsip Surat Pindah.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        confirmButtonText: 'Ya, Hapus Arsip',
+        cancelButtonText: 'Batal'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        const runner = getKepRunner_();
+        if (runner && typeof runner.hapusArsipSuratPindah === 'function') {
+          runner
+            .withSuccessHandler(out => {
+              if (out && out.success) {
+                Swal.fire('Terhapus', out.message || 'Arsip dihapus.', 'success');
+                muatDaftarArsipSuratPindahNonDb_(true);
+              } else {
+                Swal.fire('Gagal', (out && out.message) || 'Gagal menghapus arsip.', 'error');
+              }
+            })
+            .hapusArsipSuratPindah(tgt);
+        } else {
+          window.__DEMO_ARSIP_SURAT_PINDAH__ = (window.__DEMO_ARSIP_SURAT_PINDAH__ || []).filter(r => String(r[0] || '') !== tgt);
+          window.__ARSIP_SURAT_PINDAH_LIST__ = window.__DEMO_ARSIP_SURAT_PINDAH__.slice();
+          renderTabelArsipSuratPindahNonDb_();
+          Swal.fire('Terhapus (Demo)', 'Arsip surat pindah dihapus.', 'success');
+        }
+      });
+    }
+    window.hapusArsipSuratPindahUI = hapusArsipSuratPindahUI;
     window.__KEP_CHUNKS__.b5_done = true;
 //# sourceURL=JsKependudukan_b5.html
 </script>
@@ -57214,6 +58716,7 @@
         // Filter berdasarkan BULAN & TAHUN PENGINPUTAN / PENCATATAN (TGL_CATAT / TANGGAL_CATAT)
         const matchedItems = [];
         rows.forEach((r, origIdx) => {
+          if (jenis === 'datang' && String(r[18] || '').toUpperCase().indexOf('TIDAK MASUK DATABASE') !== -1) return;
           const parsedInput = resolveTglInputMutasiBln_(r, jenis, hdrRow);
           if (!parsedInput) return;
           if (parsedInput.m === bln && parsedInput.y === thn) {
