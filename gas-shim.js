@@ -59,8 +59,8 @@
       document.getElementById('rsm-gas-url-close').onclick = function () { banner.remove(); };
       document.getElementById('rsm-gas-url-save').onclick = function () {
         var val = String(document.getElementById('rsm-gas-url-input').value || '').trim();
-        if (!/^https:\/\/script\.google\.com\/macros\//i.test(val)) {
-          alert('URL harus diawali https://script.google.com/macros/ dan berakhiran /exec');
+        if (!/^https:\/\/script\.google\.com\/macros\//i.test(val) || /\/dev(\?.*)?$/i.test(val)) {
+          alert('URL harus diawali https://script.google.com/macros/ dan berakhiran /exec (bukan /dev)');
           return;
         }
         try { localStorage.setItem(STORAGE_KEY_URL, val); } catch (e) {}

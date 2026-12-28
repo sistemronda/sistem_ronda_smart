@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261228214851"></script>
-  <script src="./gas-shim.js?v=20261228214851"></script>
+  <script src="./config.js?v=20261228221935"></script>
+  <script src="./gas-shim.js?v=20261228221935"></script>
 <title>Sistem Ronda SMART - Desa Situraja Utara</title>
 <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
 <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -32620,6 +32620,83 @@ if (u.username) return u.username.toUpperCase();
 return 'PENGGUNA TERVERIFIKASI';
 }
 // LOGIN KETAT SERVER-SIDE (TANPA BYPASS, TANPA DEFAULT PASSWORD, ANTI BRUTE-FORCE)
+function showLoginServerErrorDialog_(err, retryLoginFn) {
+var errMsg = String((err && err.message) ? err.message : (err || '')).trim();
+console.error('[SISTEM RONDA] Login checkLogin failure:', errMsg || err);
+if (typeof Swal === 'undefined') return;
+var host = String((window.location && window.location.hostname) || '');
+var isGasHosted = /script\.google\.com|script\.googleusercontent\.com/i.test(host);
+var isShimEnv = !isGasHosted && typeof window.GAS_WEB_APP_URL !== 'undefined';
+var isMissingUrl = /GAS_WEB_APP_URL|belum dikonfigurasi/i.test(errMsg);
+if (isShimEnv && (isMissingUrl || !String(window.GAS_WEB_APP_URL || '').trim() && !(SafeStorage.getItem('rsm_gas_web_app_url') || '').trim())) {
+Swal.fire({
+icon: 'warning',
+title: 'Backend Apps Script Belum Terhubung',
+html: '<div class="text-start small">' +
+'<p class="mb-2">Halaman ini berjalan di luar Google Apps Script (<code>docs/index.html</code>) dan belum memiliki URL Web App Apps Script (<code>/exec</code>).</p>' +
+'<p class="mb-1 text-muted">Tempel URL Web App hasil <b>Deploy &rarr; New deployment &rarr; Web app (Who has access: Anyone)</b> di bawah ini untuk langsung login, atau isi permanen di <code>docs/config.js</code>:</p>' +
+'</div>',
+input: 'url',
+inputLabel: 'URL Web App Google Apps Script (/exec)',
+inputPlaceholder: 'https://script.google.com/macros/s/.../exec',
+showCancelButton: true,
+confirmButtonText: 'Simpan URL & Login',
+cancelButtonText: 'Batal',
+inputValidator: function(val) {
+var v = String(val || '').trim();
+if (!/^https:\/\/script\.google\.com\/macros\//i.test(v)) return 'URL harus diawali https://script.google.com/macros/';
+if (/\/dev(\?.*)?$/i.test(v)) return 'Gunakan URL Deployment (/exec), bukan URL uji coba (/dev).';
+return null;
+}
+}).then(function(pick) {
+if (!pick || !pick.isConfirmed || !pick.value) return;
+var cleanUrl = String(pick.value).trim();
+SafeStorage.setItem('rsm_gas_web_app_url', cleanUrl);
+window.GAS_WEB_APP_URL = cleanUrl;
+if (typeof retryLoginFn === 'function') retryLoginFn();
+});
+return;
+}
+if (isShimEnv) {
+Swal.fire({
+icon: 'error',
+title: 'Gagal Terhubung ke Server GAS',
+html: '<div class="text-start small">' +
+'<p class="mb-2">Permintaan login ke backend Apps Script gagal:</p>' +
+'<div class="p-2 bg-light border rounded text-danger mb-2 font-monospace" style="font-size:11.5px;">' + escHtmlGlobal_(errMsg || 'Network / CORS error') + '</div>' +
+'<ul class="mb-0 ps-3 text-muted">' +
+'<li>Pastikan Web App sudah di-deploy dengan <b>Execute as: Me</b> dan <b>Who has access: Anyone</b>.</li>' +
+'<li>Gunakan URL berakhiran <code>/exec</code> (bukan <code>/dev</code>).</li>' +
+'</ul></div>',
+showCancelButton: true,
+confirmButtonText: 'Ubah URL Backend',
+cancelButtonText: 'Tutup'
+}).then(function(r) {
+if (r && r.isConfirmed) {
+SafeStorage.removeItem('rsm_gas_web_app_url');
+window.GAS_WEB_APP_URL = '';
+showLoginServerErrorDialog_(new Error('GAS_WEB_APP_URL belum dikonfigurasi'), retryLoginFn);
+}
+});
+return;
+}
+Swal.fire({
+icon: 'error',
+title: 'Gagal Terhubung ke Server',
+html: '<div class="text-start small">' +
+'<p class="mb-2">Koneksi ke fungsi keamanan Apps Script terputus saat login.</p>' +
+(errMsg ? ('<div class="p-2 bg-light border rounded text-danger mb-2 font-monospace" style="font-size:11.5px;">' + escHtmlGlobal_(errMsg) + '</div>') : '') +
+'<ul class="mb-0 ps-3 text-muted">' +
+'<li>Bila baru menyalin pembaruan script, pastikan sudah tekan <b>Simpan</b> dan lakukan <b>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy</b> (termasuk file baru <code>JsModulDesa2.html</code> &amp; <code>JsModulDesa3.html</code>).</li>' +
+'<li>Bila login beberapa akun Google sekaligus di browser, buka URL Web App di jendela <b>Incognito / 1 Akun Google</b> atau izinkan cookie sesi.</li>' +
+'</ul></div>',
+showCancelButton: true,
+confirmButtonText: 'Muat Ulang Halaman',
+cancelButtonText: 'Tutup'
+}).then(function(r) {
+if (r && r.isConfirmed) window.location.reload();
+});
+}
 function handleLogin(e) {
 if (e) {
 if (e.preventDefault) try { e.preventDefault(); } catch(err) {}
@@ -32637,17 +32714,21 @@ Swal.fire('Lengkapi Kredensial', 'Masukkan Username / NIK / Email dan Password A
 return;
 }
 const loader = document.getElementById('loader-overlay');
-if (loader) {
-loader.style.display = 'flex';
-loader.classList.add('show-loader');
-}
-if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.checkLogin === 'function') {
-google.script.run
-.withSuccessHandler(function(res) {
+const hideLoginLoader_ = function() {
 if (loader) {
 loader.style.display = 'none';
 loader.classList.remove('show-loader');
 }
+};
+if (loader) {
+loader.style.display = 'flex';
+loader.classList.add('show-loader');
+}
+const runObj = (typeof window.rsmRpcRun_ === 'function' && window.rsmRpcRun_())
+|| (typeof google !== 'undefined' && google.script && google.script.run ? google.script.run : null);
+if (runObj && (typeof runObj.checkLogin === 'function' || typeof runObj.eksekusiRpcTerpaduServer === 'function')) {
+const onLoginSuccess_ = function(res) {
+hideLoginLoader_();
 if (res && res.success && res.user && res.sessionToken) {
 if (passEl) passEl.value = '';
 setLoginSession(res.user, res.sessionToken, { isFreshLogin: true });
@@ -32689,22 +32770,38 @@ if (typeof Swal !== 'undefined') {
 Swal.fire('Akses Ditolak', (res && res.message) ? res.message : 'Username / NIK / Email atau Password tidak valid.', 'error');
 }
 }
-})
+};
+const credPayload = { user: rawUser, pass: rawPass, role: selectedRole };
+const onLoginFinalFail_ = function(err) {
+hideLoginLoader_();
+showLoginServerErrorDialog_(err, function() { handleLogin(); });
+};
+if (typeof runObj.checkLogin === 'function') {
+runObj
+.withSuccessHandler(onLoginSuccess_)
 .withFailureHandler(function(err) {
-if (loader) {
-loader.style.display = 'none';
-loader.classList.remove('show-loader');
+var msgStr = String((err && err.message) ? err.message : (err || ''));
+var isMissingCfg = /GAS_WEB_APP_URL|belum dikonfigurasi/i.test(msgStr);
+if (!isMissingCfg && typeof runObj.eksekusiRpcTerpaduServer === 'function') {
+try {
+runObj
+.withSuccessHandler(onLoginSuccess_)
+.withFailureHandler(onLoginFinalFail_)
+.eksekusiRpcTerpaduServer('checkLogin', [credPayload], '');
+return;
+} catch (eFb) {}
 }
-if (typeof Swal !== 'undefined') {
-Swal.fire('Gagal Terhubung ke Server', 'Otentikasi gagal diproses oleh server keamanan. Coba lagi sesaat lagi.', 'error');
-}
+onLoginFinalFail_(err);
 })
-.checkLogin({ user: rawUser, pass: rawPass, role: selectedRole });
+.checkLogin(credPayload);
 } else {
-if (loader) {
-loader.style.display = 'none';
-loader.classList.remove('show-loader');
+runObj
+.withSuccessHandler(onLoginSuccess_)
+.withFailureHandler(onLoginFinalFail_)
+.eksekusiRpcTerpaduServer('checkLogin', [credPayload], '');
 }
+} else {
+hideLoginLoader_();
 if (typeof Swal !== 'undefined') {
 Swal.fire('Server Tidak Tersedia', 'Sistem keamanan mewajibkan verifikasi server Google Apps Script aktif.', 'error');
 }
