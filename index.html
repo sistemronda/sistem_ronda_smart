@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261228211404"></script>
-  <script src="./gas-shim.js?v=20261228211404"></script>
+  <script src="./config.js?v=20261228214851"></script>
+  <script src="./gas-shim.js?v=20261228214851"></script>
 <title>Sistem Ronda SMART - Desa Situraja Utara</title>
 <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
 <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -6984,8 +6984,8 @@ Sebaran pelaku usaha dan produk UMKM warga pada citra satelit interaktif desa (k
 <i class="fas fa-plus"></i>
 </button>
 </div>
-<button type="button" data-no-loading="true" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold shadow-sm" onclick="if(typeof bukaRekapitulasiKeuanganRealisasiTab_==='function'){ bukaRekapitulasiKeuanganRealisasiTab_(); }" title="Lihat Rekapitulasi Keuangan Realisasi Per Bulan & Tahap 1/2">
-<i class="fas fa-chart-line me-1"></i> Rekap Realisasi Bulanan
+<button type="button" data-no-loading="true" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold shadow-sm" onclick="if(typeof bukaRekapitulasiKeuanganRealisasiTab_==='function'){ bukaRekapitulasiKeuanganRealisasiTab_(); }" title="Lihat Rekapitulasi Keuangan Realisasi Per Pagu (PAD/ADD/DD/DBH), Per Bulan & Tahap 1/2">
+<i class="fas fa-table me-1"></i> Rekap Realisasi (Tahap 1 &amp; 2)
 </button>
 <button type="button" data-no-loading="true" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold" onclick="if(typeof muatDataKegiatanKeuangan==='function'){ muatDataKegiatanKeuangan(); }" title="Segarkan daftar kegiatan">
 <i class="fas fa-sync-alt me-1"></i> Segarkan
@@ -7217,8 +7217,19 @@ Sebaran pelaku usaha dan produk UMKM warga pada citra satelit interaktif desa (k
 </button>
 </div>
 </div>
-<!-- FILTER TAHAP & BULAN FOKUS (DALAM SEBULAN) -->
+<!-- FILTER PAGU SUMBER DANA (PAD / ADD / DD / DBH) & TAHAP / BULAN -->
 <div class="bg-light border rounded-4 p-3 mb-3">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-2 border-bottom">
+<div class="d-flex flex-wrap align-items-center gap-1" id="keu_rek_pagu_tabs_bar">
+<span class="small fw-bold text-secondary me-1"><i class="fas fa-coins me-1 text-warning"></i>Pagu Sumber:</span>
+</div>
+<div class="d-flex flex-wrap align-items-center gap-2 small" id="keu_rek_pagu_banner">
+<span class="badge bg-dark text-white">Pagu: <b id="keu_rek_pagu_banner_tot">Rp 0</b></span>
+<span class="badge bg-primary-subtle text-primary border border-primary-subtle">Tahap I (Jan–Jun): <b id="keu_rek_pagu_banner_t1">Rp 0</b></span>
+<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Tahap II (Jul–Des): <b id="keu_rek_pagu_banner_t2">Rp 0</b></span>
+<span class="badge bg-warning-subtle text-dark border border-warning-subtle">Sisa Anggaran: <b id="keu_rek_pagu_banner_sisa">Rp 0</b></span>
+</div>
+</div>
 <div class="row g-2 align-items-center mb-2">
 <div class="col-lg-5 d-flex flex-wrap align-items-center gap-1">
 <span class="small fw-bold text-secondary me-1"><i class="fas fa-layer-group me-1"></i>Tahap:</span>
@@ -7313,6 +7324,82 @@ Sebaran pelaku usaha dan produk UMKM warga pada citra satelit interaktif desa (k
 </div>
 </div>
 </div>
+<!-- 0. MATRIKS HORIZONTAL REALISASI 12 BULAN PER PAGU & PER KEGIATAN (TAHAP I JAN-JUN & TAHAP II JUL-DES) -->
+<div class="card border border-dark-subtle rounded-4 shadow-sm mb-3 overflow-hidden">
+<div class="card-header bg-dark text-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+<div>
+<h6 class="fw-bold mb-0"><i class="fas fa-table me-1 text-warning"></i>Matriks Realisasi Keuangan Per Pagu &amp; Per Kegiatan (Tahap I: Jan–Jun &amp; Tahap II: Jul–Des) <span class="badge bg-warning text-dark ms-1" id="keu_rek_matriks_pagu_badge">Semua Pagu</span></h6>
+<small class="text-white-50" style="font-size:11px;">Klik sel bulan mana saja (<b>Januari–Desember</b>) untuk langsung <b>Update Realisasi Per Bulan</b>. Kolom <b>Jumlah</b> &amp; <b>Sisa Anggaran</b> terhitung otomatis.</small>
+</div>
+<span class="badge bg-light text-dark fw-bold" id="keu_rek_keg_count_badge">0 Kegiatan</span>
+</div>
+<div class="p-2 bg-light border-bottom">
+<div class="row g-2">
+<div class="col-md-3 col-6">
+<select id="keu_rek_filter_bidang" class="form-select form-select-sm" onchange="if(typeof renderRekapitulasiKeuanganRealisasi_==='function') renderRekapitulasiKeuanganRealisasi_();">
+<option value="SEMUA">Semua Bidang</option>
+</select>
+</div>
+<div class="col-md-3 col-6">
+<select id="keu_rek_filter_sumber" class="form-select form-select-sm" onchange="if(typeof onChangeFilterRekapKeu_==='function') onChangeFilterRekapKeu_('sumber', this.value);">
+<option value="SEMUA">Semua Sumber Dana</option>
+</select>
+</div>
+<div class="col-md-3 col-6">
+<select id="keu_rek_filter_status" class="form-select form-select-sm" onchange="if(typeof renderRekapitulasiKeuanganRealisasi_==='function') renderRekapitulasiKeuanganRealisasi_();">
+<option value="SEMUA">Semua Status Pelaksanaan</option>
+<option value="TERLAKSANA_PERIODE">Sudah Dilaksanakan di Periode Ini</option>
+<option value="BELUM_PERIODE">Belum Dilaksanakan di Periode Ini</option>
+<option value="MASIH_SISA">Masih Ada Sisa Anggaran</option>
+<option value="LUNAS">Anggaran Habis / Terpenuhi (100%)</option>
+</select>
+</div>
+<div class="col-md-3 col-6">
+<div class="input-group input-group-sm">
+<span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+<input type="text" id="keu_rek_cari" class="form-control" placeholder="Cari kegiatan / kodrek / detail..." oninput="if(typeof renderRekapitulasiKeuanganRealisasi_==='function') renderRekapitulasiKeuanganRealisasi_();">
+</div>
+</div>
+</div>
+</div>
+<div class="table-responsive" style="max-height:460px;">
+<table class="table table-sm table-bordered table-hover align-middle mb-0" style="font-size:0.75rem;min-width:1380px;">
+<thead class="sticky-top text-center align-middle" style="z-index:2;">
+<tr class="table-secondary">
+<th rowspan="2" style="width:34px;">NO</th>
+<th rowspan="2" class="text-start" style="min-width:190px;">KEGIATAN</th>
+<th rowspan="2" class="text-start" style="min-width:130px;">DETAIL KEGIATAN</th>
+<th rowspan="2" class="text-end" style="min-width:105px;">PAGU</th>
+<th colspan="7" class="bg-primary text-white">TAHAP I (JANUARI – JUNI) <span id="keu_mtx_t1_hdr_badge" class="badge bg-white text-primary ms-1">Rp 0</span></th>
+<th colspan="7" class="bg-info text-dark">TAHAP II (JULI – DESEMBER) <span id="keu_mtx_t2_hdr_badge" class="badge bg-white text-dark ms-1">Rp 0</span></th>
+<th rowspan="2" class="text-end bg-success text-white" style="min-width:105px;">JUMLAH</th>
+<th rowspan="2" class="text-end bg-warning text-dark" style="min-width:105px;">SISA ANGGARAN</th>
+<th rowspan="2" style="width:54px;">UPDATE</th>
+</tr>
+<tr class="table-light">
+<th class="keu-mtx-mhdr" data-m="0">JAN</th>
+<th class="keu-mtx-mhdr" data-m="1">FEB</th>
+<th class="keu-mtx-mhdr" data-m="2">MAR</th>
+<th class="keu-mtx-mhdr" data-m="3">APR</th>
+<th class="keu-mtx-mhdr" data-m="4">MEI</th>
+<th class="keu-mtx-mhdr" data-m="5">JUN</th>
+<th class="bg-primary-subtle text-primary">SUB T1</th>
+<th class="keu-mtx-mhdr" data-m="6">JUL</th>
+<th class="keu-mtx-mhdr" data-m="7">AGT</th>
+<th class="keu-mtx-mhdr" data-m="8">SEP</th>
+<th class="keu-mtx-mhdr" data-m="9">OKT</th>
+<th class="keu-mtx-mhdr" data-m="10">NOV</th>
+<th class="keu-mtx-mhdr" data-m="11">DES</th>
+<th class="bg-info-subtle text-info-emphasis">SUB T2</th>
+</tr>
+</thead>
+<tbody id="tabelRekapMatriksKeuBody">
+<tr><td colspan="21" class="text-center py-4 text-muted">Memuat matriks realisasi 12 bulan...</td></tr>
+</tbody>
+<tfoot id="tabelRekapMatriksKeuFoot" class="table-light fw-bold"></tfoot>
+</table>
+</div>
+</div>
 <!-- 1. TABEL REKAPITULASI UPDATE PER BULAN (TAHAP 1 JAN-JUN & TAHAP 2 JUL-DES) -->
 <div class="card border border-primary-subtle rounded-4 shadow-sm mb-3 overflow-hidden">
 <div class="card-header bg-primary-subtle bg-opacity-50 py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom">
@@ -7400,43 +7487,14 @@ Sebaran pelaku usaha dan produk UMKM warga pada citra satelit interaktif desa (k
 </div>
 </div>
 </div>
-<!-- 3. RINCIAN YANG SUDAH DILAKSANAKAN PER KEGIATAN & SISA ANGGARAN -->
+<!-- 3. RINCIAN YANG SUDAH DILAKSANAKAN PER KEGIATAN & SISA ANGGARAN (FOKUS BULAN TERPILIH) -->
 <div class="card border rounded-4 shadow-sm overflow-hidden">
-<div class="card-header bg-dark text-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+<div class="card-header bg-secondary text-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
 <div>
-<h6 class="fw-bold mb-0"><i class="fas fa-tasks me-1 text-warning"></i>3. Rincian Realisasi Per Kegiatan &amp; Sisa Anggaran (<span class="keu-rek-lbl-periode">Semua Bulan</span>)</h6>
-<small class="text-white-50" style="font-size:11px;">Menampilkan nominal yang sudah dilaksanakan dalam bulan/periode terpilih, akumulasi terlaksana, serta sisa anggaran tiap kegiatan.</small>
+<h6 class="fw-bold mb-0"><i class="fas fa-tasks me-1 text-warning"></i>3. Fokus Realisasi Dalam Periode / Sebulan &amp; Sisa Anggaran (<span class="keu-rek-lbl-periode">Semua Bulan</span>)</h6>
+<small class="text-white-50" style="font-size:11px;">Menampilkan nominal yang sudah dilaksanakan khusus pada bulan/periode terpilih, akumulasi terlaksana, serta sisa anggaran tiap kegiatan.</small>
 </div>
-<span class="badge bg-warning text-dark fw-bold" id="keu_rek_keg_count_badge">0 Kegiatan</span>
-</div>
-<div class="p-2 bg-light border-bottom">
-<div class="row g-2">
-<div class="col-md-3 col-6">
-<select id="keu_rek_filter_bidang" class="form-select form-select-sm" onchange="if(typeof renderRekapitulasiKeuanganRealisasi_==='function') renderRekapitulasiKeuanganRealisasi_();">
-<option value="SEMUA">Semua Bidang</option>
-</select>
-</div>
-<div class="col-md-3 col-6">
-<select id="keu_rek_filter_sumber" class="form-select form-select-sm" onchange="if(typeof renderRekapitulasiKeuanganRealisasi_==='function') renderRekapitulasiKeuanganRealisasi_();">
-<option value="SEMUA">Semua Sumber Dana</option>
-</select>
-</div>
-<div class="col-md-3 col-6">
-<select id="keu_rek_filter_status" class="form-select form-select-sm" onchange="if(typeof renderRekapitulasiKeuanganRealisasi_==='function') renderRekapitulasiKeuanganRealisasi_();">
-<option value="SEMUA">Semua Status Pelaksanaan</option>
-<option value="TERLAKSANA_PERIODE">Sudah Dilaksanakan di Periode Ini</option>
-<option value="BELUM_PERIODE">Belum Dilaksanakan di Periode Ini</option>
-<option value="MASIH_SISA">Masih Ada Sisa Anggaran</option>
-<option value="LUNAS">Anggaran Habis / Terpenuhi (100%)</option>
-</select>
-</div>
-<div class="col-md-3 col-6">
-<div class="input-group input-group-sm">
-<span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
-<input type="text" id="keu_rek_cari" class="form-control" placeholder="Cari kegiatan / kodrek..." oninput="if(typeof renderRekapitulasiKeuanganRealisasi_==='function') renderRekapitulasiKeuanganRealisasi_();">
-</div>
-</div>
-</div>
+<span class="badge bg-light text-dark fw-bold" id="keu_rek_keg_fokus_badge">0 Kegiatan</span>
 </div>
 <div class="table-responsive">
 <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.8rem;">
@@ -69902,7 +69960,9 @@ var bulananActionBtn = stat.isBulanan
 ? ('<button type="button" class="btn btn-xs ' + (nextBulan ? 'btn-success' : 'btn-outline-success') + ' rounded-pill px-2 py-1 fw-semibold mt-1" style="font-size:11px;" onclick="bukaModalSpjBulanSelanjutnyaKeu(\'' + idSafe + '\')" title="Catat SPJ 1 bulan atau rentang bulan (mis. Januari - Maret)">' +
 '<i class="fas fa-calendar-plus me-1"></i>' + (nextBulan ? ('+ SPJ Bulan: ' + escHtmlKeu_(nextBulan)) : ('Kelola SPJ (' + stat.coveredCount + '/12 Bln)')) +
 '</button>')
-: '';
+: ('<button type="button" class="btn btn-xs btn-outline-success rounded-pill px-2 py-1 fw-semibold mt-1" style="font-size:11px;" onclick="bukaModalSpjBulanSelanjutnyaKeu(\'' + idSafe + '\')" title="Update realisasi per bulan (Jan–Des / Tahap 1 & 2)">' +
+'<i class="fas fa-calendar-plus me-1"></i>Update Per Bulan' +
+'</button>');
 var rabBtnLabel = stat.rabItemsCount > 0
 ? ('Item RAB (' + stat.rabBerfotoCount + '/' + stat.rabItemsCount + ' • ' + stat.rabFotoCount + ' Foto)')
 : 'SPJ Per Item RAB';
@@ -69931,7 +69991,7 @@ fotoSectionHtml = stat.isBulanan
 '<button type="button" class="btn btn-link btn-sm p-0 text-muted mt-1" style="font-size:10.5px;" onclick="bukaModalKegiatanKeuangan(\'' + idSafe + '\', true)">Upload Foto Sekaligus</button>')
 : ('<button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1" style="font-size:11px;" onclick="bukaModalKegiatanKeuangan(\'' + idSafe + '\', true)" title="Klik untuk langsung upload foto SPJ realisasi">' +
 '<i class="fas fa-camera me-1"></i>Upload Foto / SPJ' +
-'</button><div class="mt-1">' + rabActionBtn + '</div>');
+'</button><div>' + bulananActionBtn + '</div><div class="mt-1">' + rabActionBtn + '</div>');
 }
 var bulananBadge = stat.isBulanan
 ? '<span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1" style="font-size:10px;"><i class="fas fa-calendar-check me-1"></i>Bulanan' + (bulanDisp ? ' (' + escHtmlKeu_(bulanDisp) + ')' : '') + '</span>'
@@ -70299,6 +70359,23 @@ if (btnEl) btnEl.classList.add('active');
 // PER PAGU & PER KEGIATAN DALAM SEBULAN + SISA ANGGARAN)
 // =========================================================================
 var __KEU_REKAP_INIT_DONE__ = false;
+var __KEU_REK_PAGU_TAB__ = 'SEMUA';
+function mapKategoriPaguSumberKeu_(rawSumber) {
+var s = String(rawSumber || '').trim();
+if (!s || s === '-') return 'Lainnya';
+if (/\bPAD\b|PENDAPATAN ASLI/i.test(s)) return 'PAD';
+if (/\bADD\b|ALOKASI DANA DESA/i.test(s)) return 'ADD';
+if (/\bDBH\b|\bPBH\b|BAGI HASIL/i.test(s)) return 'DBH';
+if (/\bDDS?\b|DANA DESA/i.test(s)) return 'DD';
+if (/PROVINSI|BANKEU PROV/i.test(s)) return 'Bankeu Prov';
+if (/KABUPATEN|BANKEU KAB/i.test(s)) return 'Bankeu Kab';
+if (/SWADAYA/i.test(s)) return 'Swadaya';
+return 'Lainnya';
+}
+function rpMtxKeu_(val) {
+var n = Math.round(Number(val) || 0);
+return n === 0 ? '-' : n.toLocaleString('id-ID');
+}
 function parseTglBulanIndexKeu_(rawTgl) {
 if (rawTgl instanceof Date) {
 return isNaN(rawTgl.getTime()) ? -1 : rawTgl.getMonth();
@@ -70450,9 +70527,10 @@ tahap1Pagu: t1Pagu,
 tahap2Pagu: t2Pagu
 };
 }
-function bangunDataRekapitulasiKeuangan_(tahunFilterOpt, tahapOpt, bulanOpt) {
+function bangunDataRekapitulasiKeuangan_(tahunFilterOpt, tahapOpt, bulanOpt, paguTabOpt) {
 var thn = String(tahunFilterOpt || 'SEMUA').trim() || 'SEMUA';
 var tahap = (tahapOpt === 'TAHAP_1' || tahapOpt === 'TAHAP_2') ? tahapOpt : 'SEMUA';
+var paguTab = String(paguTabOpt || __KEU_REK_PAGU_TAB__ || 'SEMUA').trim() || 'SEMUA';
 var blnNum = parseInt(String(bulanOpt || ''), 10);
 var hasSpecificMonth = (!isNaN(blnNum) && blnNum >= 1 && blnNum <= 12);
 var activeMonthIdxs = [];
@@ -70466,13 +70544,54 @@ activeMonthIdxs = [6, 7, 8, 9, 10, 11];
 activeMonthIdxs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 }
 var untilMonthIdx = activeMonthIdxs.length > 0 ? activeMonthIdxs[activeMonthIdxs.length - 1] : 11;
-var kegRows = (dataKegiatanKeuanganList || []).filter(function(r) {
+var allKegYearRows = (dataKegiatanKeuanganList || []).filter(function(r) {
 var rThn = String(r[1] || '').trim() || String(r[2] || '').slice(0, 4);
 return !thn || thn === 'SEMUA' || rThn === thn;
 });
-var pemRows = (dataPemasukanKeuanganList || []).filter(function(r) {
+var allPemYearRows = (dataPemasukanKeuanganList || []).filter(function(r) {
 var rThn = String(r[1] || '').trim() || String(r[2] || '').slice(0, 4);
 return !thn || thn === 'SEMUA' || rThn === thn;
+});
+var paguSummaryMap = {
+'SEMUA': { key: 'SEMUA', label: 'Semua Pagu', pagu: 0, realisasi: 0, t1Real: 0, t2Real: 0, kegCount: 0, masuk: 0 },
+'PAD': { key: 'PAD', label: 'PAD', pagu: 0, realisasi: 0, t1Real: 0, t2Real: 0, kegCount: 0, masuk: 0 },
+'ADD': { key: 'ADD', label: 'ADD', pagu: 0, realisasi: 0, t1Real: 0, t2Real: 0, kegCount: 0, masuk: 0 },
+'DD': { key: 'DD', label: 'DD', pagu: 0, realisasi: 0, t1Real: 0, t2Real: 0, kegCount: 0, masuk: 0 },
+'DBH': { key: 'DBH', label: 'DBH', pagu: 0, realisasi: 0, t1Real: 0, t2Real: 0, kegCount: 0, masuk: 0 }
+};
+var ensurePaguTabSum = function(k) {
+if (!paguSummaryMap[k]) paguSummaryMap[k] = { key: k, label: k, pagu: 0, realisasi: 0, t1Real: 0, t2Real: 0, kegCount: 0, masuk: 0 };
+return paguSummaryMap[k];
+};
+allPemYearRows.forEach(function(r) {
+var nom = Math.max(0, Math.round(parseAngkaIndoKeu_(r[6])));
+var pk = mapKategoriPaguSumberKeu_(r[4]);
+paguSummaryMap.SEMUA.masuk += nom;
+ensurePaguTabSum(pk).masuk += nom;
+});
+allKegYearRows.forEach(function(r) {
+var stTmp = hitungRealisasiDanPaguKegKeu_(r);
+var dTmp = hitungDistribusiBulananKegKeu_(r, stTmp);
+var pInt = Math.round(stTmp.pagu);
+var rInt = Math.round(stTmp.realisasi);
+var pk = mapKategoriPaguSumberKeu_(r[7]);
+paguSummaryMap.SEMUA.pagu += pInt;
+paguSummaryMap.SEMUA.realisasi += rInt;
+paguSummaryMap.SEMUA.t1Real += dTmp.tahap1Realisasi;
+paguSummaryMap.SEMUA.t2Real += dTmp.tahap2Realisasi;
+paguSummaryMap.SEMUA.kegCount++;
+var pBucket = ensurePaguTabSum(pk);
+pBucket.pagu += pInt;
+pBucket.realisasi += rInt;
+pBucket.t1Real += dTmp.tahap1Realisasi;
+pBucket.t2Real += dTmp.tahap2Realisasi;
+pBucket.kegCount++;
+});
+var kegRows = paguTab === 'SEMUA' ? allKegYearRows : allKegYearRows.filter(function(r) {
+return mapKategoriPaguSumberKeu_(r[7]) === paguTab;
+});
+var pemRows = paguTab === 'SEMUA' ? allPemYearRows : allPemYearRows.filter(function(r) {
+return mapKategoriPaguSumberKeu_(r[4]) === paguTab;
 });
 var pemByMonth = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 var pemBySumber = {};
@@ -70585,8 +70704,10 @@ tanggal: String(r[2] || '').trim(),
 kodeRek: String(r[3] || '-').trim(),
 bidang: bidLbl,
 subBidang: String(r[5] || '').trim(),
+detail: String(r[11] || '').trim() || String(r[5] || '').trim() || '-',
 nama: String(r[6] || '-').trim(),
 sumber: srcLbl,
+paguKategori: mapKategoriPaguSumberKeu_(srcLbl),
 pelaksana: [r[9] || '', r[8] || ''].filter(Boolean).join(' \u2014 '),
 isBulanan: stat.isBulanan,
 polaLabel: stat.isBulanan ? 'Bulanan' : (stat.rabItemsCount > 0 ? 'Item RAB' : 'Per Kegiatan'),
@@ -70661,9 +70782,16 @@ var periodLabel = hasSpecificMonth
 var shortPeriodLabel = hasSpecificMonth
 ? BULAN_KEUANGAN_LIST[blnNum - 1].slice(0, 3)
 : (tahap === 'TAHAP_1' ? 'Tahap 1' : (tahap === 'TAHAP_2' ? 'Tahap 2' : 'Jan–Des'));
+var paguLabel = paguTab === 'SEMUA' ? 'Semua Pagu' : ('Pagu ' + paguTab);
+var t1TargetPagu = paguTab === 'DD' ? Math.round(totalPagu * 0.6) : t1Pagu;
+var t2TargetPagu = paguTab === 'DD' ? Math.max(0, totalPagu - t1TargetPagu) : t2Pagu;
+var paguTabsArr = Object.keys(paguSummaryMap).map(function(k) { return paguSummaryMap[k]; });
 return {
 tahun: thn,
 tahunLabel: thnTitle,
+paguTab: paguTab,
+paguTabLabel: paguLabel,
+paguTabs: paguTabsArr,
 tahap: tahap,
 bulanKey: hasSpecificMonth ? String(blnNum) : 'ALL',
 hasSpecificMonth: hasSpecificMonth,
@@ -70675,22 +70803,24 @@ months: months,
 tahap1: {
 masuk: t1Masuk,
 paguRencana: t1Pagu,
+targetTahap: t1TargetPagu,
 realisasi: t1Real,
 kegAktifCount: Object.keys(t1KegAktifSet).length,
-sisaPaguRencana: t1Pagu - t1Real,
+sisaPaguRencana: t1TargetPagu - t1Real,
 sisaAnggaranTahun: totalPagu - t1Real,
 pctPaguTahun: totalPagu > 0 ? Math.min(999, Math.round((t1Real / totalPagu) * 1000) / 10) : 0,
-pctPaguTahap: t1Pagu > 0 ? Math.min(999, Math.round((t1Real / t1Pagu) * 1000) / 10) : 0
+pctPaguTahap: t1TargetPagu > 0 ? Math.min(999, Math.round((t1Real / t1TargetPagu) * 1000) / 10) : 0
 },
 tahap2: {
 masuk: t2Masuk,
 paguRencana: t2Pagu,
+targetTahap: t2TargetPagu,
 realisasi: t2Real,
 kegAktifCount: Object.keys(t2KegAktifSet).length,
-sisaPaguRencana: t2Pagu - t2Real,
+sisaPaguRencana: t2TargetPagu - t2Real,
 sisaAnggaranAkhir: totalPagu - totalRealisasi,
 pctPaguTahun: totalPagu > 0 ? Math.min(999, Math.round((t2Real / totalPagu) * 1000) / 10) : 0,
-pctPaguTahap: t2Pagu > 0 ? Math.min(999, Math.round((t2Real / t2Pagu) * 1000) / 10) : 0
+pctPaguTahap: t2TargetPagu > 0 ? Math.min(999, Math.round((t2Real / t2TargetPagu) * 1000) / 10) : 0
 },
 tahunan: {
 totalMasuk: totalMasuk,
@@ -70782,6 +70912,10 @@ muatDataKegiatanKeuangan(v);
 return;
 }
 }
+if (kind === 'sumber') {
+var sv = String(val || 'SEMUA').trim();
+__KEU_REK_PAGU_TAB__ = (sv && sv !== 'SEMUA') ? mapKategoriPaguSumberKeu_(sv) : 'SEMUA';
+}
 if (kind === 'bulan') {
 var mNum = parseInt(String(val || ''), 10);
 if (!isNaN(mNum) && mNum >= 1 && mNum <= 12) {
@@ -70791,6 +70925,12 @@ setTahapButtonsUiRekap_(mNum <= 6 ? 'TAHAP_1' : 'TAHAP_2');
 }
 }
 }
+renderRekapitulasiKeuanganRealisasi_();
+}
+function pilihTabPaguRekapKeu_(tabKey) {
+__KEU_REK_PAGU_TAB__ = String(tabKey || 'SEMUA').trim() || 'SEMUA';
+var selSrc = document.getElementById('keu_rek_filter_sumber');
+if (selSrc) selSrc.value = 'SEMUA';
 renderRekapitulasiKeuanganRealisasi_();
 }
 function getCurrentTahapRekapKeu_() {
@@ -70855,22 +70995,41 @@ var selBln = document.getElementById('keu_rekap_bulan');
 var thnVal = selThn ? String(selThn.value || 'SEMUA').trim() : 'SEMUA';
 var tahapVal = getCurrentTahapRekapKeu_();
 var blnVal = selBln ? String(selBln.value || 'ALL').trim() : 'ALL';
-var rekap = bangunDataRekapitulasiKeuangan_(thnVal, tahapVal, blnVal);
+var rekap = bangunDataRekapitulasiKeuangan_(thnVal, tahapVal, blnVal, __KEU_REK_PAGU_TAB__);
 syncFilterDropdownRekapKeu_(rekap);
 var setTxt = function(id, t) { var el = document.getElementById(id); if (el) el.textContent = t; };
-setTxt('keu_rek_periode_aktif_badge', 'Periode: ' + rekap.periodLabel);
+setTxt('keu_rek_periode_aktif_badge', rekap.paguTabLabel + ' • ' + rekap.periodLabel);
+setTxt('keu_rek_matriks_pagu_badge', rekap.paguTabLabel);
+var paguTabsBar = document.getElementById('keu_rek_pagu_tabs_bar');
+if (paguTabsBar) {
+paguTabsBar.innerHTML = '<span class="small fw-bold text-secondary me-1"><i class="fas fa-coins me-1 text-warning"></i>Pagu Sumber:</span>' +
+(rekap.paguTabs || []).map(function(pt) {
+var isAct = pt.key === rekap.paguTab;
+var kSafe = pt.key.replace(/'/g, "\\'");
+var cls = isAct ? 'btn-dark text-white fw-bold shadow-sm' : (pt.pagu > 0 ? 'btn-outline-dark fw-semibold' : 'btn-outline-secondary');
+return '<button type="button" data-no-loading="true" class="btn btn-xs ' + cls + ' rounded-pill px-2 py-1" style="font-size:11px;" onclick="pilihTabPaguRekapKeu_(\'' + kSafe + '\')">' +
+escHtmlKeu_(pt.label) + (pt.pagu > 0 ? ' <span class="badge ' + (isAct ? 'bg-warning text-dark' : 'bg-light text-dark border') + ' ms-1">' + rpKeu_(pt.pagu) + '</span>' : '') +
+'</button>';
+}).join('');
+}
+setTxt('keu_rek_pagu_banner_tot', rpKeu_(rekap.tahunan.totalPagu));
+setTxt('keu_rek_pagu_banner_t1', (rekap.paguTab === 'DD' ? '60%: ' + rpKeu_(rekap.tahap1.targetTahap) + ' | ' : '') + 'Real: ' + rpKeu_(rekap.tahap1.realisasi));
+setTxt('keu_rek_pagu_banner_t2', (rekap.paguTab === 'DD' ? '40%: ' + rpKeu_(rekap.tahap2.targetTahap) + ' | ' : '') + 'Real: ' + rpKeu_(rekap.tahap2.realisasi));
+setTxt('keu_rek_pagu_banner_sisa', rpKeu_(rekap.tahunan.sisaAnggaran));
+setTxt('keu_mtx_t1_hdr_badge', (rekap.paguTab === 'DD' ? '60%: ' + rpKeu_(rekap.tahap1.targetTahap) + ' • Real: ' : 'Real: ') + rpKeu_(rekap.tahap1.realisasi));
+setTxt('keu_mtx_t2_hdr_badge', (rekap.paguTab === 'DD' ? '40%: ' + rpKeu_(rekap.tahap2.targetTahap) + ' • Real: ' : 'Real: ') + rpKeu_(rekap.tahap2.realisasi));
 document.querySelectorAll('.keu-rek-lbl-periode').forEach(function(el) { el.textContent = rekap.periodLabel; });
 document.querySelectorAll('.keu-rek-lbl-singkat').forEach(function(el) { el.textContent = rekap.shortPeriodLabel; });
 // KPI Tahap 1, Tahap 2, Fokus Bulan & Total Pagu
 setTxt('keu_rek_t1_pct', rekap.tahap1.pctPaguTahun + '% Pagu');
 setTxt('keu_rek_t1_realisasi', rpKeu_(rekap.tahap1.realisasi));
-setTxt('keu_rek_t1_pagu', rpKeu_(rekap.tahap1.paguRencana));
+setTxt('keu_rek_t1_pagu', rpKeu_(rekap.tahap1.targetTahap));
 setTxt('keu_rek_t1_masuk', rpKeu_(rekap.tahap1.masuk));
 setTxt('keu_rek_t1_sisa_pagu', rpKeu_(rekap.tahap1.sisaPaguRencana));
 setTxt('keu_rek_t1_sisa_thn', rpKeu_(rekap.tahap1.sisaAnggaranTahun));
 setTxt('keu_rek_t2_pct', rekap.tahap2.pctPaguTahun + '% Pagu');
 setTxt('keu_rek_t2_realisasi', rpKeu_(rekap.tahap2.realisasi));
-setTxt('keu_rek_t2_pagu', rpKeu_(rekap.tahap2.paguRencana));
+setTxt('keu_rek_t2_pagu', rpKeu_(rekap.tahap2.targetTahap));
 setTxt('keu_rek_t2_masuk', rpKeu_(rekap.tahap2.masuk));
 setTxt('keu_rek_t2_sisa_pagu', rpKeu_(rekap.tahap2.sisaPaguRencana));
 setTxt('keu_rek_t2_sisa_thn', rpKeu_(rekap.tahap2.sisaAnggaranAkhir));
@@ -71031,6 +71190,84 @@ if (hay.indexOf(qRek) === -1) return false;
 return true;
 });
 setTxt('keu_rek_keg_count_badge', filteredKegs.length + ' Kegiatan Ditampilkan');
+setTxt('keu_rek_keg_fokus_badge', filteredKegs.length + ' Kegiatan');
+// 0. Render Matriks Horizontal 12 Bulan (Persis Contoh Excel PAD / ADD / DD / DBH + Klik Update Bulanan)
+var focIdx = rekap.hasSpecificMonth ? (Number(rekap.bulanKey) - 1) : -1;
+document.querySelectorAll('.keu-mtx-mhdr').forEach(function(th) {
+var mIdx = parseInt(th.getAttribute('data-m'), 10);
+th.classList.toggle('bg-success', mIdx === focIdx);
+th.classList.toggle('text-white', mIdx === focIdx);
+});
+var tbMtx = document.getElementById('tabelRekapMatriksKeuBody');
+var tfMtx = document.getElementById('tabelRekapMatriksKeuFoot');
+if (tbMtx) {
+if (filteredKegs.length === 0) {
+tbMtx.innerHTML = '<tr><td colspan="21" class="text-center py-4 text-muted">Belum ada data kegiatan pada ' + escHtmlKeu_(rekap.paguTabLabel) + ' (' + escHtmlKeu_(rekap.tahunLabel) + '). Tambahkan kegiatan atau pilih tab Pagu lain.</td></tr>';
+if (tfMtx) tfMtx.innerHTML = '';
+} else {
+var mtxPaguSum = 0, mtxT1Sum = 0, mtxT2Sum = 0, mtxRealSum = 0, mtxSisaSum = 0;
+var mtxMonthSum = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+var focusBlnName = (focIdx >= 0 && BULAN_KEUANGAN_LIST[focIdx]) ? BULAN_KEUANGAN_LIST[focIdx] : '';
+tbMtx.innerHTML = filteredKegs.map(function(it, idx) {
+var idSafe = it.id.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+var rArr = (it.dist && it.dist.realisasiPerBulan) ? it.dist.realisasiPerBulan : [0,0,0,0,0,0,0,0,0,0,0,0];
+var t1Keg = (it.dist ? it.dist.tahap1Realisasi : 0);
+var t2Keg = (it.dist ? it.dist.tahap2Realisasi : 0);
+mtxPaguSum += it.pagu;
+mtxT1Sum += t1Keg;
+mtxT2Sum += t2Keg;
+mtxRealSum += it.totalTahunan;
+mtxSisaSum += it.sisaAkhirTahun;
+var cellsT1 = '';
+var cellsT2 = '';
+for (var m = 0; m < 12; m++) {
+var valM = Math.round(rArr[m] || 0);
+mtxMonthSum[m] += valM;
+var bName = BULAN_KEUANGAN_LIST[m];
+var isFoc = m === focIdx;
+var inTahap = rekap.activeMonthIdxs.indexOf(m) !== -1;
+var tdCls = isFoc ? 'table-success fw-bold' : (valM > 0 ? 'bg-success-subtle text-success fw-semibold' : (inTahap ? 'text-muted' : 'text-muted opacity-50'));
+var cellHtml = '<td class="text-end text-nowrap ' + tdCls + '" style="cursor:pointer;" title="Klik untuk Update Realisasi Bulan ' + escHtmlKeu_(bName) + ' (' + rpKeu_(valM) + ')" onclick="bukaModalSpjBulanSelanjutnyaKeu(\'' + idSafe + '\', \'' + bName + '\')">' + rpMtxKeu_(valM) + '</td>';
+if (m < 6) cellsT1 += cellHtml;
+else cellsT2 += cellHtml;
+}
+var sisaClsM = it.sisaAkhirTahun < 0 ? 'text-danger fw-bold' : (it.sisaAkhirTahun === 0 && it.pagu > 0 ? 'text-success fw-bold' : 'text-primary fw-bold');
+var updTargetBln = focusBlnName || getNextSpjBulanKeu_(it.row) || 'Januari';
+return '<tr>' +
+'<td class="text-center fw-bold">' + (idx + 1) + '</td>' +
+'<td><div class="fw-bold text-dark">' + escHtmlKeu_(it.nama) + '</div><div class="text-muted" style="font-size:10.5px;"><span class="font-monospace text-primary fw-bold">' + escHtmlKeu_(it.kodeRek) + '</span> &bull; <span class="badge bg-info-subtle text-dark border">' + escHtmlKeu_(it.paguKategori) + '</span></div></td>' +
+'<td class="text-muted" style="font-size:11px;">' + escHtmlKeu_(it.detail) + '</td>' +
+'<td class="text-end text-nowrap fw-semibold">' + rpMtxKeu_(it.pagu) + '</td>' +
+cellsT1 +
+'<td class="text-end text-nowrap bg-primary-subtle text-primary fw-bold">' + rpMtxKeu_(t1Keg) + '</td>' +
+cellsT2 +
+'<td class="text-end text-nowrap bg-info-subtle text-info-emphasis fw-bold">' + rpMtxKeu_(t2Keg) + '</td>' +
+'<td class="text-end text-nowrap bg-success-subtle text-success fw-bold">' + rpMtxKeu_(it.totalTahunan) + '</td>' +
+'<td class="text-end text-nowrap ' + sisaClsM + '">' + rpKeu_(it.sisaAkhirTahun) + '</td>' +
+'<td class="text-center"><button type="button" class="btn btn-xs btn-outline-success py-0 px-1" title="Update Realisasi Per Bulan" onclick="bukaModalSpjBulanSelanjutnyaKeu(\'' + idSafe + '\', \'' + updTargetBln + '\')"><i class="fas fa-edit"></i></button></td>' +
+'</tr>';
+}).join('');
+if (tfMtx) {
+var footCellsT1 = '', footCellsT2 = '';
+for (var fm = 0; fm < 12; fm++) {
+var fCell = '<td class="text-end text-nowrap' + (fm === focIdx ? ' bg-success text-white' : '') + '">' + rpMtxKeu_(mtxMonthSum[fm]) + '</td>';
+if (fm < 6) footCellsT1 += fCell;
+else footCellsT2 += fCell;
+}
+tfMtx.innerHTML = '<tr class="table-warning text-dark border-top border-2">' +
+'<td colspan="3" class="text-end">JUMLAH (' + escHtmlKeu_(rekap.paguTabLabel) + ')</td>' +
+'<td class="text-end text-nowrap">' + rpKeu_(mtxPaguSum) + '</td>' +
+footCellsT1 +
+'<td class="text-end text-nowrap text-primary">' + rpKeu_(mtxT1Sum) + '</td>' +
+footCellsT2 +
+'<td class="text-end text-nowrap text-info-emphasis">' + rpKeu_(mtxT2Sum) + '</td>' +
+'<td class="text-end text-nowrap text-success">' + rpKeu_(mtxRealSum) + '</td>' +
+'<td class="text-end text-nowrap ' + (mtxSisaSum < 0 ? 'text-danger' : 'text-primary') + '">' + rpKeu_(mtxSisaSum) + '</td>' +
+'<td></td>' +
+'</tr>';
+}
+}
+}
 var tbKeg = document.getElementById('tabelRekapPerKegiatanKeuBody');
 var tfKeg = document.getElementById('tabelRekapPerKegiatanKeuFoot');
 if (tbKeg) {
@@ -71092,11 +71329,51 @@ tfKeg.innerHTML = '<tr class="border-top border-2">' +
 }
 }
 }
+function buildAoAMatriksSumberKeu_(items, tabTitle, isDd) {
+var totPagu = 0, totT1 = 0, totT2 = 0, totReal = 0, totSisa = 0;
+var sumM = [0,0,0,0,0,0,0,0,0,0,0,0];
+items.forEach(function(it) {
+totPagu += it.pagu;
+totT1 += (it.dist ? it.dist.tahap1Realisasi : 0);
+totT2 += (it.dist ? it.dist.tahap2Realisasi : 0);
+totReal += it.totalTahunan;
+totSisa += it.sisaAkhirTahun;
+for (var m = 0; m < 12; m++) sumM[m] += Math.round((it.dist && it.dist.realisasiPerBulan[m]) || 0);
+});
+var t1LabelVal = isDd ? ('60%: ' + rpKeu_(Math.round(totPagu * 0.6))) : ('Real: ' + rpKeu_(totT1));
+var t2LabelVal = isDd ? ('40%: ' + rpKeu_(Math.max(0, totPagu - Math.round(totPagu * 0.6)))) : ('Real: ' + rpKeu_(totT2));
+var aoa = [
+['PAGU ' + tabTitle, '', '', totPagu, '', '', '', '', '', '', '', '', '', '', '', '', '', '', totReal, totSisa],
+['', '', '', '', 'TAHAP I (JANUARI - JUNI)', '', '', '', '', '', t1LabelVal, 'TAHAP II (JULI - DESEMBER)', '', '', '', '', '', t2LabelVal, 'JUMLAH', 'SISA ANGGARAN'],
+['NO', 'KEGIATAN', 'DETAIL KEGIATAN', 'PAGU', 'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'SUBTOTAL T1', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER', 'SUBTOTAL T2', 'JUMLAH REALISASI', 'SISA ANGGARAN']
+];
+items.forEach(function(it, idx) {
+var rm = (it.dist && it.dist.realisasiPerBulan) ? it.dist.realisasiPerBulan : [0,0,0,0,0,0,0,0,0,0,0,0];
+var row = [idx + 1, it.nama + ' (' + it.kodeRek + ')', it.detail, it.pagu];
+for (var m = 0; m < 6; m++) row.push(Math.round(rm[m] || 0));
+row.push(it.dist ? it.dist.tahap1Realisasi : 0);
+for (var m2 = 6; m2 < 12; m2++) row.push(Math.round(rm[m2] || 0));
+row.push(it.dist ? it.dist.tahap2Realisasi : 0);
+row.push(it.totalTahunan);
+row.push(it.sisaAkhirTahun);
+aoa.push(row);
+});
+var totRow = ['JUMLAH', '', '', totPagu];
+for (var f1 = 0; f1 < 6; f1++) totRow.push(sumM[f1]);
+totRow.push(totT1);
+for (var f2 = 6; f2 < 12; f2++) totRow.push(sumM[f2]);
+totRow.push(totT2);
+totRow.push(totReal);
+totRow.push(totSisa);
+aoa.push(totRow);
+return aoa;
+}
 function exportRekapitulasiRealisasiKeuanganExcel() {
 var thnVal = document.getElementById('keu_rekap_tahun')?.value || 'SEMUA';
 var tahapVal = getCurrentTahapRekapKeu_();
 var blnVal = document.getElementById('keu_rekap_bulan')?.value || 'ALL';
-var rekap = bangunDataRekapitulasiKeuangan_(thnVal, tahapVal, blnVal);
+var rekap = bangunDataRekapitulasiKeuangan_(thnVal, tahapVal, blnVal, __KEU_REK_PAGU_TAB__);
+var rekapAll = bangunDataRekapitulasiKeuangan_(thnVal, 'SEMUA', 'ALL', 'SEMUA');
 var aoaBulan = [['Tahap', 'Bulan', 'Pemasukan Masuk (Rp)', 'Rencana Pagu Bulan (Rp)', 'Kegiatan Aktif', 'Sudah Dilaksanakan Bulan Ini (Rp)', 'Akumulasi Realisasi s.d. Bulan (Rp)', 'Sisa Anggaran Pagu (Rp)', 'Sisa Saldo Kas (Rp)', '% Serapan Pagu']];
 rekap.months.forEach(function(m) {
 aoaBulan.push(['Tahap ' + m.tahap, m.bulan, m.pemasukan, m.paguRencana, m.kegAktifCount, m.realisasi, m.akumRealisasi, m.sisaPaguAnggaran, m.sisaSaldoKas, m.pctSerapanPagu + '%']);
@@ -71120,16 +71397,29 @@ var aoaKeg = [['No', 'Tahun', 'Kode Rekening', 'Bidang', 'Sub-Bidang', 'Nama Keg
 rekap.kegiatanItems.forEach(function(it, idx) {
 aoaKeg.push([idx + 1, it.tahun, it.kodeRek, it.bidang, it.subBidang, it.nama, it.sumber, it.polaLabel, it.pagu, it.dilaksanakanPeriode, it.akumRealisasi, it.sisaAnggaran, it.statusLabel]);
 });
-var fname = 'Rekapitulasi_Realisasi_Keuangan_' + thnVal + '_' + rekap.shortPeriodLabel.replace(/[^A-Za-z0-9_-]/g, '_') + '.xlsx';
+var fname = 'Rekapitulasi_Realisasi_Keuangan_' + thnVal + '_' + rekap.paguTab + '.xlsx';
 if (typeof XLSX !== 'undefined') {
 var wb = XLSX.utils.book_new();
+var sheetPaguOrder = ['PAD', 'ADD', 'DD', 'DBH'];
+(rekapAll.paguTabs || []).forEach(function(pt) {
+if (pt.key !== 'SEMUA' && sheetPaguOrder.indexOf(pt.key) === -1 && (pt.pagu > 0 || pt.kegCount > 0)) sheetPaguOrder.push(pt.key);
+});
+sheetPaguOrder.forEach(function(pk) {
+var sub = (rekapAll.kegiatanItems || []).filter(function(it) { return it.paguKategori === pk; });
+var wsM = XLSX.utils.aoa_to_sheet(buildAoAMatriksSumberKeu_(sub, pk, pk === 'DD'));
+wsM['!merges'] = [{ s: { r: 1, c: 4 }, e: { r: 1, c: 9 } }, { s: { r: 1, c: 11 }, e: { r: 1, c: 16 } }];
+XLSX.utils.book_append_sheet(wb, wsM, pk.slice(0, 31));
+});
+var wsSem = XLSX.utils.aoa_to_sheet(buildAoAMatriksSumberKeu_(rekapAll.kegiatanItems || [], 'SEMUA PAGU', false));
+wsSem['!merges'] = [{ s: { r: 1, c: 4 }, e: { r: 1, c: 9 } }, { s: { r: 1, c: 11 }, e: { r: 1, c: 16 } }];
+XLSX.utils.book_append_sheet(wb, wsSem, 'SEMUA_PAGU');
 XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoaBulan), 'Per_Bulan_Tahap');
 XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoaBidang), 'Per_Pagu_Bidang');
 XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoaSumber), 'Per_Pagu_Sumber');
 XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoaKeg), 'Per_Kegiatan');
 XLSX.writeFile(wb, fname);
 } else {
-var combined = aoaBulan.concat([[]], aoaBidang, [[]], aoaKeg);
+var combined = buildAoAMatriksSumberKeu_(rekap.kegiatanItems || [], rekap.paguTab, rekap.paguTab === 'DD').concat([[]], aoaBulan, [[]], aoaBidang);
 var csv = '\uFEFF' + combined.map(function(row) {
 return row.map(function(c) { return '"' + String(c === undefined || c === null ? '' : c).replace(/"/g, '""') + '"'; }).join(';');
 }).join('\r\n');
@@ -71145,7 +71435,7 @@ if (!bodyEl) return;
 var thnVal = document.getElementById('keu_rekap_tahun')?.value || 'SEMUA';
 var tahapVal = getCurrentTahapRekapKeu_();
 var blnVal = document.getElementById('keu_rekap_bulan')?.value || 'ALL';
-var rekap = bangunDataRekapitulasiKeuangan_(thnVal, tahapVal, blnVal);
+var rekap = bangunDataRekapitulasiKeuangan_(thnVal, tahapVal, blnVal, __KEU_REK_PAGU_TAB__);
 var cfg = (typeof getSettingSuratConfig_ === 'function') ? getSettingSuratConfig_() : {};
 var pejSys = (typeof getPejabatDesaSistem_ === 'function') ? getPejabatDesaSistem_() : {};
 var idn = (typeof getIdentitasDesaAktifClient_ === 'function') ? getIdentitasDesaAktifClient_(cfg) : { pemkabUpper: 'PEMERINTAH KABUPATEN', kecUpper: 'KECAMATAN', desaUpper: 'DESA', desaPlain: 'Desa', alamatKantor: '-', kadesUpper: 'KEPALA DESA', kadesTitle: 'Kepala Desa', sekdesTitle: 'Sekretaris Desa' };
@@ -71225,6 +71515,35 @@ return '<tr>' +
 '<td align="right"><b>' + rpKeu_(it.sisaAnggaran) + '</b></td>' +
 '</tr>';
 }).join('');
+var trMtxHtml = '';
+var mtxPaguTot = 0, mtxT1Tot = 0, mtxT2Tot = 0, mtxRealTot = 0, mtxSisaTot = 0;
+var mtxM = [0,0,0,0,0,0,0,0,0,0,0,0];
+if (rekap.kegiatanItems.length === 0) {
+trMtxHtml = '<tr><td colspan="20" align="center">Belum ada kegiatan pada ' + escHtmlKeu_(rekap.paguTabLabel) + '.</td></tr>';
+} else {
+trMtxHtml = rekap.kegiatanItems.map(function(it, idx) {
+var rm = (it.dist && it.dist.realisasiPerBulan) ? it.dist.realisasiPerBulan : [0,0,0,0,0,0,0,0,0,0,0,0];
+var t1K = it.dist ? it.dist.tahap1Realisasi : 0;
+var t2K = it.dist ? it.dist.tahap2Realisasi : 0;
+mtxPaguTot += it.pagu; mtxT1Tot += t1K; mtxT2Tot += t2K; mtxRealTot += it.totalTahunan; mtxSisaTot += it.sisaAkhirTahun;
+var tds = '';
+for (var m = 0; m < 12; m++) {
+var vm = Math.round(rm[m] || 0);
+mtxM[m] += vm;
+tds += '<td align="right">' + rpMtxKeu_(vm) + '</td>';
+if (m === 5) tds += '<td align="right" style="background:#eff6ff;font-weight:bold;">' + rpMtxKeu_(t1K) + '</td>';
+if (m === 11) tds += '<td align="right" style="background:#ecfeff;font-weight:bold;">' + rpMtxKeu_(t2K) + '</td>';
+}
+return '<tr><td align="center">' + (idx + 1) + '</td><td><b>' + escHtmlKeu_(it.nama) + '</b><br><small>' + escHtmlKeu_(it.kodeRek) + '</small></td><td>' + escHtmlKeu_(it.detail) + '</td><td align="right">' + rpMtxKeu_(it.pagu) + '</td>' + tds + '<td align="right"><b>' + rpMtxKeu_(it.totalTahunan) + '</b></td><td align="right"><b>' + rpKeu_(it.sisaAkhirTahun) + '</b></td></tr>';
+}).join('');
+var footTds = '';
+for (var fm = 0; fm < 12; fm++) {
+footTds += '<td align="right">' + rpMtxKeu_(mtxM[fm]) + '</td>';
+if (fm === 5) footTds += '<td align="right">' + rpMtxKeu_(mtxT1Tot) + '</td>';
+if (fm === 11) footTds += '<td align="right">' + rpMtxKeu_(mtxT2Tot) + '</td>';
+}
+trMtxHtml += '<tr style="background:#fef3c7;font-weight:bold;"><td colspan="3" align="right">JUMLAH (' + escHtmlKeu_(rekap.paguTabLabel) + ')</td><td align="right">' + rpKeu_(mtxPaguTot) + '</td>' + footTds + '<td align="right">' + rpKeu_(mtxRealTot) + '</td><td align="right">' + rpKeu_(mtxSisaTot) + '</td></tr>';
+}
 bodyEl.innerHTML =
 '<div style="width:100%;box-sizing:border-box;">' +
 '<table width="100%" style="width:100%;table-layout:fixed;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:6px;font-family:\'Times New Roman\',Times,serif;">' +
@@ -71239,9 +71558,14 @@ bodyEl.innerHTML =
 '</tr>' +
 '</table>' +
 '<div style="text-align:center;margin:4px 0 6px;">' +
-'<div style="font-size:10.5pt;font-weight:bold;text-decoration:underline;text-transform:uppercase;">REKAPITULASI REALISASI KEUANGAN PER BULAN, TAHAP 1 &amp; TAHAP 2</div>' +
-'<div style="font-size:8.2pt;">Fokus Periode: <b>' + escHtmlKeu_(rekap.periodLabel) + '</b> &bull; Total Pagu: <b>' + rpKeu_(rekap.tahunan.totalPagu) + '</b> &bull; Terlaksana: <b>' + rpKeu_(rekap.tahunan.totalRealisasi) + '</b> &bull; Sisa Anggaran: <b>' + rpKeu_(rekap.tahunan.sisaAnggaran) + '</b></div>' +
+'<div style="font-size:10.5pt;font-weight:bold;text-decoration:underline;text-transform:uppercase;">REKAPITULASI REALISASI KEUANGAN PER PAGU (' + escHtmlKeu_(rekap.paguTabLabel) + ') — TAHAP I &amp; TAHAP II</div>' +
+'<div style="font-size:8.2pt;">Fokus: <b>' + escHtmlKeu_(rekap.periodLabel) + '</b> &bull; Total Pagu: <b>' + rpKeu_(rekap.tahunan.totalPagu) + '</b> &bull; Terlaksana: <b>' + rpKeu_(rekap.tahunan.totalRealisasi) + '</b> &bull; Sisa Anggaran: <b>' + rpKeu_(rekap.tahunan.sisaAnggaran) + '</b></div>' +
 '</div>' +
+'<div style="font-size:8.5pt;font-weight:bold;margin:4px 0 2px;">MATRIKS REALISASI 12 BULAN PER KEGIATAN (' + escHtmlKeu_(rekap.paguTabLabel) + ' • TAHAP I: JAN–JUN &amp; TAHAP II: JUL–DES)</div>' +
+'<table width="100%" border="1" cellspacing="0" cellpadding="2" style="border-collapse:collapse;font-size:6.1pt;width:100%;border:1px solid #000;margin-bottom:6px;">' +
+'<thead style="background:#1e293b;color:#fff;text-align:center;"><tr><th rowspan="2">NO</th><th rowspan="2">KEGIATAN</th><th rowspan="2">DETAIL</th><th rowspan="2">PAGU</th><th colspan="7">TAHAP I (' + (rekap.paguTab === 'DD' ? ('60%: ' + rpKeu_(rekap.tahap1.targetTahap)) : 'JAN–JUN') + ')</th><th colspan="7">TAHAP II (' + (rekap.paguTab === 'DD' ? ('40%: ' + rpKeu_(rekap.tahap2.targetTahap)) : 'JUL–DES') + ')</th><th rowspan="2">JUMLAH</th><th rowspan="2">SISA ANGGARAN</th></tr><tr><th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>SUB T1</th><th>JUL</th><th>AGT</th><th>SEP</th><th>OKT</th><th>NOV</th><th>DES</th><th>SUB T2</th></tr></thead>' +
+'<tbody>' + trMtxHtml + '</tbody>' +
+'</table>' +
 '<div style="font-size:8.5pt;font-weight:bold;margin:4px 0 2px;">A. REKAPITULASI UPDATE PER BULAN (TAHAP 1: JAN–JUN &amp; TAHAP 2: JUL–DES)</div>' +
 '<table width="100%" border="1" cellspacing="0" cellpadding="2" style="border-collapse:collapse;font-size:7.3pt;width:100%;border:1px solid #000;margin-bottom:6px;">' +
 '<thead style="background:#1e293b;color:#fff;text-align:center;"><tr><th>Tahap</th><th>Bulan</th><th>Pemasukan Masuk</th><th>Rencana Pagu</th><th>Keg.</th><th>Dilaksanakan Bln Ini</th><th>Akumulasi s.d. Bln</th><th>Sisa Anggaran Pagu</th><th>Sisa Saldo Kas</th></tr></thead>' +
@@ -71274,6 +71598,8 @@ bodyEl.innerHTML =
 '</div>';
 jalankanCetakContainerDenganGambarPB_(bodyEl, 'print-keuangan-mode', 4000);
 }
+window.mapKategoriPaguSumberKeu_ = mapKategoriPaguSumberKeu_;
+window.pilihTabPaguRekapKeu_ = pilihTabPaguRekapKeu_;
 window.parseTglBulanIndexKeu_ = parseTglBulanIndexKeu_;
 window.bagiNominalKeBulanKeu_ = bagiNominalKeBulanKeu_;
 window.hitungDistribusiBulananKegKeu_ = hitungDistribusiBulananKegKeu_;
@@ -76112,8 +76438,11 @@ var perBlnLast = Math.round((Number(last.nominal) || 0) / lastCnt);
 if (perBlnLast > 0) return perBlnLast;
 }
 var targets = parseBulanPembayaranKeu_(row);
+if (String((row && row[17]) || '').trim() === 'Bulanan' || targets.length > 0) {
 var divisor = Math.max(1, targets.length || 12);
 return stat.pagu > 0 ? Math.round(stat.pagu / divisor) : 0;
+}
+return stat.sisaPagu > 0 ? Math.round(stat.sisaPagu) : (stat.pagu > 0 ? Math.round(stat.pagu) : 0);
 }
 function renderHeaderDanNavSpjBulanKeu_(row, selectedBulanArr) {
 var stat = hitungRealisasiDanPaguKegKeu_(row);
