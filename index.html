@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261228224438"></script>
-  <script src="./gas-shim.js?v=20261228224438"></script>
+  <script src="./config.js?v=20261228231609"></script>
+  <script src="./gas-shim.js?v=20261228231609"></script>
 <title>Sistem Ronda SMART - Desa Situraja Utara</title>
 <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
 <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -24749,7 +24749,10 @@ Pindahkan anggota keluarga ke No. KK pembanding (hanya tersedia untuk alasan <b>
 </div>
 <div class="modal-footer bg-white border-top py-2 px-3 d-flex justify-content-between align-items-center">
 <small class="text-muted">Otomatis menambah realisasi kegiatan &amp; mengurangi sisa saldo pendapatan.</small>
-<div class="d-flex gap-2">
+<div class="d-flex flex-wrap gap-2">
+<button type="button" id="btnCetakSpjPerBulanModal" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="if(typeof cetakSpjSemuaBulanDariModalKeu_==='function') cetakSpjSemuaBulanDariModalKeu_();" title="Cetak terpisah 1 lembar F4 per bulan lengkap dengan realisasi tercatat">
+<i class="fas fa-print me-1"></i> Cetak Per Lembar/Bulan (F4)
+</button>
 <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4" onclick="closeModalSafe('modalSpjBulanSelanjutnyaKeu')">Tutup</button>
 <button type="button" data-no-loading="true" id="btnSimpanSpjBulanSelanjutnya" class="btn btn-success btn-sm rounded-pill px-4 fw-bold shadow-sm" onclick="if(typeof simpanSpjBulanSelanjutnyaKeuUI==='function') simpanSpjBulanSelanjutnyaKeuUI(this);">
 <i class="fas fa-save me-1"></i> Simpan SPJ Bulan Ini
@@ -70135,7 +70138,7 @@ nilaiHtml +
 '<td class="text-center">' + fotoSectionHtml + '</td>' +
 '<td class="text-center text-nowrap">' +
 '<div class="btn-group btn-group-sm">' +
-'<button type="button" class="btn btn-outline-success" onclick="cetakFotoKegiatanKeuanganF4(\'' + idSafe + '\')" title="Cetak Realisasi Foto (F4)"><i class="fas fa-print"></i></button>' +
+'<button type="button" class="btn btn-outline-success" onclick="cetakFotoKegiatanKeuanganF4(\'' + idSafe + '\')" title="' + (stat.isBulanan ? 'Cetak SPJ Per Lembar Per Bulan (F4) + Realisasi' : 'Cetak Realisasi SPJ (F4)') + '"><i class="fas fa-print"></i></button>' +
 '<button type="button" class="btn btn-outline-primary" onclick="bukaModalKegiatanKeuangan(\'' + idSafe + '\')" title="Edit Kegiatan &amp; Upload Foto"><i class="fas fa-edit"></i></button>' +
 '<button type="button" class="btn btn-outline-danger" onclick="hapusKegiatanKeuanganUI(\'' + idSafe + '\', \'' + namaSafe + '\')" title="Hapus Kegiatan"><i class="fas fa-trash-alt"></i></button>' +
 '</div>' +
@@ -71392,6 +71395,7 @@ var actBtn = it.isBulanan
 : (it.rabItemsCount > 0
 ? '<button type="button" class="btn btn-xs btn-outline-dark py-0 px-2" title="Update SPJ Item RAB" onclick="bukaModalSpjItemRabKeu(\'' + idSafe + '\')"><i class="fas fa-list-check"></i></button>'
 : '<button type="button" class="btn btn-xs btn-outline-primary py-0 px-2" title="Edit / Upload Realisasi" onclick="bukaModalKegiatanKeuangan(\'' + idSafe + '\', true)"><i class="fas fa-edit"></i></button>');
+var printRekBtn = '<button type="button" class="btn btn-xs btn-outline-primary py-0 px-1 ms-1" title="' + (it.isBulanan ? 'Cetak SPJ Per Lembar Per Bulan (F4)' : 'Cetak SPJ Realisasi (F4)') + '" onclick="cetakFotoKegiatanKeuanganF4(\'' + idSafe + '\')"><i class="fas fa-print"></i></button>';
 return '<tr>' +
 '<td class="text-center fw-bold">' + (idx + 1) + '</td>' +
 '<td class="text-center font-monospace fw-bold text-primary">' + escHtmlKeu_(it.kodeRek) + '</td>' +
@@ -71411,7 +71415,7 @@ return '<tr>' +
 rpKeu_(it.sisaAnggaran) +
 (it.totalTahunan > it.akumRealisasi ? '<small class="text-muted d-block" style="font-size:10px;">Sisa akhir thn: ' + rpKeu_(it.sisaAkhirTahun) + '</small>' : '') +
 '</td>' +
-'<td class="text-center">' + actBtn + '</td>' +
+'<td class="text-center text-nowrap">' + actBtn + printRekBtn + '</td>' +
 '</tr>';
 }).join('');
 if (tfKeg) {
@@ -74120,9 +74124,12 @@ var headerBlock =
 '</div>';
 var gridSection = '';
 if (chunk.length === 0) {
+var emptyNote = opts.emptyText || '(Belum ada lampiran realisasi foto dokumentasi)';
+var emptySub = opts.emptySubText || '';
 gridSection =
-'<div style="flex:1 1 0; min-height:0; border:1px dashed #666; display:flex; align-items:center; justify-content:center; font-size:9pt; color:#555; background:#fafafa;">' +
-'(Belum ada lampiran realisasi foto dokumentasi)' +
+'<div style="flex:1 1 0; min-height:0; border:1px dashed #666; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; text-align:center; font-size:9pt; color:#444; background:#fafafa;">' +
+'<div style="font-weight:bold; margin-bottom:4px;">' + escHtmlKeu_(emptyNote) + '</div>' +
+(emptySub ? '<div style="font-size:8pt; color:#666;">' + escHtmlKeu_(emptySub) + '</div>' : '') +
 '</div>';
 } else if (chunk.length === 1) {
 var singleIt = chunk[0];
@@ -74130,10 +74137,10 @@ var singleRaw = String((singleIt && singleIt.foto) || '').trim();
 var singleSrc = (singleRaw && typeof getDirectImageUrl === 'function') ? getDirectImageUrl(singleRaw) : singleRaw;
 var singleKrit = String((singleIt && singleIt.kriteria) || '').trim() || ('Realisasi Foto Kegiatan ' + (startOffset + 1));
 gridSection =
-'<div style="flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center; width:100%; padding:6mm 0;">' +
+'<div style="flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center; width:100%; padding:4mm 0;">' +
 '<div style="width:fit-content; min-width:12.6cm; max-width:100%; border:1.5px solid #333; padding:6px; box-sizing:border-box; background:#fff; text-align:center; page-break-inside:avoid; margin:0 auto;">' +
 '<div style="font-size:8.5pt; font-weight:bold; border-bottom:1px solid #ccc; padding-bottom:4px; margin-bottom:6px; color:#111;">' + (startOffset + 1) + '. ' + escHtmlKeu_(singleKrit) + '</div>' +
-'<img src="' + singleSrc + '" referrerpolicy="no-referrer" style="width:12cm; max-width:100%; height:auto; max-height:17cm; object-fit:contain; display:block; margin:0 auto;">' +
+'<img src="' + singleSrc + '" referrerpolicy="no-referrer" style="width:12cm; max-width:100%; height:auto; max-height:16.2cm; object-fit:contain; display:block; margin:0 auto;">' +
 '</div>' +
 '</div>';
 } else {
@@ -74151,23 +74158,148 @@ gridSection +
 ttdHtml +
 '</div>';
 }
+function regexBulanTagSpjKeu_(bName) {
+var bLow = String(bName || '').trim().toLowerCase();
+var altMap = {
+januari: 'januari|jan',
+februari: 'februari|feb',
+maret: 'maret|mar',
+april: 'april|apr',
+mei: 'mei',
+juni: 'juni|jun',
+juli: 'juli|jul',
+agustus: 'agustus|agu|agt',
+september: 'september|sep|sept',
+oktober: 'oktober|okt',
+november: 'november|nov',
+desember: 'desember|des'
+};
+var pat = altMap[bLow] || bLow.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+return new RegExp('(?:^|[^a-z])(?:' + pat + ')(?:$|[^a-z])', 'i');
+}
+function cocokkanFotoBulanSpjKeu_(fotosArr, bulanName, idxInGroup, groupLen, targetMonthsInGroup) {
+var filled = (fotosArr || []).filter(function(f) { return f && String(f.foto || '').trim() !== ''; });
+if (filled.length === 0) return [];
+var rxThis = regexBulanTagSpjKeu_(bulanName);
+var anyTaggedInGroup = filled.some(function(f) {
+var k = String(f.kriteria || '');
+return (targetMonthsInGroup || [bulanName]).some(function(mNm) { return regexBulanTagSpjKeu_(mNm).test(k); });
+});
+if (anyTaggedInGroup) {
+return filled.filter(function(f) { return rxThis.test(String(f.kriteria || '')); });
+}
+if (groupLen > 1 && filled.length === groupLen) {
+var one = filled[idxInGroup];
+return one ? [one] : [];
+}
+return filled.slice();
+}
+function bangunDaftarSpjPerBulanUntukCetakKeu_(row, statOpt, filterStrOpt) {
+var stat = statOpt || hitungRealisasiDanPaguKegKeu_(row);
+var filterStr = String(filterStrOpt || '').trim();
+var keyLow = filterStr.toLowerCase();
+var spjBulanList = Array.isArray(stat.spjList) ? stat.spjList : parseSpjBulananKeu_(row);
+var bulanTargetParam = parseBulanPembayaranKeu_(row);
+var allEntries = [];
+if (spjBulanList.length > 0) {
+var usedMonthKeys = {};
+spjBulanList.forEach(function(sp) {
+var mNames = (typeof normalizeSpjBulanListKeu_ === 'function')
+? normalizeSpjBulanListKeu_(sp.bulanList, sp.bulan)
+: (Array.isArray(sp.bulanList) ? sp.bulanList : []);
+if (mNames.length === 0) mNames = [String(sp.bulan || 'Periode').trim() || 'Periode'];
+var mIdxs = mNames.map(function(b) { return BULAN_KEUANGAN_LIST.indexOf(b); }).filter(function(ix) { return ix >= 0; });
+var splitNom = (mNames.length > 1 && mIdxs.length === mNames.length && typeof bagiNominalKeBulanKeu_ === 'function')
+? bagiNominalKeBulanKeu_(sp.nominal || 0, mIdxs)
+: null;
+mNames.forEach(function(bName, idxM) {
+var mIdx = BULAN_KEUANGAN_LIST.indexOf(bName);
+var nomM = (mNames.length === 1)
+? Math.max(0, Number(sp.nominal) || 0)
+: (splitNom && mIdx >= 0 ? Math.max(0, Number(splitNom[mIdx]) || 0) : Math.round((Number(sp.nominal) || 0) / Math.max(1, mNames.length)));
+var fotosM = cocokkanFotoBulanSpjKeu_(sp.fotos || [], bName, idxM, mNames.length, mNames);
+usedMonthKeys[bName.toLowerCase()] = true;
+allEntries.push({
+idSpj: String(sp.idSpj || ''),
+sourceBulanLabel: String(sp.bulan || bName),
+isProrataFromRange: mNames.length > 1,
+bulan: bName,
+monthIdx: mIdx >= 0 ? mIdx : 99,
+tanggal: sp.tanggal || row[2] || '',
+nominal: nomM,
+keterangan: sp.keterangan || ('Pembayaran ' + (row[6] || '') + ' Bulan ' + bName),
+fotos: fotosM,
+hasRecordedEntry: true
+});
+});
+});
+allEntries.sort(function(a, b) { return a.monthIdx - b.monthIdx; });
+} else if (stat.isBulanan || (keyLow && BULAN_KEUANGAN_LIST.some(function(b) { return b.toLowerCase() === keyLow; }))) {
+var dist = (typeof hitungDistribusiBulananKegKeu_ === 'function') ? hitungDistribusiBulananKegKeu_(row, stat) : null;
+var dokAll = parseDokumentasiKegKeu_(row).filter(function(f) { return !!String(f && f.foto || '').trim(); });
+var targetMonths = bulanTargetParam.slice();
+if (targetMonths.length === 0 && dist && Array.isArray(dist.realisasiPerBulan)) {
+BULAN_KEUANGAN_LIST.forEach(function(bNm, mIx) {
+if ((dist.realisasiPerBulan[mIx] || 0) > 0) targetMonths.push(bNm);
+});
+}
+if (keyLow) {
+var hitFilterBln = BULAN_KEUANGAN_LIST.find(function(b) { return b.toLowerCase() === keyLow; });
+if (hitFilterBln && targetMonths.indexOf(hitFilterBln) === -1) targetMonths.push(hitFilterBln);
+}
+if (targetMonths.length === 0) targetMonths = BULAN_KEUANGAN_LIST.slice();
+targetMonths = (typeof normalizeSpjBulanListKeu_ === 'function') ? normalizeSpjBulanListKeu_(targetMonths) : targetMonths;
+targetMonths.forEach(function(bName, idxM) {
+var mIdx = BULAN_KEUANGAN_LIST.indexOf(bName);
+var nomM = (dist && dist.realisasiPerBulan && mIdx >= 0) ? Math.max(0, Math.round(dist.realisasiPerBulan[mIdx] || 0)) : 0;
+var fotosM = cocokkanFotoBulanSpjKeu_(dokAll, bName, idxM, targetMonths.length, targetMonths);
+allEntries.push({
+idSpj: '',
+sourceBulanLabel: bName,
+isProrataFromRange: false,
+bulan: bName,
+monthIdx: mIdx >= 0 ? mIdx : 99,
+tanggal: row[2] || '',
+nominal: nomM,
+keterangan: row[11] || ('Pembayaran ' + (row[6] || '') + ' Bulan ' + bName),
+fotos: fotosM,
+hasRecordedEntry: nomM > 0 || fotosM.length > 0
+});
+});
+}
+var runningAkum = 0;
+allEntries.forEach(function(ent) {
+runningAkum += Math.max(0, Number(ent.nominal) || 0);
+ent.akumulasiSdBulan = runningAkum;
+ent.sisaSetelahBulan = (Number(stat.pagu) || 0) - runningAkum;
+});
+var selectedEntries = allEntries;
+if (keyLow) {
+var matched = allEntries.filter(function(ent) {
+return (ent.idSpj && ent.idSpj.toLowerCase() === keyLow) ||
+String(ent.bulan || '').toLowerCase() === keyLow ||
+String(ent.sourceBulanLabel || '').toLowerCase() === keyLow;
+});
+if (matched.length > 0) selectedEntries = matched;
+}
+return {
+allEntries: allEntries,
+selectedEntries: selectedEntries,
+isBulananFlow: allEntries.length > 0
+};
+}
 function cetakFotoKegiatanKeuanganF4(idKegiatan, bulanFilter) {
 var row = (dataKegiatanKeuanganList || []).find(function(r) { return String(r[0]) === String(idKegiatan); });
 if (!row) { Swal.fire('Error', 'Data kegiatan keuangan tidak ditemukan.', 'error'); return; }
 var bodyEl = document.getElementById('spj_apbdes_f4_body');
 if (!bodyEl) return;
-var spjBulanList = parseSpjBulananKeu_(row);
-var rabItemsAll = parseRabItemsKegKeu_(row);
+var statKeg = hitungRealisasiDanPaguKegKeu_(row);
+var rabItemsAll = statKeg.rabItems || parseRabItemsKegKeu_(row);
 var filterStr = String(bulanFilter || '').trim();
 var isRabAll = (filterStr === 'RAB_ALL');
 var isRabSingle = (filterStr.indexOf('RAB:') === 0);
 var targetRabId = isRabSingle ? filterStr.slice(4).trim() : '';
 var keyLow = (!isRabAll && !isRabSingle) ? filterStr.toLowerCase() : '';
-var matchedMonth = keyLow
-? spjBulanList.find(function(sp) {
-return String(sp.idSpj || '').toLowerCase() === keyLow || String(sp.bulan || '').toLowerCase() === keyLow;
-})
-: null;
 var cfg = (typeof getSettingSuratConfig_ === 'function') ? getSettingSuratConfig_() : {};
 var pejSys = (typeof getPejabatDesaSistem_ === 'function') ? getPejabatDesaSistem_() : {};
 var idnSpjKeu = (typeof getIdentitasDesaAktifClient_ === 'function') ? getIdentitasDesaAktifClient_(cfg) : { desaPlain: 'Desa', kecPlain: 'Kecamatan', kadesTitle: 'Kepala Desa' };
@@ -74176,14 +74308,13 @@ var kecNmPrint = String((idnSpjKeu && idnSpjKeu.kecPlain) || (cfg && cfg.kecamat
 var kades = cfg.nama_kades || pejSys.namaKades || idnSpjKeu.kadesTitle;
 var sekdes = cfg.nama_sekdes || pejSys.namaSekdes || 'Sekretaris Desa / Kaur Keuangan';
 var jenisKegDisp = String(row[16] || '').trim() || 'Kegiatan Reguler / Penunjang';
-var tipeBayarDisp = String(row[17] || '').trim();
-var bulanArrPrint = parseBulanPembayaranKeu_(row);
 var pelNama = String(row[8] || '').trim();
 var pelJab = String(row[9] || '').trim();
 var pelaksanaDisp = [pelJab, pelNama].filter(Boolean).join(' \u2014 ') || '-';
 var ttdPelJab = (pelJab || 'PELAKSANA KEGIATAN').toUpperCase();
 var ttdPelNama = pelNama || sekdes;
 var bidSubDisp = [row[4] || '-', row[5] || ''].filter(Boolean).join(' \u2022 ');
+var tahunAngg = String(row[1] || '-').trim();
 var makeTglCetak = function(isoIn) {
 var iso = normalisasiTglKeuIso_(isoIn || row[2] || new Date().toISOString().slice(0, 10));
 return (typeof formatTanggalIndonesia === 'function') ? formatTanggalIndonesia(iso) : iso;
@@ -74205,7 +74336,7 @@ return '<table width="100%" style="flex-shrink:0; margin-top:4px; font-size:7.8p
 '</table>';
 };
 var pagesHtml = [];
-var pushSectionPages = function(items, metaHtml, titleMain, tglStr) {
+var pushSectionPages = function(items, metaHtml, titleMain, tglStr, emptyTextOpt, emptySubOpt) {
 var filled = (items || []).filter(function(it) { return !!String((it && it.foto) || '').trim(); });
 var perPage = 8;
 var chunks = [];
@@ -74216,7 +74347,7 @@ for (var cIdx = 0; cIdx < filled.length; cIdx += perPage) {
 chunks.push(filled.slice(cIdx, cIdx + perPage));
 }
 }
-var subT = 'PEMERINTAH DESA ' + escHtmlKeu_(desaNmPrint) + ' &bull; KEC. ' + escHtmlKeu_(kecNmPrint) + ' &bull; TA ' + escHtmlKeu_(row[1] || '-');
+var subT = 'PEMERINTAH DESA ' + escHtmlKeu_(desaNmPrint) + ' &bull; KEC. ' + escHtmlKeu_(kecNmPrint) + ' &bull; TA ' + escHtmlKeu_(tahunAngg);
 var ttdHtml = makeTtdHtml(tglStr);
 chunks.forEach(function(chk, idxC) {
 pagesHtml.push(buildSingleF4PhotoPageHtmlKeu_({
@@ -74228,7 +74359,9 @@ totalAllPhotos: filled.length,
 titleMain: titleMain,
 subTitle: subT,
 metaHtml: metaHtml,
-ttdHtml: ttdHtml
+ttdHtml: ttdHtml,
+emptyText: emptyTextOpt,
+emptySubText: emptySubOpt
 }));
 });
 };
@@ -74241,7 +74374,7 @@ return '<table width="100%" cellspacing="0" cellpadding="2" style="flex-shrink:0
 '<td width="16%" style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Nama Kegiatan</td>' +
 '<td width="38%" style="border:1px solid #666; font-weight:bold;">' + escHtmlKeu_(row[6] || '-') + '</td>' +
 '<td width="16%" style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Kode Rekening</td>' +
-'<td width="30%" style="border:1px solid #666; font-family:monospace; font-weight:bold;">' + escHtmlKeu_(row[3] || '-') + ' (TA ' + escHtmlKeu_(row[1] || '-') + ')</td>' +
+'<td width="30%" style="border:1px solid #666; font-family:monospace; font-weight:bold;">' + escHtmlKeu_(row[3] || '-') + ' (TA ' + escHtmlKeu_(tahunAngg) + ')</td>' +
 '</tr>' +
 '<tr>' +
 '<td style="border:1px solid #666; background:#fef3c7; font-weight:bold;">Item RAB</td>' +
@@ -74274,45 +74407,88 @@ var tglR = makeTglCetak(rb.tanggalSpj || row[2]);
 pushSectionPages(rb.fotos || [], buildRabMetaHtml(rb, tglR), 'SPJ DOKUMENTASI FOTO KEGIATAN PER ITEM RAB', tglR);
 });
 } else {
-var tglCetak = makeTglCetak((matchedMonth && matchedMonth.tanggal) || row[2]);
-var dokItemsAll = [];
-if (matchedMonth) {
-dokItemsAll = Array.isArray(matchedMonth.fotos) ? matchedMonth.fotos : [];
-} else if (spjBulanList.length > 0) {
-spjBulanList.forEach(function(sp) {
-(sp.fotos || []).forEach(function(f) {
-if (f && f.foto) {
-dokItemsAll.push({ foto: f.foto, kriteria: '[' + sp.bulan + '] ' + (f.kriteria || sp.keterangan || 'Realisasi SPJ') });
-}
-});
-});
-if (dokItemsAll.length === 0) dokItemsAll = parseDokumentasiKegKeu_(row);
-} else {
-dokItemsAll = parseDokumentasiKegKeu_(row);
-}
-var filledGeneral = dokItemsAll.filter(function(it) { return !!String(it.foto || '').trim(); });
+var spjPerBulanPlan = bangunDaftarSpjPerBulanUntukCetakKeu_(row, statKeg, filterStr);
 var rabWithFotos = rabItemsAll.filter(function(rb) { return Array.isArray(rb.fotos) && rb.fotos.some(function(f) { return !!f.foto; }); });
+if (spjPerBulanPlan.isBulananFlow && spjPerBulanPlan.selectedEntries.length > 0) {
+spjPerBulanPlan.selectedEntries.forEach(function(ent) {
+var tglBln = makeTglCetak(ent.tanggal || row[2]);
+var ketGabung = [row[10] || '', ent.keterangan || row[11] || ''].filter(Boolean).join(' \u2014 ') || '-';
+var rangeNote = ent.isProrataFromRange ? (' [Rincian Bulanan dari ' + ent.sourceBulanLabel + ']') : '';
+var statusRealTxt = ent.nominal > 0 ? 'TEREALISASI / SUDAH SPJ' : 'BELUM REALISASI (RP 0)';
+var sisaWarna = ent.sisaSetelahBulan < 0 ? '#b91c1c' : '#1d4ed8';
+var metaBlnHtml =
+'<table width="100%" cellspacing="0" cellpadding="2" style="flex-shrink:0; border-collapse:collapse; font-size:7.5pt; margin-bottom:4px; border:1px solid #333; page-break-inside:avoid; break-inside:avoid;">' +
+'<tr>' +
+'<td width="17%" style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Nama Kegiatan</td>' +
+'<td width="37%" style="border:1px solid #666; font-weight:bold;">' + escHtmlKeu_(row[6] || '-') + ' <span style="background:#dcfce7; color:#166534; padding:0 4px; border:1px solid #86efac; border-radius:3px;">BULAN ' + escHtmlKeu_(String(ent.bulan || '').toUpperCase()) + '</span></td>' +
+'<td width="17%" style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Kode Rekening</td>' +
+'<td width="29%" style="border:1px solid #666; font-family:monospace; font-weight:bold;">' + escHtmlKeu_(row[3] || '-') + ' (TA ' + escHtmlKeu_(tahunAngg) + ')</td>' +
+'</tr>' +
+'<tr>' +
+'<td style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Jenis &amp; Bidang</td>' +
+'<td style="border:1px solid #666;"><b>' + escHtmlKeu_(jenisKegDisp) + '</b> &bull; ' + escHtmlKeu_(bidSubDisp || '-') + '</td>' +
+'<td style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Sumber / Tanggal SPJ</td>' +
+'<td style="border:1px solid #666;"><b>' + escHtmlKeu_(row[7] || '-') + '</b> &bull; ' + escHtmlKeu_(tglBln) + '</td>' +
+'</tr>' +
+'<tr>' +
+'<td style="border:1px solid #666; background:#ecfdf5; font-weight:bold; color:#065f46;">Realisasi Tercatat</td>' +
+'<td colspan="3" style="border:1px solid #666; background:#f0fdf4;">' +
+'Pagu 1 Thn: <b>' + escHtmlKeu_(rpKeu_(statKeg.pagu)) + '</b>' +
+' &nbsp;|&nbsp; <span style="color:#15803d; font-weight:bold;">Realisasi Bulan ' + escHtmlKeu_(ent.bulan) + ': ' + escHtmlKeu_(rpKeu_(ent.nominal)) + '</span>' +
+' &nbsp;|&nbsp; Akumulasi s.d. ' + escHtmlKeu_(ent.bulan) + ': <b>' + escHtmlKeu_(rpKeu_(ent.akumulasiSdBulan)) + '</b>' +
+' &nbsp;|&nbsp; <span style="color:' + sisaWarna + '; font-weight:bold;">Sisa Anggaran: ' + escHtmlKeu_(rpKeu_(ent.sisaSetelahBulan)) + '</span>' +
+' &nbsp;&bull;&nbsp; Status: <b>' + statusRealTxt + '</b>' +
+'</td>' +
+'</tr>' +
+'<tr>' +
+'<td style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Pelaksana Kegiatan</td>' +
+'<td style="border:1px solid #666;">' + escHtmlKeu_(pelaksanaDisp) + '</td>' +
+'<td style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Lokasi / Uraian SPJ</td>' +
+'<td style="border:1px solid #666;">' + escHtmlKeu_(ketGabung + rangeNote) + '</td>' +
+'</tr>' +
+'</table>';
+var emptyMsgBln = ent.nominal > 0
+? ('Realisasi SPJ Bulan ' + ent.bulan + ' Tercatat: ' + rpKeu_(ent.nominal))
+: ('Belum ada lampiran foto SPJ Bulan ' + ent.bulan);
+var emptySubBln = ent.nominal > 0
+? 'Pembayaran dan realisasi keuangan tetap tercatat pada buku & rekapitulasi (tanpa lampiran foto / non-tunai).'
+: 'Silakan unggah struk/kwitansi atau bukti pembayaran bulan ' + ent.bulan + ' pada menu Kelola SPJ Bulanan.';
+pushSectionPages(
+ent.fotos || [],
+metaBlnHtml,
+'SPJ REALISASI KEGIATAN KEUANGAN — BULAN ' + String(ent.bulan || '').toUpperCase(),
+tglBln,
+emptyMsgBln,
+emptySubBln
+);
+});
+} else {
+var tglCetak = makeTglCetak(row[2]);
+var dokItemsAll = parseDokumentasiKegKeu_(row);
+var filledGeneral = dokItemsAll.filter(function(it) { return !!String(it.foto || '').trim(); });
 if (filledGeneral.length > 0 || rabWithFotos.length === 0) {
-var bulanTextPrint = matchedMonth
-? ('SPJ Bulan ' + matchedMonth.bulan + ' \u2022 ' + rpKeu_(matchedMonth.nominal))
-: ((tipeBayarDisp === 'Bulanan' || bulanArrPrint.length > 0)
-? ('Pembayaran Bulanan' + (spjBulanList.length > 0
-? (' (' + (Object.keys(getCoveredMonthsMapSpjKeu_(spjBulanList)).length || spjBulanList.length) + ' Bulan SPJ: ' + spjBulanList.map(function(s) { return s.bulan; }).join(', ') + ')')
-: (bulanArrPrint.length > 0 ? (' (' + bulanArrPrint.join(', ') + ')') : '')))
-: '');
+var sisaRegWarna = statKeg.selisihAnggaran < 0 ? '#b91c1c' : '#1d4ed8';
 var metaHtml =
 '<table width="100%" cellspacing="0" cellpadding="2" style="flex-shrink:0; border-collapse:collapse; font-size:7.6pt; margin-bottom:4px; border:1px solid #333; page-break-inside:avoid; break-inside:avoid;">' +
 '<tr>' +
 '<td width="16%" style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Nama Kegiatan</td>' +
-'<td width="38%" style="border:1px solid #666; font-weight:bold;">' + escHtmlKeu_(row[6] || '-') + (bulanTextPrint ? ' <span style="font-weight:normal;">[' + escHtmlKeu_(bulanTextPrint) + ']</span>' : '') + '</td>' +
+'<td width="38%" style="border:1px solid #666; font-weight:bold;">' + escHtmlKeu_(row[6] || '-') + '</td>' +
 '<td width="16%" style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Kode Rekening</td>' +
-'<td width="30%" style="border:1px solid #666; font-family:monospace; font-weight:bold;">' + escHtmlKeu_(row[3] || '-') + ' (TA ' + escHtmlKeu_(row[1] || '-') + ')</td>' +
+'<td width="30%" style="border:1px solid #666; font-family:monospace; font-weight:bold;">' + escHtmlKeu_(row[3] || '-') + ' (TA ' + escHtmlKeu_(tahunAngg) + ')</td>' +
 '</tr>' +
 '<tr>' +
 '<td style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Jenis &amp; Bidang</td>' +
 '<td style="border:1px solid #666;"><b>' + escHtmlKeu_(jenisKegDisp) + '</b> &bull; ' + escHtmlKeu_(bidSubDisp || '-') + '</td>' +
 '<td style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Sumber / Tanggal</td>' +
 '<td style="border:1px solid #666;"><b>' + escHtmlKeu_(row[7] || '-') + '</b> &bull; ' + escHtmlKeu_(tglCetak) + '</td>' +
+'</tr>' +
+'<tr>' +
+'<td style="border:1px solid #666; background:#ecfdf5; font-weight:bold; color:#065f46;">Realisasi Tercatat</td>' +
+'<td colspan="3" style="border:1px solid #666; background:#f0fdf4;">' +
+'Pagu Anggaran: <b>' + escHtmlKeu_(rpKeu_(statKeg.pagu)) + '</b>' +
+' &nbsp;|&nbsp; <span style="color:#15803d; font-weight:bold;">Realisasi SPJ: ' + escHtmlKeu_(rpKeu_(statKeg.realisasi)) + '</span>' +
+' &nbsp;|&nbsp; <span style="color:' + sisaRegWarna + '; font-weight:bold;">Sisa Anggaran: ' + escHtmlKeu_(rpKeu_(statKeg.selisihAnggaran)) + '</span>' +
+'</td>' +
 '</tr>' +
 '<tr>' +
 '<td style="border:1px solid #666; background:#f3f4f6; font-weight:bold;">Pelaksana Kegiatan</td>' +
@@ -74323,11 +74499,12 @@ var metaHtml =
 '</table>';
 pushSectionPages(filledGeneral, metaHtml, 'REALISASI FOTO DOKUMENTASI KEGIATAN KEUANGAN DESA', tglCetak);
 }
-if (!matchedMonth && rabWithFotos.length > 0) {
+if (rabWithFotos.length > 0) {
 rabWithFotos.forEach(function(rb) {
 var tglR = makeTglCetak(rb.tanggalSpj || row[2]);
 pushSectionPages(rb.fotos || [], buildRabMetaHtml(rb, tglR), 'SPJ DOKUMENTASI FOTO KEGIATAN PER ITEM RAB', tglR);
 });
+}
 }
 }
 bodyEl.innerHTML = pagesHtml.join('');
@@ -76543,6 +76720,14 @@ return stat.pagu > 0 ? Math.round(stat.pagu / divisor) : 0;
 }
 return stat.sisaPagu > 0 ? Math.round(stat.sisaPagu) : (stat.pagu > 0 ? Math.round(stat.pagu) : 0);
 }
+function cetakSpjSemuaBulanDariModalKeu_() {
+var idKeg = String((document.getElementById('spj_bln_id_keg') || {}).value || _spjBulanState_.idKegiatan || '').trim();
+if (!idKeg) {
+Swal.fire('Perhatian', 'Kegiatan belum dipilih.', 'warning');
+return;
+}
+cetakFotoKegiatanKeuanganF4(idKeg);
+}
 function renderHeaderDanNavSpjBulanKeu_(row, selectedBulanArr) {
 var stat = hitungRealisasiDanPaguKegKeu_(row);
 var targets = parseBulanPembayaranKeu_(row);
@@ -76591,7 +76776,7 @@ return '<tr>' +
 '<td class="text-end fw-bold">' + rpKeu_(sp.nominal) + '</td>' +
 '<td class="text-center">' + fotoCnt + ' Foto</td>' +
 '<td class="text-center text-nowrap">' +
-'<button type="button" class="btn btn-xs btn-outline-success py-0 px-1 me-1" onclick="cetakFotoKegiatanKeuanganF4(\'' + idSafe + '\', \'' + idSpjSafe + '\')" title="Cetak F4 Periode Ini"><i class="fas fa-print"></i></button>' +
+'<button type="button" class="btn btn-xs btn-outline-success py-0 px-1 me-1" onclick="cetakFotoKegiatanKeuanganF4(\'' + idSafe + '\', \'' + idSpjSafe + '\')" title="Cetak SPJ Per Lembar Per Bulan (F4)"><i class="fas fa-print"></i></button>' +
 '<button type="button" class="btn btn-xs btn-outline-primary py-0 px-1 me-1" onclick="bukaEntriSpjModalKeu_(\'' + idSpjSafe + '\')" title="Edit Periode Ini"><i class="fas fa-pen"></i></button>' +
 '<button type="button" class="btn btn-xs btn-outline-danger py-0 px-1" onclick="hapusEntriSpjBulanKeuUI(\'' + idSafe + '\', \'' + bSafe + '\', \'' + idSpjSafe + '\')" title="Hapus SPJ Periode Ini"><i class="fas fa-trash"></i></button>' +
 '</td>' +
@@ -76850,7 +77035,15 @@ var warnMsg = (Array.isArray(res.photoErrors) && res.photoErrors.length > 0)
 Swal.fire({
 title: 'SPJ Bulan ' + escHtmlKeu_(bulanLabel) + ' Tersimpan!',
 html: escHtmlKeu_(res.message || 'SPJ bulanan disimpan & sisa pendapatan diperbarui.') + warnMsg,
-icon: 'success'
+icon: 'success',
+showDenyButton: true,
+confirmButtonText: 'OK',
+denyButtonText: '<i class="fas fa-print me-1"></i> Cetak Per Lembar (' + escHtmlKeu_(bulanLabel) + ')',
+denyButtonColor: '#0d6efd'
+}).then(function(rSv) {
+if (rSv && rSv.isDenied) {
+cetakFotoKegiatanKeuanganF4(idKegiatan, bulanLabel);
+}
 });
 }).withFailureHandler(function(err) {
 if (loader) loader.style.display = 'none';
@@ -77361,6 +77554,7 @@ cetakFotoKegiatanKeuanganF4(idKeg, 'RAB:' + cur.idItemRab);
 cetakFotoKegiatanKeuanganF4(idKeg, 'RAB_ALL');
 }
 }
+window.cetakSpjSemuaBulanDariModalKeu_ = cetakSpjSemuaBulanDariModalKeu_;
 window.bukaModalSpjBulanSelanjutnyaKeu = bukaModalSpjBulanSelanjutnyaKeu;
 window.pilihBulanSpjModalKeu_ = pilihBulanSpjModalKeu_;
 window.bukaEntriSpjModalKeu_ = bukaEntriSpjModalKeu_;
