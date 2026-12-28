@@ -71,6 +71,26 @@
     else window.addEventListener('DOMContentLoaded', showPrompt);
   }
 
+  function probeGasGetPing(apiUrl) {
+    try {
+      var sep = apiUrl.indexOf('?') === -1 ? '?' : '&';
+      return fetch(apiUrl + sep + 'action=ping&_ts=' + Date.now(), { method: 'GET', redirect: 'follow' })
+        .then(function (r) {
+          return r.text().then(function (t) {
+            try {
+              var j = JSON.parse(t);
+              return !!(r.ok && j && j.ok);
+            } catch (eP) {
+              return false;
+            }
+          });
+        })
+        .catch(function () { return false; });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
   function invokeGasServer(fnName, args, successHandler, failureHandler, userObject) {
     var apiUrl = getConfiguredApiUrl();
     if (!apiUrl) {
@@ -106,7 +126,9 @@
         try {
           data = JSON.parse(txt);
         } catch (eJson) {
-          throw new Error('Respon server bukan JSON valid. Pastikan Web App GAS di-deploy dengan akses "Anyone" dan berisi fungsi doPost(e).');
+          var nonJsonErr = new Error('Respon server bukan JSON valid. Pastikan Web App GAS di-deploy dengan akses "Anyone" (New version) dan berisi fungsi doPost(e).');
+          nonJsonErr.isNonJson = true;
+          throw nonJsonErr;
         }
         if (data && data.ok) {
           if (typeof successHandler === 'function') {
@@ -115,6 +137,7 @@
         } else {
           var errMsg = (data && data.error) ? data.error : 'Terjadi kesalahan pada server Google Apps Script.';
           var errObj = new Error(errMsg);
+          errObj.isServerAppError = true;
           if (typeof failureHandler === 'function') {
             failureHandler(errObj, userObject);
           } else {
@@ -123,11 +146,25 @@
         }
       })
       .catch(function (err) {
-        if (typeof failureHandler === 'function') {
-          failureHandler(err instanceof Error ? err : new Error(String(err)), userObject);
-        } else {
-          console.error('[GAS-SHIM]', fnName, err);
+        var rawMsg = (err && err.message) ? err.message : String(err || 'Network / CORS error');
+        var needsProbe = err && !err.isServerAppError && (/Failed to fetch|NetworkError|Load failed|CORS|bukan JSON valid|HTTP 40|HTTP 50/i.test(rawMsg));
+        var dispatchErr = function (finalErr) {
+          if (typeof failureHandler === 'function') {
+            failureHandler(finalErr, userObject);
+          } else {
+            console.error('[GAS-SHIM]', fnName, finalErr);
+          }
+        };
+        if (!needsProbe) {
+          dispatchErr(err instanceof Error ? err : new Error(rawMsg));
+          return;
         }
+        probeGasGetPing(apiUrl).then(function (pingOk) {
+          var diag = pingOk
+            ? ('Endpoint GET (?action=ping) AKTIF, tetapi POST ke doPost(e) gagal (' + rawMsg + '). Lakukan Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy pada Google Apps Script.')
+            : ('Tidak dapat menjangkau Web App GAS (' + rawMsg + '). Pastikan URL berakhiran /exec (bukan /dev) dan Who has access: Anyone.');
+          dispatchErr(new Error(diag));
+        });
       });
   }
 

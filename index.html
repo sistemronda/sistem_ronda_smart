@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261228221935"></script>
-  <script src="./gas-shim.js?v=20261228221935"></script>
+  <script src="./config.js?v=20261228224438"></script>
+  <script src="./gas-shim.js?v=20261228224438"></script>
 <title>Sistem Ronda SMART - Desa Situraja Utara</title>
 <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
 <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -32628,7 +32628,7 @@ var host = String((window.location && window.location.hostname) || '');
 var isGasHosted = /script\.google\.com|script\.googleusercontent\.com/i.test(host);
 var isShimEnv = !isGasHosted && typeof window.GAS_WEB_APP_URL !== 'undefined';
 var isMissingUrl = /GAS_WEB_APP_URL|belum dikonfigurasi/i.test(errMsg);
-if (isShimEnv && (isMissingUrl || !String(window.GAS_WEB_APP_URL || '').trim() && !(SafeStorage.getItem('rsm_gas_web_app_url') || '').trim())) {
+if (isShimEnv && (isMissingUrl || (!String(window.GAS_WEB_APP_URL || '').trim() && !(SafeStorage.getItem('rsm_gas_web_app_url') || '').trim()))) {
 Swal.fire({
 icon: 'warning',
 title: 'Backend Apps Script Belum Terhubung',
@@ -32658,15 +32658,17 @@ if (typeof retryLoginFn === 'function') retryLoginFn();
 return;
 }
 if (isShimEnv) {
+var activeApiPreview = String(window.GAS_WEB_APP_URL || SafeStorage.getItem('rsm_gas_web_app_url') || '').trim();
 Swal.fire({
 icon: 'error',
 title: 'Gagal Terhubung ke Server GAS',
 html: '<div class="text-start small">' +
-'<p class="mb-2">Permintaan login ke backend Apps Script gagal:</p>' +
-'<div class="p-2 bg-light border rounded text-danger mb-2 font-monospace" style="font-size:11.5px;">' + escHtmlGlobal_(errMsg || 'Network / CORS error') + '</div>' +
+'<p class="mb-2">Permintaan login dari GitHub Pages ke backend Google Apps Script gagal:</p>' +
+'<div class="p-2 bg-light border rounded text-danger mb-2 font-monospace" style="font-size:11.5px;word-break:break-word;">' + escHtmlGlobal_(errMsg || 'Network / CORS error') + '</div>' +
+(activeApiPreview ? ('<div class="mb-2 text-muted" style="font-size:11px;word-break:break-all;"><b>URL Aktif:</b> <code>' + escHtmlGlobal_(activeApiPreview) + '</code></div>') : '') +
 '<ul class="mb-0 ps-3 text-muted">' +
-'<li>Pastikan Web App sudah di-deploy dengan <b>Execute as: Me</b> dan <b>Who has access: Anyone</b>.</li>' +
-'<li>Gunakan URL berakhiran <code>/exec</code> (bukan <code>/dev</code>).</li>' +
+'<li>Pastikan Web App Apps Script sudah di-deploy sebagai <b>Execute as: Me</b> dan <b>Who has access: Anyone</b> (<b>Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy</b>).</li>' +
+'<li>Gunakan URL deployment berakhiran <code>/exec</code> (bukan <code>/dev</code>) dan pastikan <code>docs/config.js</code> terisi lalu sudah di-push ke GitHub.</li>' +
 '</ul></div>',
 showCancelButton: true,
 confirmButtonText: 'Ubah URL Backend',
