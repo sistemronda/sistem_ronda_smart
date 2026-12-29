@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261228231609"></script>
-  <script src="./gas-shim.js?v=20261228231609"></script>
+  <script src="./config.js?v=20261229223503"></script>
+  <script src="./gas-shim.js?v=20261229223503"></script>
 <title>Sistem Ronda SMART - Desa Situraja Utara</title>
 <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
 <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -1541,11 +1541,14 @@ body.print-surat-resmi-mode #printArea #printAreaPaper,
 body:not(.print-f101-mode):not(.print-biodata-mode):not(.print-draft-kk-mode):not(.print-f102-mode):not(.print-f103-mode):not(.print-f201-mode):not(.print-f201-kematian-mode):not(.print-stat-mode):not(.print-bulanan-mode):not(.print-perkembangan-mode):not(.print-buku-hukum-mode):not(.print-buku-umum-mode):not(.print-sipades-mode):not(.print-pbb-mode):not(.print-sitasya-mode):not(.print-lembaga-mode):not(.print-dok-f4-mode):not(.print-spj-apbdes-f4-mode):not(.print-realisasi-pb-mode):not(.print-nikah-mode):not(.print-keuangan-mode):not(.print-asiwung-mode):not(.print-absensi-mode):not(.print-warkah-mode):not(.print-surat-keluar-mode):not(.print-pasar-mode):not(.print-rapbdes-mode):not(.print-banner-mode):not(.print-kesejahteraan-mode):not(.print-riwayat-pisah-mode):not(.print-buku-bpd-mode) #printArea #printAreaPaper { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; box-sizing: border-box !important; }
 #printArea .print-content-body p:last-child { page-break-after: avoid !important; break-after: avoid !important; }
 #printArea #area_ttd_standar, #printArea #area_ttd_skkb { page-break-inside: avoid !important; break-inside: avoid !important; }
-/* Print Formulir F-1.01 Biodata Penduduk WNI / KK (1 Halaman A4 Landscape) */
+/* Print Formulir F-1.01 Biodata Penduduk WNI / KK (A4 Landscape) */
 body.print-f101-mode > :not(#printAreaF101) { display: none !important; }
 body.print-f101-mode #printAreaF101,
 body.print-f101-mode #printAreaF101 * { visibility: visible !important; font-family: Arial, Helvetica, sans-serif !important; }
 #printAreaF101, #printAreaF101 * { font-family: Arial, Helvetica, sans-serif !important; }
+#printAreaF101 > div { font-size: 11pt !important; }
+#printAreaF101 table, #printAreaF101 th, #printAreaF101 td { font-size: 11pt; overflow-wrap: break-word; word-wrap: break-word; }
+#printAreaF101 #f101_nkk, #printAreaF101 #f101_nama_kepala { font-size: 13pt !important; }
 body.print-f101-mode #printAreaF101 {
 position: static !important;
 left: 0 !important;
@@ -21380,7 +21383,7 @@ Memilih KK otomatis mengisi <b>No. KK, Nama Kepala Keluarga, Alamat, Dusun, RT/R
 </div>
 <div class="col-md-3">
 <label class="small fw-bold text-dark">Akta Perkawinan/Buku Nikah</label>
-<select id="p_aktaKawin" class="form-select form-select-sm">
+<select id="p_aktaKawin" class="form-select form-select-sm" onchange="cekKebutuhanAktaKawinCerai_()">
 <option value="0">0 - -</option>
 <option value="1" selected>1 - Tidak Ada</option>
 <option value="2">2 - Ada</option>
@@ -21396,7 +21399,7 @@ Memilih KK otomatis mengisi <b>No. KK, Nama Kepala Keluarga, Alamat, Dusun, RT/R
 </div>
 <div class="col-md-3">
 <label class="small fw-bold text-dark">Akta Perceraian/Surat Cerai</label>
-<select id="p_aktaCerai" class="form-select form-select-sm">
+<select id="p_aktaCerai" class="form-select form-select-sm" onchange="cekKebutuhanAktaKawinCerai_()">
 <option value="0">0 - -</option>
 <option value="1" selected>1 - Tidak Ada</option>
 <option value="2">2 - Ada</option>
@@ -21700,8 +21703,8 @@ Memilih KK otomatis mengisi <b>No. KK, Nama Kepala Keluarga, Alamat, Dusun, RT/R
 <input type="text" id="p_petugasReg" class="form-control form-control-sm" placeholder="Petugas Registrasi">
 </div>
 <div class="col-md-3">
-<label class="small fw-bold text-dark">NIP Petugas Registrasi</label>
-<input type="text" id="p_nipPetugasReg" class="form-control form-control-sm font-monospace" placeholder="NIP Petugas">
+<label class="small fw-bold text-dark">NIPD</label>
+<input type="text" id="p_nipPetugasReg" class="form-control form-control-sm font-monospace" placeholder="NIPD">
 </div>
 <div class="col-md-6">
 <label class="small fw-bold text-dark">PFLAG (Status Data)</label>
@@ -21720,7 +21723,8 @@ Memilih KK otomatis mengisi <b>No. KK, Nama Kepala Keluarga, Alamat, Dusun, RT/R
 <option value="XP">11 - HAPUS PINDAH (XP)</option>
 <option value="XT">12 - HAPUS TIDAK DIKENAL (XT)</option>
 </select>
-<div class="form-text text-muted" style="font-size:11px;">Memilih <b>10 - HAPUS MENINGGAL (XM)</b> akan otomatis membuka form input kematian (F.2-01).</div>
+<div class="form-text text-muted" style="font-size:11px;">Memilih kode <b>P</b> (Pisah KK), <b>XD</b> (Hapus Ganda), <b>XM</b> (Meninggal F.2-01), <b>XP</b> (Pindah), atau <b>XT</b> (Hapus Tidak Dikenal) akan otomatis masuk ke form terkait.</div>
+<div id="p_pflag_aksi_cepat" class="mt-1" style="display:none;"></div>
 </div>
 <div class="col-md-6">
 <label class="small fw-bold text-dark">Akseptor KB</label>
@@ -27749,55 +27753,55 @@ MENGETAHUI / MENGESAHKAN :
 <!-- TEMPLATE CETAK FORMULIR F-1.01 DITJENDUKCAPIL (BIODATA WNI / KK)     -->
 <!-- ===================================================================== -->
 <div id="printAreaF101">
-<div style="padding: 4px 6px; font-family: Arial, Helvetica, sans-serif; font-size: 6.4pt; color: #000; background: white; width: 100%; max-width: 1040px; margin: 0 auto; line-height: 1.1; position: relative; box-sizing: border-box;">
+<div style="padding: 4px 6px; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #000; background: white; width: 100%; max-width: 1040px; margin: 0 auto; line-height: 1.15; position: relative; box-sizing: border-box;">
 <!-- TOP BAR -->
-<div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 6.5pt; margin-bottom: 1.5px;">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 11pt; margin-bottom: 2px;">
 <span id="f101_print_datetime">10/12/2025, 09:59</span>
-<span id="f101_header_code" style="font-family: Arial, Helvetica, sans-serif; font-size: 7.4pt; font-weight: bold;">F1-01 KK-3211062203063258-UTAM RUSENDI</span>
-<div style="border: 1.5px solid #000; padding: 1px 10px; font-weight: bold; font-size: 8pt;">F-1.01</div>
+<span id="f101_header_code" style="font-family: Arial, Helvetica, sans-serif; font-size: 11pt; font-weight: bold;">F1-01 KK-3211062203063258-UTAM RUSENDI</span>
+<div style="border: 1.5px solid #000; padding: 1px 10px; font-weight: bold; font-size: 11pt;">F-1.01</div>
 </div>
 <!-- HEADER RESMI SUMEDANG -->
-<div style="text-align: center; font-size: 7.4pt; font-weight: bold; line-height: 1.12; margin-bottom: 2px;">
+<div style="text-align: center; font-size: 11pt; font-weight: bold; line-height: 1.15; margin-bottom: 3px;">
 PEMERINTAH DAERAH KABUPATEN SUMEDANG<br>
 DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL<br>
 FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </div>
 <!-- SUB-HEADER KOTAK INFORMASI KK & KODE WILAYAH -->
-<div style="border: 1px solid #000; padding: 3px 5px; margin-bottom: 2px; font-size: 6.3pt;">
+<div style="border: 1px solid #000; padding: 4px 6px; margin-bottom: 3px; font-size: 11pt;">
 <table style="width: 100%; border-collapse: collapse;">
 <tr>
 <td style="width: 63%; vertical-align: top; padding-right: 5px;">
-<table style="width: 100%; border-collapse: collapse; font-size: 6.3pt;">
+<table style="width: 100%; border-collapse: collapse; font-size: 11pt;">
 <tr>
-<td style="width: 24%; font-weight: bold; padding: 1px 0; vertical-align: middle;">Nomor KK</td>
+<td style="width: 28%; font-weight: bold; padding: 1px 0; vertical-align: middle; white-space: nowrap;">Nomor KK</td>
 <td style="width: 2%; vertical-align: middle;">:</td>
-<td style="width: 74%;"><div style="border: 1px solid #000; padding: 1px 5px; font-family: Arial, Helvetica, sans-serif; font-size: 16pt; line-height: 1.1; font-weight: bold;" id="f101_nkk">-</div></td>
+<td style="width: 70%;"><div style="border: 1px solid #000; padding: 1px 5px; font-family: Arial, Helvetica, sans-serif; font-size: 13pt; line-height: 1.15; font-weight: bold;" id="f101_nkk">-</div></td>
 </tr>
 <tr>
-<td style="font-weight: bold; padding: 1px 0; vertical-align: middle;">Nama Kepala Keluarga</td>
+<td style="font-weight: bold; padding: 1px 0; vertical-align: middle; white-space: nowrap;">Nama Kepala Keluarga</td>
 <td style="vertical-align: middle;">:</td>
-<td style="padding-top: 1px;"><div style="border: 1px solid #000; padding: 1px 5px; font-family: Arial, Helvetica, sans-serif; font-size: 16pt; line-height: 1.1; font-weight: bold; text-transform: uppercase;" id="f101_nama_kepala">-</div></td>
+<td style="padding-top: 2px;"><div style="border: 1px solid #000; padding: 1px 5px; font-family: Arial, Helvetica, sans-serif; font-size: 13pt; line-height: 1.15; font-weight: bold; text-transform: uppercase;" id="f101_nama_kepala">-</div></td>
 </tr>
 <tr>
 <td style="font-weight: bold; padding: 1px 0;">Alamat</td>
 <td>:</td>
-<td style="padding-top: 1px;"><div style="border: 1px solid #000; padding: 0.5px 4px; text-transform: uppercase;" id="f101_alamat">-</div></td>
+<td style="padding-top: 2px;"><div style="border: 1px solid #000; padding: 1px 4px; text-transform: uppercase;" id="f101_alamat">-</div></td>
 </tr>
 <tr>
-<td colspan="3" style="padding-top: 1.5px;">
-<table style="width: 100%; border-collapse: collapse; font-size: 6.3pt;">
+<td colspan="3" style="padding-top: 2px;">
+<table style="width: 100%; border-collapse: collapse; font-size: 11pt;">
 <tr>
-<td style="width: 12%; font-weight: bold;">Kode Pos</td>
+<td style="width: 14%; font-weight: bold; white-space: nowrap;">Kode Pos</td>
 <td style="width: 2%;">:</td>
-<td style="width: 12%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center;" id="f101_kodepos">45371</div></td>
-<td style="width: 7%; text-align: right; padding-right: 3px; font-weight: bold;">RT :</td>
-<td style="width: 6%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center;" id="f101_rt">001</div></td>
-<td style="width: 7%; text-align: right; padding-right: 3px; font-weight: bold;">RW :</td>
-<td style="width: 6%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center;" id="f101_rw">002</div></td>
-<td style="width: 30%; text-align: right; padding-right: 3px; font-size: 6pt;">Jumlah Anggota Keluarga :</td>
-<td style="width: 6%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center; font-weight: bold;" id="f101_jml_anggota">1</div></td>
-<td style="width: 6%; text-align: right; padding-right: 2px; font-size: 6pt;">Flag :</td>
-<td style="width: 6%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center;"></div></td>
+<td style="width: 11%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center;" id="f101_kodepos">45371</div></td>
+<td style="width: 7%; text-align: right; padding-right: 3px; font-weight: bold; white-space: nowrap;">RT :</td>
+<td style="width: 7%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center;" id="f101_rt">001</div></td>
+<td style="width: 7%; text-align: right; padding-right: 3px; font-weight: bold; white-space: nowrap;">RW :</td>
+<td style="width: 7%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center;" id="f101_rw">002</div></td>
+<td style="width: 28%; text-align: right; padding-right: 3px; font-size: 11pt;">Jumlah Anggota Keluarga :</td>
+<td style="width: 5%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center; font-weight: bold;" id="f101_jml_anggota">1</div></td>
+<td style="width: 7%; text-align: right; padding-right: 2px; font-size: 11pt; white-space: nowrap;">Flag :</td>
+<td style="width: 5%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center;"></div></td>
 </tr>
 </table>
 </td>
@@ -27805,26 +27809,26 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </table>
 </td>
 <td style="width: 37%; vertical-align: top;">
-<table style="width: 100%; border-collapse: collapse; font-size: 6.1pt; border: 1px solid #000;">
+<table style="width: 100%; border-collapse: collapse; font-size: 11pt; border: 1px solid #000;">
 <tr>
-<td style="border: 1px solid #000; padding: 0.5px 4px; width: 29%;">Provinsi</td>
-<td style="border: 1px solid #000; padding: 0.5px 4px; width: 15%; text-align: center;">32</td>
-<td style="border: 1px solid #000; padding: 0.5px 4px; font-weight: bold;">JAWA BARAT</td>
+<td style="border: 1px solid #000; padding: 1px 4px; width: 29%;">Provinsi</td>
+<td style="border: 1px solid #000; padding: 1px 4px; width: 15%; text-align: center;">32</td>
+<td style="border: 1px solid #000; padding: 1px 4px; font-weight: bold;">JAWA BARAT</td>
 </tr>
 <tr>
-<td style="border: 1px solid #000; padding: 0.5px 4px;">Kabupaten</td>
-<td style="border: 1px solid #000; padding: 0.5px 4px; text-align: center;">11</td>
-<td style="border: 1px solid #000; padding: 0.5px 4px; font-weight: bold;">SUMEDANG</td>
+<td style="border: 1px solid #000; padding: 1px 4px;">Kabupaten</td>
+<td style="border: 1px solid #000; padding: 1px 4px; text-align: center;">11</td>
+<td style="border: 1px solid #000; padding: 1px 4px; font-weight: bold;">SUMEDANG</td>
 </tr>
 <tr>
-<td style="border: 1px solid #000; padding: 0.5px 4px;">Kecamatan</td>
-<td style="border: 1px solid #000; padding: 0.5px 4px; text-align: center;">06</td>
-<td style="border: 1px solid #000; padding: 0.5px 4px; font-weight: bold;">SITURAJA</td>
+<td style="border: 1px solid #000; padding: 1px 4px;">Kecamatan</td>
+<td style="border: 1px solid #000; padding: 1px 4px; text-align: center;">06</td>
+<td style="border: 1px solid #000; padding: 1px 4px; font-weight: bold;">SITURAJA</td>
 </tr>
 <tr>
-<td style="border: 1px solid #000; padding: 0.5px 4px;">Kelurahan</td>
-<td style="border: 1px solid #000; padding: 0.5px 4px; text-align: center;" id="f101_kw_desa_kode">2001</td>
-<td style="border: 1px solid #000; padding: 0.5px 4px; font-weight: bold;" id="f101_kw_desa_nama" data-desa-sync="desa-plain">DESA</td>
+<td style="border: 1px solid #000; padding: 1px 4px;">Kelurahan</td>
+<td style="border: 1px solid #000; padding: 1px 4px; text-align: center;" id="f101_kw_desa_kode">2001</td>
+<td style="border: 1px solid #000; padding: 1px 4px; font-weight: bold;" id="f101_kw_desa_nama" data-desa-sync="desa-plain">DESA</td>
 </tr>
 </table>
 </td>
@@ -27832,9 +27836,9 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </table>
 </div>
 <!-- LABEL DATA KELUARGA -->
-<div style="font-size: 6.5pt; font-weight: bold; font-style: italic; margin-bottom: 1.5px;">DATA KELUARGA</div>
+<div style="font-size: 11pt; font-weight: bold; font-style: italic; margin-bottom: 2px;">DATA KELUARGA</div>
 <!-- TABEL 1: IDENTITAS & DOKUMEN PERJALANAN (10 BARIS) -->
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 5.5pt; border: 1px solid #000; margin-bottom: 2px; text-align: center;">
+<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11pt; border: 1px solid #000; margin-bottom: 3px; text-align: center;">
 <thead>
 <tr style="background: #f7f7f7;">
 <th style="border: 1px solid #000; width: 2.5%; padding: 1px;">No</th>
@@ -27847,7 +27851,7 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 <th style="border: 1px solid #000; width: 9%; padding: 1px;">No Paspor</th>
 <th style="border: 1px solid #000; width: 8.5%; padding: 1px;">Tgl Akh Paspor</th>
 </tr>
-<tr style="background: #efefef; font-size: 5.2pt; color: #333;">
+<tr style="background: #efefef; font-size: 11pt; color: #333;">
 <td style="border: 1px solid #000; padding: 0.5px;">1</td>
 <td style="border: 1px solid #000; padding: 0.5px;"></td>
 <td style="border: 1px solid #000; padding: 0.5px;">2</td>
@@ -27864,14 +27868,14 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </tbody>
 </table>
 <!-- TABEL 2: KELAHIRAN, GOL DARAH, AGAMA & PERKAWINAN (10 BARIS) -->
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 5.5pt; border: 1px solid #000; margin-bottom: 2px; text-align: center;">
+<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11pt; border: 1px solid #000; margin-bottom: 3px; text-align: center;">
 <thead>
 <tr style="background: #f7f7f7;">
 <th style="border: 1px solid #000; width: 2.5%; padding: 1px;">No</th>
 <th style="border: 1px solid #000; width: 6%; padding: 1px;">Jenis Kelamin</th>
 <th style="border: 1px solid #000; width: 8.5%; padding: 1px;">Tempat Lahir</th>
-<th style="border: 1px solid #000; width: 7.5%; padding: 1px;">Tanggal Lahir<br><span style="font-size: 4.8pt; font-weight: normal;">(tgl-bln-thn)</span></th>
-<th style="border: 1px solid #000; width: 3.5%; padding: 1px;">Jam<br><span style="font-size: 4.8pt; font-weight: normal;">(jj:mm)</span></th>
+<th style="border: 1px solid #000; width: 7.5%; padding: 1px;">Tanggal Lahir<br><span style="font-size: 11pt; font-weight: normal;">(tgl-bln-thn)</span></th>
+<th style="border: 1px solid #000; width: 3.5%; padding: 1px;">Jam<br><span style="font-size: 11pt; font-weight: normal;">(jj:mm)</span></th>
 <th style="border: 1px solid #000; width: 3.5%; padding: 1px;">Akta Lhr</th>
 <th style="border: 1px solid #000; width: 10.5%; padding: 1px;">Nomor Akta Kelahiran</th>
 <th style="border: 1px solid #000; width: 4%; padding: 1px;">Gol Darah</th>
@@ -27885,7 +27889,7 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 <th style="border: 1px solid #000; width: 10.5%; padding: 1px;">Nomor Akta Cerai</th>
 <th style="border: 1px solid #000; width: 6%; padding: 1px;">Tgl Cerai</th>
 </tr>
-<tr style="background: #efefef; font-size: 5.2pt; color: #333;">
+<tr style="background: #efefef; font-size: 11pt; color: #333;">
 <td style="border: 1px solid #000; padding: 0.5px;">1</td>
 <td style="border: 1px solid #000; padding: 0.5px;">8</td>
 <td style="border: 1px solid #000; padding: 0.5px;">9</td>
@@ -27910,7 +27914,7 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </tbody>
 </table>
 <!-- TABEL 3: HUBUNGAN KELUARGA, PENDIDIKAN, PEKERJAAN & ORANG TUA (10 BARIS) -->
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 5.5pt; border: 1px solid #000; margin-bottom: 2px; text-align: center;">
+<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11pt; border: 1px solid #000; margin-bottom: 3px; text-align: center;">
 <thead>
 <tr style="background: #f7f7f7;">
 <th style="border: 1px solid #000; width: 2.5%; padding: 1px;">No</th>
@@ -27924,7 +27928,7 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 <th style="border: 1px solid #000; width: 12%; padding: 1px;">NIK Ayah</th>
 <th style="border: 1px solid #000; width: 12%; padding: 1px;">Nama Lengkap Ayah</th>
 </tr>
-<tr style="background: #efefef; font-size: 5.2pt; color: #333;">
+<tr style="background: #efefef; font-size: 11pt; color: #333;">
 <td style="border: 1px solid #000; padding: 0.5px;">1</td>
 <td style="border: 1px solid #000; padding: 0.5px;">24</td>
 <td style="border: 1px solid #000; padding: 0.5px;">25</td>
@@ -27942,7 +27946,7 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </tbody>
 </table>
 <!-- FOOTER: KETUA RT/RW, BARCODE SISTEM RONDA, PEMOHON & SADARAJAT -->
-<table style="width: 100%; border-collapse: collapse; font-size: 6.4pt; margin-top: 2px;">
+<table style="width: 100%; border-collapse: collapse; font-size: 11pt; margin-top: 3px;">
 <tr>
 <td style="width: 37%; vertical-align: top;">
 <div style="margin-bottom: 1.5px;">Nama Ketua RT <span id="f101_footer_rt">001</span> : <span id="f101_footer_nama_rt" style="font-weight: bold; text-transform: uppercase;">.................................................</span></div>
@@ -27954,7 +27958,7 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 <!-- BARCODE / QR CODE DENGAN LINK / TULISAN SISTEM RONDA -->
 <div style="display: inline-block; padding: 1px; text-align: center;">
 <img id="f101_qrcode_img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkAQMAAABKLAcXAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAyUlEQVQ4jaXTuw3EIAwG4B+loGSDsElYiyISSClurcsmzgYpqfDhnKK7dIlxgz4KS34Bl0jMnA2X0F56oAjYhfc4AUOHAlvJOXle+rRURI3y2C2piFz+q08h6e6y7fHX63s6YryMVKGW0zK510pl1gvwZaiuBJKK7iutZKWi1omkFwK3vI7f3rJeqUIeme0jSchQDdkMtb6zZfmf9ZLNavsJQ+ee3ZRch2TxR5YekePqpaI+te6i4JHkqjaWLOdtKnTemKECqHWJD3BLNYrZ5vzGAAAAAElFTkSuQmCC" alt="SISTEM RONDA" style="width: 46px; height: 46px; display: block; margin: 0 auto;" />
-<div id="f101_qrcode_app_label" style="font-size: 5.6pt; font-family: Arial, Helvetica, sans-serif; font-weight: bold; margin-top: 1px; letter-spacing: 0.4px;">SISTEM RONDA</div>
+<div id="f101_qrcode_app_label" style="font-size: 11pt; font-family: Arial, Helvetica, sans-serif; font-weight: bold; margin-top: 1px; letter-spacing: 0.4px;">SISTEM RONDA</div>
 </div>
 </td>
 <td style="width: 37%; text-align: center; vertical-align: top;">
@@ -27966,7 +27970,7 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </tr>
 </table>
 <!-- SADARAJAT FOOTER LINE -->
-<div style="display: flex; justify-content: space-between; font-size: 5.8pt; color: #555; margin-top: 2px; border-top: 0.5px solid #bbb; padding-top: 1px;">
+<div style="display: flex; justify-content: space-between; font-size: 11pt; color: #555; margin-top: 2px; border-top: 0.5px solid #bbb; padding-top: 1px;">
 <span id="f101_footer_url">10.32.11.242/sadarajat/cetak_php/kk_cetak.php?NO_KK=3211062203063258&NO_KEL=2001&NO_KEC=06</span>
 <span>1/1</span>
 </div>
@@ -48097,7 +48101,14 @@ const out = PFLAG_LABEL_MAP_KEP_[k] || (k + ' - Lainnya');
 return uppercaseMode ? out.toUpperCase() : out;
 }
 window.getLabelPflagDariKode_ = getLabelPflagDariKode_;
-function renderBadgePflagKep_(rawVal) {
+const PFLAG_AKSI_META_KEP_ = {
+P: { title: 'Klik kode P untuk masuk ke Pisah Kartu Keluarga', btnText: 'Masuk ke Pisah Kartu Keluarga (P)', btnCls: 'btn-outline-primary', toast: 'Flag P (Pisah KK) dipilih: silakan lengkapi data Pisah Kartu Keluarga' },
+XD: { title: 'Klik kode XD untuk masuk ke Hapus karena Ganda', btnText: 'Masuk ke Hapus karena Ganda (XD)', btnCls: 'btn-outline-danger', toast: 'Flag XD (Hapus Dobel) dipilih: silakan lengkapi NIK pembanding pada Form Hapus Penduduk' },
+XM: { title: 'Klik kode XM untuk masuk ke Form Kematian (F.2-01)', btnText: 'Masuk ke Form Kematian F.2-01 (XM)', btnCls: 'btn-outline-danger', toast: 'Flag XM (Meninggal) dipilih: silakan lengkapi input kematian F.2-01' },
+XP: { title: 'Klik kode XP untuk masuk ke Mutasi Pindah (F-1.03)', btnText: 'Masuk ke Mutasi Pindah (XP)', btnCls: 'btn-outline-warning text-dark', toast: 'Flag XP (Hapus Pindah) dipilih: silakan lengkapi Form Mutasi Pindah (F-1.03)' },
+XT: { title: 'Klik kode XT untuk masuk ke Hapus Tidak Dikenal', btnText: 'Masuk ke Hapus Tidak Dikenal (XT)', btnCls: 'btn-outline-danger', toast: 'Flag XT (Hapus Tidak Dikenal) dipilih: alasan Tidak Dikenal otomatis dipilih' }
+};
+function renderBadgePflagKep_(rawVal, rowOpt, masterIdxOpt) {
 const code = normalisasiKodePflag_(rawVal);
 const lbl = getLabelPflagDariKode_(code, false);
 let cls = 'bg-light text-dark border';
@@ -48105,9 +48116,27 @@ if (code === 'O') cls = 'bg-success-subtle text-success border border-success';
 else if (code === 'E' || code === 'P') cls = 'bg-primary-subtle text-primary border border-primary-subtle';
 else if (/^T[DLST]$/.test(code)) cls = 'bg-info-subtle text-dark border border-info-subtle';
 else if (/^X/.test(code)) cls = 'bg-danger-subtle text-danger border border-danger-subtle';
+const meta = PFLAG_AKSI_META_KEP_[code];
+if (meta && Array.isArray(rowOpt)) {
+const nikArg = escJsKep_(String(rowOpt[0] || '').replace(/^'+/, '').trim());
+const nkkArg = escJsKep_(String(rowOpt[1] || '').replace(/^'+/, '').trim());
+const namaArg = escJsKep_(String(rowOpt[2] || '').trim());
+const idxNum = (typeof masterIdxOpt === 'number' && masterIdxOpt >= 0) ? masterIdxOpt : -1;
+return `<span role="button" tabindex="0" class="badge ${cls}" style="cursor:pointer;" onclick="klikBadgePflagPenduduk_('${escJsKep_(code)}', '${nikArg}', '${nkkArg}', '${namaArg}', ${idxNum})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" title="${escHtmlKep_(meta.title)}">PFLAG: ${escHtmlKep_(lbl)}</span>`;
+}
 return `<span class="badge ${cls}">PFLAG: ${escHtmlKep_(lbl)}</span>`;
 }
 window.renderBadgePflagKep_ = renderBadgePflagKep_;
+function klikBadgePflagPenduduk_(codeRaw, nik, nkk, nama, masterIdx) {
+jalankanAksiKodePflagPenduduk_(codeRaw, {
+fromTable: true,
+nik: nik,
+nkk: nkk,
+nama: nama,
+masterIdx: masterIdx
+});
+}
+window.klikBadgePflagPenduduk_ = klikBadgePflagPenduduk_;
 function parseTglSortKeyKep_(tglStr) {
 const s = String(tglStr || '').trim();
 if (!s) return 99999999;
@@ -48884,7 +48913,7 @@ return `
               <td>
                 <span class="fw-bold text-uppercase text-dark">${escHtmlKep_((m[52] ? m[52] + ' ' : '') + (m[2] || '') + (m[61] ? ', ' + m[61] : ''))}</span> ${jkBadges}
                 ${isMatchedRow ? ' <span class="badge bg-warning text-dark border border-warning-subtle ms-1" style="font-size:10px;">Cocok</span>' : ''}
-                <br><small class="text-muted">${renderBadgePflagKep_(m[3] || 'N')}</small>
+                <br><small class="text-muted">${renderBadgePflagKep_(m[3] || 'N', m, masterIdx)}</small>
               </td>
               <td>
                 <small class="fw-semibold d-block">${escHtmlKep_(m[6] || '-')}</small>
@@ -49482,7 +49511,7 @@ return `
             </td>
             <td>
               <span class="fw-bold text-uppercase text-dark">${escHtmlKep_((r[52] ? r[52] + ' ' : '') + (r[2] || '') + (r[61] ? ', ' + r[61] : ''))}</span> ${jkBadges}
-              <br><small class="text-muted">${renderBadgePflagKep_(r[3] || 'N')}</small>
+              <br><small class="text-muted">${renderBadgePflagKep_(r[3] || 'N', r, masterIdx)}</small>
             </td>
             <td>
               <span class="fw-bold">${escHtmlKep_(r[6] || '-')}</span>
@@ -49692,7 +49721,7 @@ if (b) parts.push(/^(kabupaten|kab\.?|kota)\s+/i.test(b) ? b : ('Kab./Kota ' + b
 if (p) parts.push(/^(provinsi|prov\.?)\s+/i.test(p) ? p : ('Prov. ' + p));
 return parts.join(', ');
 }
-function bukaModalHapusPenduduk(nik, masterIdxOpt) {
+function bukaModalHapusPenduduk(nik, masterIdxOpt, presetAlasanOpt) {
 const cleanNik = String(nik || '').replace(/^'/, '').trim();
 let resident = null;
 let resolvedIdx = (typeof masterIdxOpt === 'number' && masterIdxOpt >= 0) ? masterIdxOpt : -1;
@@ -49761,8 +49790,27 @@ infoEl.innerHTML = `
 if (window.RSMWilayahIndonesia && typeof window.RSMWilayahIndonesia.setValues === 'function') {
 window.RSMWilayahIndonesia.setValues('hp_lain_prov', { prov: 'JAWA BARAT' });
 }
+const presetKey = String(presetAlasanOpt || '').toLowerCase().trim();
+const radioMapHps = {
+tidak_dikenal: 'hp_alasan_tdk',
+ganda: 'hp_alasan_ganda',
+adminduk_lain: 'hp_alasan_lain',
+mati: 'hp_alasan_mati'
+};
+const presetRad = radioMapHps[presetKey] ? document.getElementById(radioMapHps[presetKey]) : null;
+if (presetRad) {
+presetRad.checked = true;
+onChangeAlasanHapusPenduduk();
+} else {
 updatePreviewAlasanHapusPenduduk();
+}
 openModalSafe('modalHapusPenduduk');
+if (presetKey === 'ganda') {
+setTimeout(() => {
+const inpGanda = document.getElementById('hp_nik_ganda');
+if (inpGanda) inpGanda.focus();
+}, 320);
+}
 }
 function onChangeAlasanHapusPenduduk() {
 const sel = document.querySelector('input[name="hp_alasan_radio"]:checked')?.value || '';
@@ -50516,6 +50564,16 @@ ayah = m;
 }
 if (!ibu && (shdk === 'ISTRI' || (shdk.indexOf('ISTRI') !== -1 && shdk.indexOf('MERTUA') === -1))) {
 ibu = m;
+}
+}
+if (!ayah) {
+for (var kA = 0; kA < members.length; kA++) {
+var mA = members[kA];
+var shdkA = String(mA.hubKel || '').toUpperCase();
+if (shdkA.indexOf('KEPALA') !== -1 && !isPerempuan(mA)) {
+ayah = mA;
+break;
+}
 }
 }
 if (!ibu) {
@@ -51308,6 +51366,26 @@ elKet.disabled = !adaKelainan;
 if (!adaKelainan) elKet.value = '';
 }
 }
+function cekKebutuhanAktaKawinCerai_() {
+var pairs = [
+{ selId: 'p_aktaKawin', fields: ['p_noAktaKawin', 'p_tglKawin'] },
+{ selId: 'p_aktaCerai', fields: ['p_noAktaCerai', 'p_tglCerai'] }
+];
+pairs.forEach(function(pair) {
+var selEl = document.getElementById(pair.selId);
+if (!selEl) return;
+var kode = normalisasiKodeAktaKep_(selEl.value, '', '', '1');
+var ada = kode === '2';
+pair.fields.forEach(function(fid) {
+var el = document.getElementById(fid);
+if (!el) return;
+el.disabled = !ada;
+el.classList.toggle('bg-light', !ada);
+if (!ada) el.value = '';
+});
+});
+}
+window.cekKebutuhanAktaKawinCerai_ = cekKebutuhanAktaKawinCerai_;
 window.__KEP_CHUNKS__.b2_done = true;
 //# sourceURL=JsKependudukan_b2.html
 </script>
@@ -51454,7 +51532,11 @@ if (document.getElementById('p_ketuaRw')) document.getElementById('p_ketuaRw').v
 syncKetuaRtRwFormPenduduk_();
 if (document.getElementById('p_petugasReg')) document.getElementById('p_petugasReg').value = getPetugasPencatatAktif();
 if (document.getElementById('p_nipPetugasReg')) document.getElementById('p_nipPetugasReg').value = '-';
-if (document.getElementById('p_pflag')) document.getElementById('p_pflag').value = 'TT';
+if (document.getElementById('p_pflag')) {
+document.getElementById('p_pflag').value = 'TT';
+document.getElementById('p_pflag').dataset.prevPflag = 'TT';
+updateTombolAksiPflagModal_('TT');
+}
 if (document.getElementById('p_kb')) document.getElementById('p_kb').value = '-';
 // Inisialisasi SMS Phone & Email
 if (document.getElementById('p_noHp')) document.getElementById('p_noHp').value = '';
@@ -51467,6 +51549,7 @@ if (document.getElementById('p_createdDate')) document.getElementById('p_created
 if (document.getElementById('p_noKec')) document.getElementById('p_noKec').value = '06';
 if (document.getElementById('p_noKel')) document.getElementById('p_noKel').value = '2001';
 cekKebutuhanKelainanFisik();
+cekKebutuhanAktaKawinCerai_();
 openModalSafe('modalPenduduk');
 }
 function bukaModalEditPenduduk(nik) {
@@ -51673,9 +51756,12 @@ if (document.getElementById('p_ketuaRw')) document.getElementById('p_ketuaRw').v
 syncKetuaRtRwFormPenduduk_();
 if (document.getElementById('p_petugasReg')) document.getElementById('p_petugasReg').value = resident[55] || getPetugasPencatatAktif();
 if (document.getElementById('p_nipPetugasReg')) document.getElementById('p_nipPetugasReg').value = '-';
-setSelectValSIAK('p_pflag', normalisasiKodePflag_(resident[3] || 'N'));
+setSelectValSIAK('p_pflag', 'E');
 const pflagElEdit = document.getElementById('p_pflag');
-if (pflagElEdit) pflagElEdit.dataset.prevPflag = pflagElEdit.value || 'N';
+if (pflagElEdit) {
+pflagElEdit.dataset.prevPflag = pflagElEdit.value || 'E';
+updateTombolAksiPflagModal_(pflagElEdit.value || 'E');
+}
 if (resident[21]) {
 setSelectValSIAK('p_kb', resident[21]);
 }
@@ -51691,6 +51777,10 @@ const noKecNormEdit = (!resident[59] || (String(resident[59]).trim() === '07' &&
 if (document.getElementById('p_noKec')) document.getElementById('p_noKec').value = noKecNormEdit;
 if (document.getElementById('p_noKel')) document.getElementById('p_noKel').value = resident[60] || '2001';
 cekKebutuhanKelainanFisik();
+cekKebutuhanAktaKawinCerai_();
+if (isHubKelAnakKep_(document.getElementById('p_hubKel')?.value || '') && typeof terapkanOrtuDariKkSaatIni_ === 'function') {
+terapkanOrtuDariKkSaatIni_(false, false);
+}
 document.getElementById('modalPendudukTitle').innerHTML = `<i class="fas fa-user-edit me-2"></i>Edit Data Penduduk (SIAK Web) - ${escHtmlKep_(resident[2])}`;
 const btnSubmit = document.querySelector('#formInputPenduduk button[type="submit"]');
 if (btnSubmit) btnSubmit.innerText = 'Perbarui Data Penduduk';
@@ -52369,13 +52459,18 @@ hariEl.value = hitungHariIndoKep_(tglEl ? tglEl.value : '');
 }
 }
 window.syncHariLahirAktaPenduduk_ = syncHariLahirAktaPenduduk_;
+function isHubKelAnakKep_(val) {
+var s = String(val || '').trim().toUpperCase();
+return s === 'ANAK' || /^\d+\s*-\s*ANAK\b/.test(s) || s.indexOf('ANAK') === 0;
+}
 function isiFieldsOrtuPenduduk_(ortuObj, forceOverwrite) {
 if (!ortuObj) return false;
 var filled = false;
 var setTarget = function(id, val) {
 var el = document.getElementById(id);
 if (!el || val === undefined || val === null || String(val).trim() === '' || String(val).trim() === '-') return;
-if (forceOverwrite || !String(el.value || '').trim()) {
+var curVal = String(el.value || '').trim();
+if (forceOverwrite || !curVal || curVal === '-') {
 el.value = String(val).trim();
 filled = true;
 }
@@ -52402,13 +52497,69 @@ if (ortuObj.noSuratNikah) setTarget('p_kl_no_surat_nikah', ortuObj.noSuratNikah)
 if (ortuObj.tglKawin) setTarget('p_kl_tgl_kawin', ortuObj.tglKawin);
 return filled;
 }
+function autoIsiIbuDariKkAyahKep_(nikAyahOrBio, forceOverwrite, showToastIfFound) {
+var curNikIbu = String(document.getElementById('p_nikIbu') ? document.getElementById('p_nikIbu').value : '').trim();
+var curNamaIbu = String(document.getElementById('p_ibu') ? document.getElementById('p_ibu').value : '').trim();
+var ibuKurang = !curNikIbu || curNikIbu === '-' || !curNamaIbu || curNamaIbu === '-';
+if (!forceOverwrite && !ibuKurang) return;
+var prosesBioAyah = function(ayahBio) {
+if (!ayahBio) return;
+isiFieldsOrtuPenduduk_({
+ayah: {
+nik: ayahBio.nik,
+nama: ayahBio.nama,
+ttl: formatTtlIndoKep_(ayahBio),
+pekerjaan: ayahBio.pekerjaan
+}
+}, false);
+var ayahNkk = String(ayahBio.nkk || '').replace(/[^0-9]/g, '').trim();
+if (ayahNkk.length < 16) return;
+var ortuAyahKk = ekstrakOrtuDariKkLokal_(ayahNkk);
+if (ortuAyahKk && ortuAyahKk.ibu) {
+var okLokal = isiFieldsOrtuPenduduk_({ ibu: ortuAyahKk.ibu }, !!forceOverwrite);
+if (okLokal && showToastIfFound && typeof Swal !== 'undefined') {
+Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'NIK & Nama Ibu diisi otomatis dari KK Ayah Kandung!', timer: 1600, showConfirmButton: false });
+}
+return;
+}
+var runner = getKepRunner_();
+if (runner && typeof runner.cariKkDanAnggotaServer === 'function') {
+runner.withSuccessHandler(function(res) {
+var hit = (res && Array.isArray(res.results)) ? res.results[0] : null;
+var okSrv = (hit && hit.ibu) ? isiFieldsOrtuPenduduk_({ ibu: hit.ibu }, !!forceOverwrite) : false;
+if (okSrv && showToastIfFound && typeof Swal !== 'undefined') {
+Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'NIK & Nama Ibu diisi otomatis dari KK Ayah Kandung!', timer: 1600, showConfirmButton: false });
+}
+}).cariKkDanAnggotaServer(ayahNkk);
+}
+};
+if (typeof nikAyahOrBio === 'object' && nikAyahOrBio !== null) {
+prosesBioAyah(nikAyahOrBio);
+return;
+}
+var cleanNikAyah = String(nikAyahOrBio || '').replace(/[^0-9]/g, '').trim();
+if (cleanNikAyah.length < 10) return;
+cariWargaByNikUniversalKep_(cleanNikAyah, prosesBioAyah);
+}
 function terapkanOrtuDariKkSaatIni_(showToastIfFound, forceOverwrite) {
 var nkk = String(document.getElementById('p_nkk') ? document.getElementById('p_nkk').value : '').replace(/[^0-9]/g, '').trim();
-if (nkk.length < 16) return;
+var nikAyahInput = String(document.getElementById('p_nikAyah') ? document.getElementById('p_nikAyah').value : '').replace(/[^0-9]/g, '').trim();
 var kat = document.querySelector('input[name="kat_pendaftaran"]:checked');
 var katVal = kat ? kat.value : 'tidak_terdata';
-var hubVal = String(document.getElementById('p_hubKel') ? document.getElementById('p_hubKel').value : '').toUpperCase();
-if (katVal !== 'kelahiran' && hubVal !== 'ANAK') return;
+var hubVal = document.getElementById('p_hubKel') ? document.getElementById('p_hubKel').value : '';
+if (katVal !== 'kelahiran' && !isHubKelAnakKep_(hubVal)) return;
+var cekLanjutIbuDariAyah = function(sudahToast) {
+var nikAyahCur = String(document.getElementById('p_nikAyah') ? document.getElementById('p_nikAyah').value : '').replace(/[^0-9]/g, '').trim() || nikAyahInput;
+var nikIbuCur = String(document.getElementById('p_nikIbu') ? document.getElementById('p_nikIbu').value : '').trim();
+var namaIbuCur = String(document.getElementById('p_ibu') ? document.getElementById('p_ibu').value : '').trim();
+if (nikAyahCur.length >= 10 && (!nikIbuCur || nikIbuCur === '-' || !namaIbuCur || namaIbuCur === '-' || forceOverwrite === true)) {
+autoIsiIbuDariKkAyahKep_(nikAyahCur, forceOverwrite !== false, !sudahToast && !!showToastIfFound);
+}
+};
+if (nkk.length < 16) {
+cekLanjutIbuDariAyah(false);
+return;
+}
 var ortuLokal = ekstrakOrtuDariKkLokal_(nkk);
 var applied = isiFieldsOrtuPenduduk_(ortuLokal, forceOverwrite !== false);
 if (applied && showToastIfFound && typeof Swal !== 'undefined') {
@@ -52419,14 +52570,19 @@ var runner = getKepRunner_();
 if (runner && typeof runner.cariKkDanAnggotaServer === 'function') {
 runner.withSuccessHandler(function(res) {
 var hit = (res && Array.isArray(res.results)) ? res.results[0] : null;
-if (hit) {
-var okSrv = isiFieldsOrtuPenduduk_(hit, forceOverwrite !== false);
-if (okSrv && showToastIfFound && typeof Swal !== 'undefined') {
+var okSrv = hit ? isiFieldsOrtuPenduduk_(hit, forceOverwrite !== false) : false;
+if (okSrv && !applied && showToastIfFound && typeof Swal !== 'undefined') {
 Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'NIK & Nama Ayah/Ibu diisi otomatis dari KK!', timer: 1600, showConfirmButton: false });
 }
+if (!hit || !hit.ibu) {
+cekLanjutIbuDariAyah(applied || okSrv);
 }
 }).cariKkDanAnggotaServer(nkk);
+return;
 }
+}
+if (!ortuLokal.ibu) {
+cekLanjutIbuDariAyah(applied);
 }
 }
 window.terapkanOrtuDariKkSaatIni_ = terapkanOrtuDariKkSaatIni_;
@@ -52448,10 +52604,10 @@ setF('p_rw', kkObj.rw);
 if (kkObj.kodePos) setF('p_kodePos', kkObj.kodePos);
 if (kkObj.noHp) setF('p_telepon', kkObj.noHp);
 if (typeof syncKetuaRtRwFormPenduduk_ === 'function') syncKetuaRtRwFormPenduduk_();
-var hubVal = String(document.getElementById('p_hubKel') ? document.getElementById('p_hubKel').value : '').toUpperCase();
+var hubVal = document.getElementById('p_hubKel') ? document.getElementById('p_hubKel').value : '';
 var kat = document.querySelector('input[name="kat_pendaftaran"]:checked');
 var katVal = kat ? kat.value : 'tidak_terdata';
-if (hubVal === 'ANAK' || katVal === 'kelahiran') {
+if (isHubKelAnakKep_(hubVal) || katVal === 'kelahiran') {
 isiFieldsOrtuPenduduk_(kkObj, forceOverwrite);
 if (!kkObj.ayah || !kkObj.ibu) {
 terapkanOrtuDariKkSaatIni_(false, forceOverwrite);
@@ -52500,7 +52656,7 @@ if (box) { box.style.display = 'none'; box.innerHTML = ''; }
 }
 window.bersihkanPencarianKkPenduduk_ = bersihkanPencarianKkPenduduk_;
 function onHubKelPendudukChange_(val) {
-if (String(val || '').toUpperCase() === 'ANAK') {
+if (isHubKelAnakKep_(val)) {
 terapkanOrtuDariKkSaatIni_(true, true);
 }
 }
@@ -52528,6 +52684,11 @@ if (bio.pekerjaan) setSelectPekerjaanKepAuto_('p_kl_ibu_pekerjaan', bio.pekerjaa
 setV('p_ayah', (bio.nama || '').toUpperCase());
 setV('p_kl_ayah_ttl', formatTtlIndoKep_(bio));
 if (bio.pekerjaan) setSelectPekerjaanKepAuto_('p_kl_ayah_pekerjaan', bio.pekerjaan);
+var hubCurAyah = document.getElementById('p_hubKel') ? document.getElementById('p_hubKel').value : '';
+var katCurAyah = document.querySelector('input[name="kat_pendaftaran"]:checked');
+if (isHubKelAnakKep_(hubCurAyah) || (katCurAyah && katCurAyah.value === 'kelahiran')) {
+autoIsiIbuDariKkAyahKep_(bio, true, false);
+}
 } else if (role === 'pelapor') {
 setV('p_kl_pelapor_nama', (bio.nama || '').toUpperCase());
 setV('p_kl_pelapor_hp', bio.telepon || bio.nomorHp || '');
@@ -52579,7 +52740,11 @@ btnSubmit.innerText = (kat === 'kelahiran') ? 'Simpan Penduduk & Akta Kelahiran 
 }
 if (kat === 'pindah_datang') {
 const pflag = document.getElementById('p_pflag');
-if (pflag) pflag.value = 'TD';
+if (pflag) {
+pflag.value = 'TD';
+pflag.dataset.prevPflag = 'TD';
+updateTombolAksiPflagModal_('TD');
+}
 const tglDatang = document.getElementById('p_tglDatang');
 if (tglDatang && !tglDatang.value) tglDatang.value = new Date().toISOString().slice(0, 10);
 if (typeof toggleModeHanyaArsipPindahDatang_ === 'function') toggleModeHanyaArsipPindahDatang_();
@@ -52587,7 +52752,11 @@ if (typeof toggleModeHanyaArsipPindahDatang_ === 'function') toggleModeHanyaArsi
 ensureSelectPekerjaanOptionsKep_('p_kl_ibu_pekerjaan');
 ensureSelectPekerjaanOptionsKep_('p_kl_ayah_pekerjaan');
 const pflag = document.getElementById('p_pflag');
-if (pflag) pflag.value = 'TL';
+if (pflag) {
+pflag.value = 'TL';
+pflag.dataset.prevPflag = 'TL';
+updateTombolAksiPflagModal_('TL');
+}
 const tglLahir = document.getElementById('p_tglLahir');
 if (tglLahir && !tglLahir.value) tglLahir.value = new Date().toISOString().slice(0, 10);
 const tmpLahir = document.getElementById('p_tempatLahir');
@@ -52623,55 +52792,131 @@ const pflag = document.getElementById('p_pflag');
 if (pflag) {
 pflag.value = 'N';
 pflag.dataset.prevPflag = 'N';
+updateTombolAksiPflagModal_('N');
 }
 }
 }
-function onChangePflagPenduduk_(rawVal) {
-const code = normalisasiKodePflag_(rawVal);
-const sel = document.getElementById('p_pflag');
-if (code !== 'XM') {
-if (sel) sel.dataset.prevPflag = sel.value || code || 'N';
-return;
-}
-const nik = (document.getElementById('p_nik')?.value || '').replace(/[^0-9]/g, '').trim();
-const nama = (document.getElementById('p_nama')?.value || '').trim();
-if (!nik && !nama) {
-if (typeof Swal !== 'undefined') {
+function tampilkanToastPflagKep_(msg, icon) {
+if (typeof Swal !== 'undefined' && msg) {
 Swal.fire({
 toast: true,
 position: 'top-end',
-icon: 'info',
-title: 'Isi NIK/Nama dulu, lalu simpan atau pilih XM untuk membuka Form Kematian',
-timer: 2600,
-showConfirmButton: false
-});
-}
-return;
-}
-const nkk = (document.getElementById('p_nkk')?.value || '').replace(/[^0-9]/g, '').trim();
-const shdk = (document.getElementById('p_hubKel')?.value || '').trim();
-const extra = {
-nkk: nkk,
-shdk: shdk,
-namaAyah: (document.getElementById('p_ayah')?.value || '').trim(),
-namaIbu: (document.getElementById('p_ibu')?.value || '').trim(),
-nikAyah: (document.getElementById('p_nikAyah')?.value || '').replace(/[^0-9]/g, '').trim(),
-nikIbu: (document.getElementById('p_nikIbu')?.value || '').replace(/[^0-9]/g, '').trim()
-};
-closeModalSafe('modalPenduduk');
-setTimeout(() => {
-bukaModalMeninggalWarga(nik, nama, extra);
-if (typeof Swal !== 'undefined') {
-Swal.fire({
-toast: true,
-position: 'top-end',
-icon: 'info',
-title: 'Flag XM (Meninggal) dipilih: silakan lengkapi input kematian F.2-01',
+icon: icon || 'info',
+title: msg,
 timer: 2800,
 showConfirmButton: false
 });
 }
-}, 220);
+}
+function updateTombolAksiPflagModal_(rawVal) {
+const box = document.getElementById('p_pflag_aksi_cepat');
+if (!box) return;
+const code = normalisasiKodePflag_(rawVal);
+const meta = PFLAG_AKSI_META_KEP_[code];
+if (!meta) {
+box.style.display = 'none';
+box.innerHTML = '';
+return;
+}
+box.style.display = 'block';
+box.innerHTML = `<button type="button" class="btn btn-xs ${meta.btnCls} fw-bold rounded-pill px-3 py-1" onclick="onChangePflagPenduduk_(document.getElementById('p_pflag').value, true)"><i class="fas fa-arrow-right me-1"></i>${escHtmlKep_(meta.btnText)}</button>`;
+}
+function jalankanAksiKodePflagPenduduk_(rawVal, ctxOpt) {
+const code = normalisasiKodePflag_(rawVal);
+const meta = PFLAG_AKSI_META_KEP_[code];
+if (!meta) return false;
+const ctx = ctxOpt || {};
+const fromTable = !!ctx.fromTable;
+const isEdit = !fromTable && (document.getElementById('p_is_edit')?.value === '1');
+const oldNikRaw = String(document.getElementById('p_old_nik')?.value || '').replace(/^'+/, '').trim();
+const inpNikRaw = fromTable
+? String(ctx.nik || '').replace(/^'+/, '').trim()
+: String(document.getElementById('p_nik')?.value || '').replace(/^'+/, '').trim();
+const nikLookup = fromTable ? inpNikRaw : (oldNikRaw || inpNikRaw);
+let resolvedIdx = (typeof ctx.masterIdx === 'number' && ctx.masterIdx >= 0) ? ctx.masterIdx : -1;
+let resident = null;
+if (resolvedIdx >= 0 && Array.isArray(dataPendudukMasterAll) && dataPendudukMasterAll[resolvedIdx]) {
+const cand = dataPendudukMasterAll[resolvedIdx];
+const candNik = String(cand[0] || '').replace(/^'+/, '').trim();
+if (!nikLookup || candNik === nikLookup) resident = cand;
+}
+if (!resident && nikLookup && Array.isArray(dataPendudukMasterAll)) {
+resolvedIdx = dataPendudukMasterAll.findIndex(r => String(r[0] || '').replace(/^'+/, '').trim() === nikLookup);
+if (resolvedIdx >= 0) resident = dataPendudukMasterAll[resolvedIdx];
+}
+if (!resident && nikLookup && Array.isArray(dataPendudukList)) {
+resident = dataPendudukList.find(r => String(r[0] || '').replace(/^'+/, '').trim() === nikLookup);
+}
+const resNik = String((resident && resident[0]) || inpNikRaw || oldNikRaw || '').replace(/^'+/, '').trim();
+const resNkk = String((fromTable ? ctx.nkk : document.getElementById('p_nkk')?.value) || (resident && resident[1]) || '').replace(/^'+/, '').trim();
+const resNama = String((fromTable ? ctx.nama : document.getElementById('p_nama')?.value) || (resident && resident[2]) || '').trim();
+if (!fromTable) {
+if (!resNik && !resNama) {
+tampilkanToastPflagKep_(`Isi NIK/Nama dulu, lalu pilih ${code} untuk membuka form terkait`);
+return false;
+}
+if (code !== 'XM' && !resident && !isEdit) {
+tampilkanToastPflagKep_(`Simpan data penduduk terlebih dahulu (atau edit warga yang sudah terdaftar) sebelum memproses kode ${code}`);
+return false;
+}
+if ((code === 'XD' || code === 'XT') && !resident) {
+tampilkanToastPflagKep_(`Data penduduk tidak ditemukan di database aktif; simpan atau edit warga terdaftar untuk kode ${code}`);
+return false;
+}
+closeModalSafe('modalPenduduk');
+}
+const jalankanTarget = () => {
+if (code === 'XP') {
+if (typeof bukaModalPindahWarga === 'function') {
+bukaModalPindahWarga(resNik, resNama, resNkk);
+tampilkanToastPflagKep_(meta.toast);
+}
+} else if (code === 'XD') {
+if (typeof bukaModalHapusPenduduk === 'function') {
+bukaModalHapusPenduduk(resNik, resolvedIdx, 'ganda');
+tampilkanToastPflagKep_(meta.toast);
+}
+} else if (code === 'P') {
+if (typeof bukaModalMutasiPisahKK === 'function') {
+bukaModalMutasiPisahKK(resNkk, resNik);
+tampilkanToastPflagKep_(meta.toast);
+}
+} else if (code === 'XT') {
+if (typeof bukaModalHapusPenduduk === 'function') {
+bukaModalHapusPenduduk(resNik, resolvedIdx, 'tidak_dikenal');
+tampilkanToastPflagKep_(meta.toast);
+}
+} else if (code === 'XM') {
+if (typeof bukaModalMeninggalWarga === 'function') {
+const extra = {
+nkk: resNkk,
+shdk: String((resident && resident[17]) || (!fromTable ? document.getElementById('p_hubKel')?.value : '') || '').trim(),
+namaAyah: String((resident && resident[25]) || (!fromTable ? document.getElementById('p_ayah')?.value : '') || '').trim(),
+namaIbu: String((resident && resident[23]) || (!fromTable ? document.getElementById('p_ibu')?.value : '') || '').trim(),
+nikAyah: String((resident && resident[24]) || (!fromTable ? document.getElementById('p_nikAyah')?.value : '') || '').replace(/[^0-9]/g, '').trim(),
+nikIbu: String((resident && resident[22]) || (!fromTable ? document.getElementById('p_nikIbu')?.value : '') || '').replace(/[^0-9]/g, '').trim()
+};
+bukaModalMeninggalWarga(resNik, resNama, extra);
+tampilkanToastPflagKep_(meta.toast);
+}
+}
+};
+if (fromTable) {
+jalankanTarget();
+} else {
+setTimeout(jalankanTarget, 220);
+}
+return true;
+}
+function onChangePflagPenduduk_(rawVal) {
+const code = normalisasiKodePflag_(rawVal);
+const sel = document.getElementById('p_pflag');
+updateTombolAksiPflagModal_(code);
+if (!PFLAG_AKSI_META_KEP_[code]) {
+if (sel) sel.dataset.prevPflag = sel.value || code || 'N';
+return;
+}
+jalankanAksiKodePflagPenduduk_(code, { fromTable: false });
 }
 window.onChangePflagPenduduk_ = onChangePflagPenduduk_;
 function hitungUsiaOtomatis() {
@@ -52851,12 +53096,12 @@ aktaLahir: labelAktaLahirSave,
 noAktaLahir: document.getElementById('p_noAktaLahir')?.value || '',
 kodeAktaKawin: kodeAktaKawinSave,
 aktaKawin: labelAktaKawinSave,
-noAktaKawin: document.getElementById('p_noAktaKawin')?.value || '',
-tglKawin: document.getElementById('p_tglKawin')?.value || '',
+noAktaKawin: kodeAktaKawinSave === '2' ? (document.getElementById('p_noAktaKawin')?.value || '') : '',
+tglKawin: kodeAktaKawinSave === '2' ? (document.getElementById('p_tglKawin')?.value || '') : '',
 kodeAktaCerai: kodeAktaCeraiSave,
 aktaCerai: labelAktaCeraiSave,
-noAktaCerai: document.getElementById('p_noAktaCerai')?.value || '',
-tglCerai: document.getElementById('p_tglCerai')?.value || '',
+noAktaCerai: kodeAktaCeraiSave === '2' ? (document.getElementById('p_noAktaCerai')?.value || '') : '',
+tglCerai: kodeAktaCeraiSave === '2' ? (document.getElementById('p_tglCerai')?.value || '') : '',
 kelainanFisik: kelainanFisikSaveVal,
 ketKelainanFisik: ketKelainanSaveVal,
 arsipSuratPindah: (!isEdit && katDaftar === 'pindah_datang') ? getArsipSuratPindahState_('p_arsip') : null,
@@ -52934,17 +53179,12 @@ eksekusiSimpanPenduduk(data, true, oldNik, newNik);
 });
 return;
 }
-if (data.pflag === 'XM') {
-closeModalSafe('modalPenduduk');
-bukaModalMeninggalWarga(data.nik, data.nama, {
-nkk: data.nkk,
-shdk: data.hubKel,
-namaAyah: data.namaAyah,
-namaIbu: data.namaIbu,
-nikAyah: data.nikAyah,
-nikIbu: data.nikIbu
-});
+const prevPflagSubmit = normalisasiKodePflag_(document.getElementById('p_pflag')?.dataset?.prevPflag || 'N');
+if (data.pflag === 'XM' || data.pflag === 'XP' || data.pflag === 'XD' || data.pflag === 'XT' || (data.pflag === 'P' && (!isEdit || prevPflagSubmit !== 'P'))) {
+if (jalankanAksiKodePflagPenduduk_(data.pflag, { fromTable: false })) {
 return;
+}
+if (data.pflag !== 'P') return;
 }
 eksekusiSimpanPenduduk(data, false, oldNik, newNik);
 }
@@ -53250,16 +53490,18 @@ if (inpRt && !inpRt.value) inpRt.value = foundKk.rt;
 if (inpRw && !inpRw.value) inpRw.value = foundKk.rw;
 if (typeof syncKetuaRtRwFormPenduduk_ === 'function') syncKetuaRtRwFormPenduduk_();
 var ortuMatch = ekstrakOrtuDariKkLokal_(cleanNkk);
-var hubCur = String(document.getElementById('p_hubKel')?.value || '').toUpperCase();
+var hubCur = document.getElementById('p_hubKel')?.value || '';
 var katCur = document.querySelector('input[name="kat_pendaftaran"]:checked')?.value || '';
 var ortuMsg = '';
-if (hubCur === 'ANAK' || katCur === 'kelahiran') {
+if (isHubKelAnakKep_(hubCur) || katCur === 'kelahiran') {
 isiFieldsOrtuPenduduk_(ortuMatch, false);
 var listO = [];
 if (ortuMatch.ayah && ortuMatch.ayah.nama) listO.push('Ayah: ' + escHtmlKep_(ortuMatch.ayah.nama));
 if (ortuMatch.ibu && ortuMatch.ibu.nama) listO.push('Ibu: ' + escHtmlKep_(ortuMatch.ibu.nama));
 if (listO.length > 0) ortuMsg = ' | Auto Orang Tua: ' + listO.join(' & ');
-else if (typeof terapkanOrtuDariKkSaatIni_ === 'function') terapkanOrtuDariKkSaatIni_(false, false);
+if (!ortuMatch.ayah || !ortuMatch.ibu) {
+if (typeof terapkanOrtuDariKkSaatIni_ === 'function') terapkanOrtuDariKkSaatIni_(false, false);
+}
 }
 box.style.display = 'block';
 box.innerHTML = `<div class="alert alert-info py-1 px-2 mt-1 mb-0 small"><i class="fas fa-info-circle me-1"></i> Terhubung dengan KK terdaftar: <b>${escHtmlKep_(foundKk.namaKepala)}</b> (RT ${escHtmlKep_(foundKk.rt)} / RW ${escHtmlKep_(foundKk.rw)})${ortuMsg}</div>`;
@@ -57988,7 +58230,7 @@ nowInp.value = String(res.noKk).trim();
 }
 }
 window.generateNoKkBaruOtomatisUI = generateNoKkBaruOtomatisUI;
-function bukaModalMutasiPisahKK(prefillNkk) {
+function bukaModalMutasiPisahKK(prefillNkk, prefillNikOpt) {
 const f1 = document.getElementById('formNumpangKK');
 const f2 = document.getElementById('formPisahKKBaru');
 if (f1) f1.reset();
@@ -57996,13 +58238,32 @@ if (f2) f2.reset();
 selectedWargaNumpang = null;
 const infoEl = document.getElementById('np_info_warga');
 if (infoEl) infoEl.innerHTML = 'Pilih warga dari hasil pencarian untuk memulai numpang KK.';
-if (prefillNkk) {
+const cleanNkkPrefill = String(prefillNkk || '').replace(/^'+/, '').trim();
+const cleanNikPrefill = String(prefillNikOpt || '').replace(/^'+/, '').trim();
+let resolvedNkk = cleanNkkPrefill;
+if (!resolvedNkk && cleanNikPrefill && Array.isArray(dataPendudukMasterAll)) {
+const rowFound = dataPendudukMasterAll.find(r => r && String(r[0] || '').replace(/^'+/, '').trim() === cleanNikPrefill);
+if (rowFound && rowFound[1]) resolvedNkk = String(rowFound[1]).replace(/^'+/, '').trim();
+}
+if (cleanNikPrefill) {
+const inpNumpangCari = document.getElementById('np_cari_warga');
+if (inpNumpangCari) inpNumpangCari.value = cleanNikPrefill;
+cariWargaNumpang(true);
+}
+if (resolvedNkk) {
 const opBaru = document.getElementById('opsiPisahBaru');
 if (opBaru) opBaru.checked = true;
 toggleTampilanPisahKK('baru');
 const cariKk = document.getElementById('pk_cari_kk_asal');
-if (cariKk) cariKk.value = prefillNkk;
+if (cariKk) cariKk.value = resolvedNkk;
 muatAnggotaKkAsalPisah();
+if (cleanNikPrefill) {
+const hitCb = Array.from(document.querySelectorAll('.check-pisah-nik')).find(cb => String(cb.value || '').trim() === cleanNikPrefill);
+if (hitCb && !hitCb.checked) {
+hitCb.checked = true;
+updateCounterPisahKk();
+}
+}
 } else {
 const opNumpang = document.getElementById('opsiNumpangKK');
 if (opNumpang) opNumpang.checked = true;
@@ -58023,15 +58284,15 @@ pnlBaru.style.display = 'block';
 generateNoKkBaruOtomatisUI(false);
 }
 }
-function cariWargaNumpang() {
+function cariWargaNumpang(silentOpt) {
 const q = (document.getElementById('np_cari_warga')?.value || '').toLowerCase().trim();
 const infoBox = document.getElementById('np_info_warga');
 if (!q) {
-Swal.fire('Perhatian', 'Ketik NIK atau Nama warga terlebih dahulu.', 'warning');
+if (!silentOpt) Swal.fire('Perhatian', 'Ketik NIK atau Nama warga terlebih dahulu.', 'warning');
 return;
 }
 const match = (dataPendudukMasterAll || []).find(r =>
-(r[0] && r[0].toString().toLowerCase() === q) ||
+(r[0] && r[0].toString().replace(/^'+/, '').trim().toLowerCase() === q) ||
 (r[2] && r[2].toString().toLowerCase().includes(q))
 );
 if (!match) {
@@ -58539,10 +58800,17 @@ const noSkp = `SKP-DES-400.12.2.1-062001-${dd}${mm}${yy}-${noUrutPad}`;
 if (document.getElementById('pd_no_skp_preview')) {
 document.getElementById('pd_no_skp_preview').value = noSkp;
 }
-// Ambil data detail pemohon jika ada di memori
+// Ambil data detail pemohon jika ada di memori (utamakan dataPendudukMasterAll agar tidak terpotong filter tabel)
 let resident = null;
-if (dataPendudukList && dataPendudukList.length > 0) {
-resident = dataPendudukList.find(w => w[0] && w[0].toString().trim() === nik.toString().trim());
+const cleanNikArg = String(nik || '').replace(/^'+/, '').trim();
+if (Array.isArray(dataPendudukMasterAll) && dataPendudukMasterAll.length > 0) {
+resident = dataPendudukMasterAll.find(w => w[0] && w[0].toString().replace(/^'+/, '').trim() === cleanNikArg);
+}
+if (!resident && dataPendudukList && dataPendudukList.length > 0) {
+resident = dataPendudukList.find(w => w[0] && w[0].toString().replace(/^'+/, '').trim() === cleanNikArg);
+}
+if (!nkk && resident && resident[1]) {
+document.getElementById('pd_nkk').value = String(resident[1]).replace(/^'+/, '').trim();
 }
 if (resident) {
 if (document.getElementById('pd_tgl_lahir_pemohon')) document.getElementById('pd_tgl_lahir_pemohon').value = resident[7] || '';
@@ -58567,15 +58835,19 @@ openModalSafe('modalMutasiPindah');
 }
 function muatAnggotaKeluarga1KK(nkkTarget, nikPemohon) {
 daftarAnggota1Kk = [];
-const nkkClean = (nkkTarget || document.getElementById('pd_nkk').value || '').toString().trim();
+const nkkClean = (nkkTarget || document.getElementById('pd_nkk').value || '').toString().replace(/^'+/, '').trim();
 const labelKk = document.getElementById('labelKkPengikut');
 if (labelKk) labelKk.innerText = nkkClean || '-';
-if (nkkClean && dataPendudukList && dataPendudukList.length > 0) {
-daftarAnggota1Kk = dataPendudukList.filter(w => w[1] && w[1].toString().trim() === nkkClean);
+const srcList = (Array.isArray(dataPendudukMasterAll) && dataPendudukMasterAll.length > 0 && window.__PDDK_MASTER_SOURCE__ === 'aktif')
+? dataPendudukMasterAll
+: (Array.isArray(dataPendudukList) ? dataPendudukList : []);
+if (nkkClean && srcList.length > 0) {
+daftarAnggota1Kk = srcList.filter(w => w[1] && w[1].toString().replace(/^'+/, '').trim() === nkkClean);
 }
-const pemohonNik = nikPemohon || document.getElementById('pd_nik').value;
+const pemohonNik = String(nikPemohon || document.getElementById('pd_nik').value || '').replace(/^'+/, '').trim();
 if (daftarAnggota1Kk.length === 0 && pemohonNik) {
-const pemohonWarga = (dataPendudukList || []).find(w => w[0] && w[0].toString().trim() === pemohonNik.toString().trim());
+const pemohonWarga = srcList.find(w => w[0] && w[0].toString().replace(/^'+/, '').trim() === pemohonNik)
+|| (dataPendudukList || []).find(w => w[0] && w[0].toString().replace(/^'+/, '').trim() === pemohonNik);
 if (pemohonWarga) daftarAnggota1Kk = [pemohonWarga];
 }
 renderTabelPilihPengikut(pemohonNik);
@@ -59585,7 +59857,7 @@ const noPaspor = mem[51] || '-';
 const tglAkhPaspor = mem[43] || '-';
 // Tabel 1
 html1 += `
-            <tr style="height: 11px; line-height: 1.05;">
+            <tr style="height: 20px; line-height: 1.15;">
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">0</td>
               <td style="border: 1px solid #000; padding: 0.5px 3px; text-align: left; font-weight: bold; text-transform: uppercase;">${namaLengkap}</td>
@@ -59610,7 +59882,7 @@ const tglKawin = formatTanggalId(mem[32] || mem[30]) || '-';
 const noAktaCerai = mem[35] || mem[33] || '-';
 const tglCerai = formatTanggalId(mem[36] || mem[34]) || '-';
 html2 += `
-            <tr style="height: 11px; line-height: 1.05;">
+            <tr style="height: 20px; line-height: 1.15;">
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; text-align: left;">${jk}</td>
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; text-align: left;">${tptLhr}</td>
@@ -59644,7 +59916,7 @@ const namaIbu = (mem[23] || '-').toUpperCase();
 const nikAyah = mem[24] || '-';
 const namaAyah = (mem[25] || '-').toUpperCase();
 html3 += `
-            <tr style="height: 11px; line-height: 1.05;">
+            <tr style="height: 20px; line-height: 1.15;">
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000; padding: 0.5px 2px; text-align: left;">${hubKel}</td>
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${kelFisik}</td>
@@ -59660,7 +59932,7 @@ html3 += `
 } else {
 // Baris kosong bergaris hingga batas 10 baris persis format fisik Ditjendukcapil
 html1 += `
-            <tr style="height: 11px; line-height: 1.05;">
+            <tr style="height: 20px; line-height: 1.15;">
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000;"></td>
               <td style="border: 1px solid #000;"></td>
@@ -59673,7 +59945,7 @@ html1 += `
             </tr>
           `;
 html2 += `
-            <tr style="height: 11px; line-height: 1.05;">
+            <tr style="height: 20px; line-height: 1.15;">
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000;"></td>
               <td style="border: 1px solid #000;"></td>
@@ -59694,7 +59966,7 @@ html2 += `
             </tr>
           `;
 html3 += `
-            <tr style="height: 11px; line-height: 1.05;">
+            <tr style="height: 20px; line-height: 1.15;">
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000;"></td>
               <td style="border: 1px solid #000;"></td>
