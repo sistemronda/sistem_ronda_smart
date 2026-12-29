@@ -9,4 +9,4 @@
  *    Contoh: "https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxxxxx/exec"
  * 3. Commit & push perubahan ini ke GitHub.
  */
-window.GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxuBYxJ-XBYwgjb_4bE3EySiECTjMm2RcZj-VISBIXz_TjtBAVEHf7e5fvscUdulamk/exec";
+window.GAS_WEB_APP_URL = "";

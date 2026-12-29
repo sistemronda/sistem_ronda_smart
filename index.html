@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261230000521"></script>
-  <script src="./gas-shim.js?v=20261230000521"></script>
+  <script src="./config.js?v=20261230004158"></script>
+  <script src="./gas-shim.js?v=20261230004158"></script>
 <title>Sistem Ronda SMART - Desa Situraja Utara</title>
 <link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
 <link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
@@ -1127,7 +1127,7 @@ color: #333333;
 }
 @page print_f101 {
 size: 297mm 210mm;
-margin: 3mm 5mm;
+margin: 4mm 6mm;
 }
 body.print-f101-mode {
 page: print_f101;
@@ -1548,29 +1548,27 @@ body.print-surat-resmi-mode #printArea #printAreaPaper,
 body:not(.print-f101-mode):not(.print-biodata-mode):not(.print-draft-kk-mode):not(.print-kesalahan-data-mode):not(.print-f102-mode):not(.print-f103-mode):not(.print-f201-mode):not(.print-f201-kematian-mode):not(.print-stat-mode):not(.print-bulanan-mode):not(.print-perkembangan-mode):not(.print-buku-hukum-mode):not(.print-buku-umum-mode):not(.print-sipades-mode):not(.print-pbb-mode):not(.print-sitasya-mode):not(.print-lembaga-mode):not(.print-dok-f4-mode):not(.print-spj-apbdes-f4-mode):not(.print-realisasi-pb-mode):not(.print-nikah-mode):not(.print-keuangan-mode):not(.print-asiwung-mode):not(.print-absensi-mode):not(.print-warkah-mode):not(.print-surat-keluar-mode):not(.print-pasar-mode):not(.print-rapbdes-mode):not(.print-banner-mode):not(.print-kesejahteraan-mode):not(.print-riwayat-pisah-mode):not(.print-buku-bpd-mode) #printArea #printAreaPaper { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; box-sizing: border-box !important; }
 #printArea .print-content-body p:last-child { page-break-after: avoid !important; break-after: avoid !important; }
 #printArea #area_ttd_standar, #printArea #area_ttd_skkb { page-break-inside: avoid !important; break-inside: avoid !important; }
-/* Print Formulir F-1.01 Biodata Penduduk WNI / KK (A4 Landscape 1 Halaman Presisi) */
+/* Print Formulir F-1.01 Biodata Penduduk WNI / KK (A4 Landscape Sesuai Format Asli + Font Diperbesar) */
 body.print-f101-mode > :not(#printAreaF101) { display: none !important; }
 body.print-f101-mode #printAreaF101,
 body.print-f101-mode #printAreaF101 * { visibility: visible !important; font-family: Arial, Helvetica, sans-serif !important; }
 #printAreaF101, #printAreaF101 * { font-family: Arial, Helvetica, sans-serif !important; }
-#printAreaF101 > div { font-size: 9pt !important; line-height: 1.08 !important; }
-#printAreaF101 table, #printAreaF101 th, #printAreaF101 td { font-size: 9pt !important; line-height: 1.08; overflow-wrap: break-word; word-wrap: break-word; }
-#printAreaF101 #f101_nkk, #printAreaF101 #f101_nama_kepala { font-size: 12pt !important; line-height: 1.1 !important; }
+#printAreaF101 > div { font-size: 8.5pt; line-height: 1.15; }
+#printAreaF101 table, #printAreaF101 th, #printAreaF101 td { font-size: 8pt; line-height: 1.12; overflow-wrap: break-word; word-wrap: break-word; }
+#printAreaF101 #f101_nkk, #printAreaF101 #f101_nama_kepala { font-size: 12pt !important; line-height: 1.15 !important; font-weight: bold !important; }
 body.print-f101-mode #printAreaF101 {
 position: static !important;
 left: 0 !important;
 top: 0 !important;
 width: 100% !important;
 max-width: 100% !important;
-max-height: 203mm !important;
-overflow: hidden !important;
 display: block !important;
 background: #ffffff !important;
 margin: 0 !important;
 padding: 0 !important;
 box-sizing: border-box !important;
 }
-body.print-f101-mode #printAreaF101 > div { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; box-sizing: border-box !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+body.print-f101-mode #printAreaF101 > div { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; box-sizing: border-box !important; }
 body.print-f101-mode #printAreaF101 table, body.print-f101-mode #printAreaF101 tr { page-break-inside: avoid !important; break-inside: avoid !important; }
 /* Print DRAFT Kartu Keluarga (1 Halaman A4 Landscape) */
 body.print-draft-kk-mode > :not(#printAreaDraftKK) { display: none !important; }
@@ -28152,55 +28150,55 @@ MENGETAHUI / MENGESAHKAN :
 <!-- TEMPLATE CETAK FORMULIR F-1.01 DITJENDUKCAPIL (BIODATA WNI / KK)     -->
 <!-- ===================================================================== -->
 <div id="printAreaF101">
-<div id="f101_sheet_inner" style="padding: 2px 4px; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #000; background: white; width: 100%; max-width: 1080px; margin: 0 auto; line-height: 1.08; position: relative; box-sizing: border-box;">
+<div id="f101_sheet_inner" style="padding: 4px 6px; font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; color: #000; background: white; width: 100%; max-width: 1060px; margin: 0 auto; line-height: 1.15; position: relative; box-sizing: border-box;">
 <!-- TOP BAR -->
-<div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 9pt; margin-bottom: 1px;">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 8pt; margin-bottom: 2px;">
 <span id="f101_print_datetime">10/12/2025, 09:59</span>
-<span id="f101_header_code" style="font-family: Arial, Helvetica, sans-serif; font-size: 9pt; font-weight: bold;">F1-01 KK-3211062203063258-UTAM RUSENDI</span>
-<div style="border: 1.5px solid #000; padding: 0 8px; font-weight: bold; font-size: 9pt;">F-1.01</div>
+<span id="f101_header_code" style="font-family: Arial, Helvetica, sans-serif; font-size: 8pt; font-weight: bold;">F1-01 KK-3211062203063258-UTAM RUSENDI</span>
+<div style="border: 1.5px solid #000; padding: 1px 10px; font-weight: bold; font-size: 9pt;">F-1.01</div>
 </div>
 <!-- HEADER RESMI SUMEDANG -->
-<div style="text-align: center; font-size: 9pt; font-weight: bold; line-height: 1.08; margin-bottom: 2px;">
+<div style="text-align: center; font-size: 9.5pt; font-weight: bold; line-height: 1.15; margin-bottom: 3px;">
 PEMERINTAH DAERAH KABUPATEN SUMEDANG<br>
 DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL<br>
 FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </div>
 <!-- SUB-HEADER KOTAK INFORMASI KK & KODE WILAYAH -->
-<div style="border: 1px solid #000; padding: 2px 5px; margin-bottom: 2px; font-size: 9pt;">
+<div style="border: 1px solid #000; padding: 4px 6px; margin-bottom: 3px; font-size: 8.5pt;">
 <table style="width: 100%; border-collapse: collapse;">
 <tr>
 <td style="width: 63%; vertical-align: top; padding-right: 5px;">
-<table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
+<table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
 <tr>
-<td style="width: 28%; font-weight: bold; padding: 0.5px 0; vertical-align: middle; white-space: nowrap;">Nomor KK</td>
+<td style="width: 28%; font-weight: bold; padding: 1px 0; vertical-align: middle; white-space: nowrap;">Nomor KK</td>
 <td style="width: 2%; vertical-align: middle;">:</td>
-<td style="width: 70%;"><div style="border: 1px solid #000; padding: 1px 4px; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.1; font-weight: bold;" id="f101_nkk">-</div></td>
+<td style="width: 70%;"><div style="border: 1px solid #000; padding: 1px 5px; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.15; font-weight: bold;" id="f101_nkk">-</div></td>
 </tr>
 <tr>
-<td style="font-weight: bold; padding: 0.5px 0; vertical-align: middle; white-space: nowrap;">Nama Kepala Keluarga</td>
+<td style="font-weight: bold; padding: 1px 0; vertical-align: middle; white-space: nowrap;">Nama Kepala Keluarga</td>
 <td style="vertical-align: middle;">:</td>
-<td style="padding-top: 1px;"><div style="border: 1px solid #000; padding: 1px 4px; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.1; font-weight: bold; text-transform: uppercase;" id="f101_nama_kepala">-</div></td>
+<td style="padding-top: 2px;"><div style="border: 1px solid #000; padding: 1px 5px; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.15; font-weight: bold; text-transform: uppercase;" id="f101_nama_kepala">-</div></td>
 </tr>
 <tr>
-<td style="font-weight: bold; padding: 0.5px 0;">Alamat</td>
+<td style="font-weight: bold; padding: 1px 0;">Alamat</td>
 <td>:</td>
-<td style="padding-top: 1px;"><div style="border: 1px solid #000; padding: 1px 4px; text-transform: uppercase;" id="f101_alamat">-</div></td>
+<td style="padding-top: 2px;"><div style="border: 1px solid #000; padding: 1px 4px; font-size: 8.5pt; text-transform: uppercase;" id="f101_alamat">-</div></td>
 </tr>
 <tr>
-<td colspan="3" style="padding-top: 1px;">
-<table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
+<td colspan="3" style="padding-top: 2px;">
+<table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
 <tr>
 <td style="width: 14%; font-weight: bold; white-space: nowrap;">Kode Pos</td>
 <td style="width: 2%;">:</td>
-<td style="width: 11%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center;" id="f101_kodepos">45371</div></td>
+<td style="width: 11%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center;" id="f101_kodepos">45371</div></td>
 <td style="width: 7%; text-align: right; padding-right: 3px; font-weight: bold; white-space: nowrap;">RT :</td>
-<td style="width: 7%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center;" id="f101_rt">001</div></td>
+<td style="width: 7%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center;" id="f101_rt">001</div></td>
 <td style="width: 7%; text-align: right; padding-right: 3px; font-weight: bold; white-space: nowrap;">RW :</td>
-<td style="width: 7%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center;" id="f101_rw">002</div></td>
-<td style="width: 28%; text-align: right; padding-right: 3px; font-size: 9pt;">Jumlah Anggota Keluarga :</td>
-<td style="width: 5%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center; font-weight: bold;" id="f101_jml_anggota">1</div></td>
-<td style="width: 7%; text-align: right; padding-right: 2px; font-size: 9pt; white-space: nowrap;">Flag :</td>
-<td style="width: 5%;"><div style="border: 1px solid #000; padding: 0.5px 3px; text-align: center;"></div></td>
+<td style="width: 7%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center;" id="f101_rw">002</div></td>
+<td style="width: 28%; text-align: right; padding-right: 3px; font-size: 8pt;">Jumlah Anggota Keluarga :</td>
+<td style="width: 5%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center; font-weight: bold;" id="f101_jml_anggota">1</div></td>
+<td style="width: 7%; text-align: right; padding-right: 2px; font-size: 8pt; white-space: nowrap;">Flag :</td>
+<td style="width: 5%;"><div style="border: 1px solid #000; padding: 1px 3px; text-align: center;"></div></td>
 </tr>
 </table>
 </td>
@@ -28208,7 +28206,7 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </table>
 </td>
 <td style="width: 37%; vertical-align: top;">
-<table style="width: 100%; border-collapse: collapse; font-size: 9pt; border: 1px solid #000;">
+<table style="width: 100%; border-collapse: collapse; font-size: 8.5pt; border: 1px solid #000;">
 <tr>
 <td style="border: 1px solid #000; padding: 1px 4px; width: 29%;">Provinsi</td>
 <td style="border: 1px solid #000; padding: 1px 4px; width: 15%; text-align: center;">32</td>
@@ -28235,31 +28233,31 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </table>
 </div>
 <!-- LABEL DATA KELUARGA -->
-<div style="font-size: 9pt; font-weight: bold; font-style: italic; margin-bottom: 1px;">DATA KELUARGA</div>
+<div style="font-size: 8.5pt; font-weight: bold; font-style: italic; margin-bottom: 2px;">DATA KELUARGA</div>
 <!-- TABEL 1: IDENTITAS & DOKUMEN PERJALANAN (10 BARIS) -->
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9pt; border: 1px solid #000; margin-bottom: 2px; text-align: center;">
+<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8pt; border: 1px solid #000; margin-bottom: 3px; text-align: center;">
 <thead>
 <tr style="background: #f7f7f7;">
-<th style="border: 1px solid #000; width: 3%; padding: 0.5px;">No</th>
-<th style="border: 1px solid #000; width: 3%; padding: 0.5px;">Flag</th>
-<th style="border: 1px solid #000; width: 25.5%; padding: 0.5px 2px;">Nama Lengkap</th>
-<th style="border: 1px solid #000; width: 5.5%; padding: 0.5px;">Gelar</th>
-<th style="border: 1px solid #000; width: 8.5%; padding: 0.5px;">Status e-KTP</th>
-<th style="border: 1px solid #000; width: 17%; padding: 0.5px;">NIK</th>
-<th style="border: 1px solid #000; width: 20%; padding: 0.5px 2px;">Alamat Sebelumnya</th>
-<th style="border: 1px solid #000; width: 9%; padding: 0.5px;">No Paspor</th>
-<th style="border: 1px solid #000; width: 8.5%; padding: 0.5px;">Tgl Akh Paspor</th>
+<th style="border: 1px solid #000; width: 2.5%; padding: 1px;">No</th>
+<th style="border: 1px solid #000; width: 2.5%; padding: 1px;">Flag</th>
+<th style="border: 1px solid #000; width: 27%; padding: 1px 2px;">Nama Lengkap</th>
+<th style="border: 1px solid #000; width: 5.5%; padding: 1px;">Gelar</th>
+<th style="border: 1px solid #000; width: 7.5%; padding: 1px;">Status e-KTP</th>
+<th style="border: 1px solid #000; width: 17.5%; padding: 1px;">NIK</th>
+<th style="border: 1px solid #000; width: 20%; padding: 1px 2px;">Alamat Sebelumnya</th>
+<th style="border: 1px solid #000; width: 9%; padding: 1px;">No Paspor</th>
+<th style="border: 1px solid #000; width: 8.5%; padding: 1px;">Tgl Akh Paspor</th>
 </tr>
-<tr style="background: #efefef; font-size: 9pt; color: #333;">
-<td style="border: 1px solid #000; padding: 0;">1</td>
-<td style="border: 1px solid #000; padding: 0;"></td>
-<td style="border: 1px solid #000; padding: 0;">2</td>
-<td style="border: 1px solid #000; padding: 0;">3</td>
-<td style="border: 1px solid #000; padding: 0;">-</td>
-<td style="border: 1px solid #000; padding: 0;">4</td>
-<td style="border: 1px solid #000; padding: 0;">5</td>
-<td style="border: 1px solid #000; padding: 0;">6</td>
-<td style="border: 1px solid #000; padding: 0;">7</td>
+<tr style="background: #efefef; font-size: 7pt; color: #333;">
+<td style="border: 1px solid #000; padding: 0.5px;">1</td>
+<td style="border: 1px solid #000; padding: 0.5px;"></td>
+<td style="border: 1px solid #000; padding: 0.5px;">2</td>
+<td style="border: 1px solid #000; padding: 0.5px;">3</td>
+<td style="border: 1px solid #000; padding: 0.5px;">-</td>
+<td style="border: 1px solid #000; padding: 0.5px;">4</td>
+<td style="border: 1px solid #000; padding: 0.5px;">5</td>
+<td style="border: 1px solid #000; padding: 0.5px;">6</td>
+<td style="border: 1px solid #000; padding: 0.5px;">7</td>
 </tr>
 </thead>
 <tbody id="f101_tbody_tabel1">
@@ -28267,45 +28265,45 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </tbody>
 </table>
 <!-- TABEL 2: KELAHIRAN, GOL DARAH, AGAMA & PERKAWINAN (10 BARIS) -->
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9pt; border: 1px solid #000; margin-bottom: 2px; text-align: center;">
+<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 7.8pt; border: 1px solid #000; margin-bottom: 3px; text-align: center;">
 <thead>
 <tr style="background: #f7f7f7;">
-<th style="border: 1px solid #000; width: 2.5%; padding: 0.5px;">No</th>
-<th style="border: 1px solid #000; width: 7.5%; padding: 0.5px;">Jenis Kelamin</th>
-<th style="border: 1px solid #000; width: 8.5%; padding: 0.5px;">Tempat Lahir</th>
-<th style="border: 1px solid #000; width: 7.5%; padding: 0.5px;">Tanggal Lahir<br><span style="font-size: 9pt; font-weight: normal;">(tgl-bln-thn)</span></th>
-<th style="border: 1px solid #000; width: 4%; padding: 0.5px;">Jam<br><span style="font-size: 9pt; font-weight: normal;">(jj:mm)</span></th>
-<th style="border: 1px solid #000; width: 4%; padding: 0.5px;">Akta Lhr</th>
-<th style="border: 1px solid #000; width: 9.5%; padding: 0.5px;">No. Akta Kelahiran</th>
-<th style="border: 1px solid #000; width: 4%; padding: 0.5px;">Gol Drh</th>
-<th style="border: 1px solid #000; width: 6%; padding: 0.5px;">Agama</th>
-<th style="border: 1px solid #000; width: 4.5%; padding: 0.5px;">Keper cayaan</th>
-<th style="border: 1px solid #000; width: 7%; padding: 0.5px;">Stat Kawin</th>
-<th style="border: 1px solid #000; width: 4%; padding: 0.5px;">Akt Kwn</th>
-<th style="border: 1px solid #000; width: 8.5%; padding: 0.5px;">No. Akta Kawin</th>
-<th style="border: 1px solid #000; width: 6%; padding: 0.5px;">Tgl Kawin</th>
-<th style="border: 1px solid #000; width: 4%; padding: 0.5px;">Akt Crai</th>
-<th style="border: 1px solid #000; width: 7%; padding: 0.5px;">No. Akta Cerai</th>
-<th style="border: 1px solid #000; width: 5.5%; padding: 0.5px;">Tgl Cerai</th>
+<th style="border: 1px solid #000; width: 2.5%; padding: 1px;">No</th>
+<th style="border: 1px solid #000; width: 6%; padding: 1px;">Jenis Kelamin</th>
+<th style="border: 1px solid #000; width: 8.5%; padding: 1px;">Tempat Lahir</th>
+<th style="border: 1px solid #000; width: 7.5%; padding: 1px;">Tanggal Lahir<br><span style="font-size: 6.5pt; font-weight: normal;">(tgl-bln-thn)</span></th>
+<th style="border: 1px solid #000; width: 3.5%; padding: 1px;">Jam<br><span style="font-size: 6.5pt; font-weight: normal;">(jj:mm)</span></th>
+<th style="border: 1px solid #000; width: 3.5%; padding: 1px;">Akta Lhr</th>
+<th style="border: 1px solid #000; width: 10.5%; padding: 1px;">Nomor Akta Kelahiran</th>
+<th style="border: 1px solid #000; width: 4%; padding: 1px;">Gol Darah</th>
+<th style="border: 1px solid #000; width: 5.5%; padding: 1px;">Agama</th>
+<th style="border: 1px solid #000; width: 4.5%; padding: 1px;">Keper cayaan</th>
+<th style="border: 1px solid #000; width: 6%; padding: 1px;">Stat Kawin</th>
+<th style="border: 1px solid #000; width: 3.5%; padding: 1px;">Akt Kwn</th>
+<th style="border: 1px solid #000; width: 9.5%; padding: 1px;">Nomor Akta Kawin</th>
+<th style="border: 1px solid #000; width: 5.5%; padding: 1px;">Tgl Kawin</th>
+<th style="border: 1px solid #000; width: 3.5%; padding: 1px;">Akt Crai</th>
+<th style="border: 1px solid #000; width: 10.5%; padding: 1px;">Nomor Akta Cerai</th>
+<th style="border: 1px solid #000; width: 6%; padding: 1px;">Tgl Cerai</th>
 </tr>
-<tr style="background: #efefef; font-size: 9pt; color: #333;">
-<td style="border: 1px solid #000; padding: 0;">1</td>
-<td style="border: 1px solid #000; padding: 0;">8</td>
-<td style="border: 1px solid #000; padding: 0;">9</td>
-<td style="border: 1px solid #000; padding: 0;">10</td>
-<td style="border: 1px solid #000; padding: 0;">11</td>
-<td style="border: 1px solid #000; padding: 0;">12</td>
-<td style="border: 1px solid #000; padding: 0;">13</td>
-<td style="border: 1px solid #000; padding: 0;">14</td>
-<td style="border: 1px solid #000; padding: 0;">15</td>
-<td style="border: 1px solid #000; padding: 0;">16</td>
-<td style="border: 1px solid #000; padding: 0;">17</td>
-<td style="border: 1px solid #000; padding: 0;">18</td>
-<td style="border: 1px solid #000; padding: 0;">19</td>
-<td style="border: 1px solid #000; padding: 0;">20</td>
-<td style="border: 1px solid #000; padding: 0;">21</td>
-<td style="border: 1px solid #000; padding: 0;">22</td>
-<td style="border: 1px solid #000; padding: 0;">23</td>
+<tr style="background: #efefef; font-size: 7pt; color: #333;">
+<td style="border: 1px solid #000; padding: 0.5px;">1</td>
+<td style="border: 1px solid #000; padding: 0.5px;">8</td>
+<td style="border: 1px solid #000; padding: 0.5px;">9</td>
+<td style="border: 1px solid #000; padding: 0.5px;">10</td>
+<td style="border: 1px solid #000; padding: 0.5px;">11</td>
+<td style="border: 1px solid #000; padding: 0.5px;">12</td>
+<td style="border: 1px solid #000; padding: 0.5px;">13</td>
+<td style="border: 1px solid #000; padding: 0.5px;">14</td>
+<td style="border: 1px solid #000; padding: 0.5px;">15</td>
+<td style="border: 1px solid #000; padding: 0.5px;">16</td>
+<td style="border: 1px solid #000; padding: 0.5px;">17</td>
+<td style="border: 1px solid #000; padding: 0.5px;">18</td>
+<td style="border: 1px solid #000; padding: 0.5px;">19</td>
+<td style="border: 1px solid #000; padding: 0.5px;">20</td>
+<td style="border: 1px solid #000; padding: 0.5px;">21</td>
+<td style="border: 1px solid #000; padding: 0.5px;">22</td>
+<td style="border: 1px solid #000; padding: 0.5px;">23</td>
 </tr>
 </thead>
 <tbody id="f101_tbody_tabel2">
@@ -28313,31 +28311,31 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </tbody>
 </table>
 <!-- TABEL 3: HUBUNGAN KELUARGA, PENDIDIKAN, PEKERJAAN & ORANG TUA (10 BARIS) -->
-<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9pt; border: 1px solid #000; margin-bottom: 2px; text-align: center;">
+<table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8pt; border: 1px solid #000; margin-bottom: 3px; text-align: center;">
 <thead>
 <tr style="background: #f7f7f7;">
-<th style="border: 1px solid #000; width: 2.5%; padding: 0.5px;">No</th>
-<th style="border: 1px solid #000; width: 9.5%; padding: 0.5px;">Hub Keluarga</th>
-<th style="border: 1px solid #000; width: 4%; padding: 0.5px;">Kelain Fisik</th>
-<th style="border: 1px solid #000; width: 4%; padding: 0.5px;">Peny Cacat</th>
-<th style="border: 1px solid #000; width: 14%; padding: 0.5px;">Pendidikan Terakhir</th>
-<th style="border: 1px solid #000; width: 16%; padding: 0.5px;">Pekerjaan</th>
-<th style="border: 1px solid #000; width: 12.5%; padding: 0.5px;">NIK Ibu</th>
-<th style="border: 1px solid #000; width: 12.5%; padding: 0.5px;">Nama Lengkap Ibu</th>
-<th style="border: 1px solid #000; width: 12.5%; padding: 0.5px;">NIK Ayah</th>
-<th style="border: 1px solid #000; width: 12.5%; padding: 0.5px;">Nama Lengkap Ayah</th>
+<th style="border: 1px solid #000; width: 2.5%; padding: 1px;">No</th>
+<th style="border: 1px solid #000; width: 9.5%; padding: 1px;">Hub Keluarga</th>
+<th style="border: 1px solid #000; width: 4%; padding: 1px;">Kelain Fisik</th>
+<th style="border: 1px solid #000; width: 4%; padding: 1px;">Peny Cacat</th>
+<th style="border: 1px solid #000; width: 15%; padding: 1px;">Pendidikan Terakhir</th>
+<th style="border: 1px solid #000; width: 17%; padding: 1px;">Pekerjaan</th>
+<th style="border: 1px solid #000; width: 12%; padding: 1px;">NIK Ibu</th>
+<th style="border: 1px solid #000; width: 12%; padding: 1px;">Nama Lengkap Ibu</th>
+<th style="border: 1px solid #000; width: 12%; padding: 1px;">NIK Ayah</th>
+<th style="border: 1px solid #000; width: 12%; padding: 1px;">Nama Lengkap Ayah</th>
 </tr>
-<tr style="background: #efefef; font-size: 9pt; color: #333;">
-<td style="border: 1px solid #000; padding: 0;">1</td>
-<td style="border: 1px solid #000; padding: 0;">24</td>
-<td style="border: 1px solid #000; padding: 0;">25</td>
-<td style="border: 1px solid #000; padding: 0;">26</td>
-<td style="border: 1px solid #000; padding: 0;">27</td>
-<td style="border: 1px solid #000; padding: 0;">28</td>
-<td style="border: 1px solid #000; padding: 0;">29</td>
-<td style="border: 1px solid #000; padding: 0;">30</td>
-<td style="border: 1px solid #000; padding: 0;">31</td>
-<td style="border: 1px solid #000; padding: 0;">32</td>
+<tr style="background: #efefef; font-size: 7pt; color: #333;">
+<td style="border: 1px solid #000; padding: 0.5px;">1</td>
+<td style="border: 1px solid #000; padding: 0.5px;">24</td>
+<td style="border: 1px solid #000; padding: 0.5px;">25</td>
+<td style="border: 1px solid #000; padding: 0.5px;">26</td>
+<td style="border: 1px solid #000; padding: 0.5px;">27</td>
+<td style="border: 1px solid #000; padding: 0.5px;">28</td>
+<td style="border: 1px solid #000; padding: 0.5px;">29</td>
+<td style="border: 1px solid #000; padding: 0.5px;">30</td>
+<td style="border: 1px solid #000; padding: 0.5px;">31</td>
+<td style="border: 1px solid #000; padding: 0.5px;">32</td>
 </tr>
 </thead>
 <tbody id="f101_tbody_tabel3">
@@ -28345,31 +28343,31 @@ FORMULIR BIODATA PENDUDUK WARGA NEGARA INDONESIA
 </tbody>
 </table>
 <!-- FOOTER: KETUA RT/RW, BARCODE SISTEM RONDA, PEMOHON & SADARAJAT -->
-<table style="width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 2px;">
+<table style="width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-top: 3px;">
 <tr>
 <td style="width: 37%; vertical-align: top;">
-<div style="margin-bottom: 1px;">Nama Ketua RT <span id="f101_footer_rt">001</span> : <span id="f101_footer_nama_rt" style="font-weight: bold; text-transform: uppercase;">.................................................</span></div>
-<div style="margin-bottom: 1px;">Nama Ketua RW <span id="f101_footer_rw">002</span> : <span id="f101_footer_nama_rw" style="font-weight: bold; text-transform: uppercase;">.................................................</span></div>
-<div style="margin-bottom: 1px; font-weight: bold;">No HP Pemohon : <span id="f101_footer_nohp" style="font-weight: normal;">-</span></div>
+<div style="margin-bottom: 1.5px;">Nama Ketua RT <span id="f101_footer_rt">001</span> : <span id="f101_footer_nama_rt" style="font-weight: bold; text-transform: uppercase;">.................................................</span></div>
+<div style="margin-bottom: 1.5px;">Nama Ketua RW <span id="f101_footer_rw">002</span> : <span id="f101_footer_nama_rw" style="font-weight: bold; text-transform: uppercase;">.................................................</span></div>
+<div style="margin-bottom: 1.5px; font-weight: bold;">No HP Pemohon : <span id="f101_footer_nohp" style="font-weight: normal;">-</span></div>
 <div style="font-weight: bold;">E-mail : <span id="f101_footer_email" style="font-weight: normal;">-</span></div>
 </td>
 <td style="width: 26%; text-align: center; vertical-align: top;">
 <!-- BARCODE / QR CODE DENGAN LINK / TULISAN SISTEM RONDA -->
 <div style="display: inline-block; padding: 1px; text-align: center;">
-<img id="f101_qrcode_img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkAQMAAABKLAcXAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAyUlEQVQ4jaXTuw3EIAwG4B+loGSDsElYiyISSClurcsmzgYpqfDhnKK7dIlxgz4KS34Bl0jMnA2X0F56oAjYhfc4AUOHAlvJOXle+rRURI3y2C2piFz+q08h6e6y7fHX63s6YryMVKGW0zK510pl1gvwZaiuBJKK7iutZKWi1omkFwK3vI7f3rJeqUIeme0jSchQDdkMtb6zZfmf9ZLNavsJQ+ee3ZRch2TxR5YekePqpaI+te6i4JHkqjaWLOdtKnTemKECqHWJD3BLNYrZ5vzGAAAAAElFTkSuQmCC" alt="SISTEM RONDA" style="width: 34px; height: 34px; display: block; margin: 0 auto;" />
-<div id="f101_qrcode_app_label" style="font-size: 9pt; font-family: Arial, Helvetica, sans-serif; font-weight: bold; margin-top: 1px; letter-spacing: 0.4px;">SISTEM RONDA</div>
+<img id="f101_qrcode_img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkAQMAAABKLAcXAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAyUlEQVQ4jaXTuw3EIAwG4B+loGSDsElYiyISSClurcsmzgYpqfDhnKK7dIlxgz4KS34Bl0jMnA2X0F56oAjYhfc4AUOHAlvJOXle+rRURI3y2C2piFz+q08h6e6y7fHX63s6YryMVKGW0zK510pl1gvwZaiuBJKK7iutZKWi1omkFwK3vI7f3rJeqUIeme0jSchQDdkMtb6zZfmf9ZLNavsJQ+ee3ZRch2TxR5YekePqpaI+te6i4JHkqjaWLOdtKnTemKECqHWJD3BLNYrZ5vzGAAAAAElFTkSuQmCC" alt="SISTEM RONDA" style="width: 44px; height: 44px; display: block; margin: 0 auto;" />
+<div id="f101_qrcode_app_label" style="font-size: 7.5pt; font-family: Arial, Helvetica, sans-serif; font-weight: bold; margin-top: 1px; letter-spacing: 0.4px;">SISTEM RONDA</div>
 </div>
 </td>
 <td style="width: 37%; text-align: center; vertical-align: top;">
 <div>Sumedang, <span id="f101_footer_tgl">26 Oktober 2026</span></div>
 <div style="margin-top: 1px;">Pemohon,</div>
-<div style="height: 12px;"></div>
+<div style="height: 18px;"></div>
 <div style="font-weight: bold; text-decoration: underline; text-transform: uppercase;" id="f101_footer_pemohon">NAMA PEMOHON</div>
 </td>
 </tr>
 </table>
 <!-- SADARAJAT FOOTER LINE -->
-<div style="display: flex; justify-content: space-between; font-size: 9pt; color: #555; margin-top: 1px; border-top: 0.5px solid #bbb; padding-top: 1px;">
+<div style="display: flex; justify-content: space-between; font-size: 7.5pt; color: #555; margin-top: 2px; border-top: 0.5px solid #bbb; padding-top: 1px;">
 <span id="f101_footer_url">10.32.11.242/sadarajat/cetak_php/kk_cetak.php?NO_KK=3211062203063258&NO_KEL=2001&NO_KEC=06</span>
 <span>1/1</span>
 </div>
@@ -60272,16 +60270,16 @@ const noPaspor = mem[51] || '-';
 const tglAkhPaspor = mem[43] || '-';
 // Tabel 1
 html1 += `
-            <tr style="height: 13px; line-height: 1.05;">
-              <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
-              <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">0</td>
-              <td style="border: 1px solid #000; padding: 0.5px 2px; text-align: left; font-weight: bold; text-transform: uppercase;">${namaLengkap}</td>
-              <td style="border: 1px solid #000; padding: 0.5px 1.5px;">${gelar}</td>
-              <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${statusEktp}</td>
-              <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif; font-weight: bold;">${nik}</td>
-              <td style="border: 1px solid #000; padding: 0.5px 2px; text-align: left; font-family: Arial, Helvetica, sans-serif;">${alamatSblm}</td>
-              <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${noPaspor}</td>
-              <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${tglAkhPaspor}</td>
+            <tr style="height: 15px; line-height: 1.1;">
+              <td style="border: 1px solid #000; padding: 1px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
+              <td style="border: 1px solid #000; padding: 1px 1.5px; font-family: Arial, Helvetica, sans-serif;">0</td>
+              <td style="border: 1px solid #000; padding: 1px 3px; text-align: left; font-weight: bold; text-transform: uppercase;">${namaLengkap}</td>
+              <td style="border: 1px solid #000; padding: 1px 1.5px;">${gelar}</td>
+              <td style="border: 1px solid #000; padding: 1px 1.5px; font-family: Arial, Helvetica, sans-serif;">${statusEktp}</td>
+              <td style="border: 1px solid #000; padding: 1px 1.5px; font-family: Arial, Helvetica, sans-serif; font-weight: bold;">${nik}</td>
+              <td style="border: 1px solid #000; padding: 1px 3px; text-align: left; font-family: Arial, Helvetica, sans-serif;">${alamatSblm}</td>
+              <td style="border: 1px solid #000; padding: 1px 1.5px; font-family: Arial, Helvetica, sans-serif;">${noPaspor}</td>
+              <td style="border: 1px solid #000; padding: 1px 1.5px; font-family: Arial, Helvetica, sans-serif;">${tglAkhPaspor}</td>
             </tr>
           `;
 // Tabel 2 (Kelahiran, Darah, Agama, Perkawinan)
@@ -60297,7 +60295,7 @@ const tglKawin = formatTanggalId(mem[32] || mem[30]) || '-';
 const noAktaCerai = mem[35] || mem[33] || '-';
 const tglCerai = formatTanggalId(mem[36] || mem[34]) || '-';
 html2 += `
-            <tr style="height: 13px; line-height: 1.05;">
+            <tr style="height: 15px; line-height: 1.1;">
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; text-align: left;">${jk}</td>
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; text-align: left;">${tptLhr}</td>
@@ -60331,7 +60329,7 @@ const namaIbu = (mem[23] || '-').toUpperCase();
 const nikAyah = mem[24] || '-';
 const namaAyah = (mem[25] || '-').toUpperCase();
 html3 += `
-            <tr style="height: 13px; line-height: 1.05;">
+            <tr style="height: 15px; line-height: 1.1;">
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000; padding: 0.5px 2px; text-align: left;">${hubKel}</td>
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${kelFisik}</td>
@@ -60347,8 +60345,8 @@ html3 += `
 } else {
 // Baris kosong bergaris hingga batas 10 baris persis format fisik Ditjendukcapil
 html1 += `
-            <tr style="height: 13px; line-height: 1.05;">
-              <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
+            <tr style="height: 15px; line-height: 1.1;">
+              <td style="border: 1px solid #000; padding: 1px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000;"></td>
               <td style="border: 1px solid #000;"></td>
               <td style="border: 1px solid #000;"></td>
@@ -60360,8 +60358,8 @@ html1 += `
             </tr>
           `;
 html2 += `
-            <tr style="height: 13px; line-height: 1.05;">
-              <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
+            <tr style="height: 15px; line-height: 1.1;">
+              <td style="border: 1px solid #000; padding: 1px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000;"></td>
               <td style="border: 1px solid #000;"></td>
               <td style="border: 1px solid #000;"></td>
@@ -60381,7 +60379,7 @@ html2 += `
             </tr>
           `;
 html3 += `
-            <tr style="height: 13px; line-height: 1.05;">
+            <tr style="height: 15px; line-height: 1.1;">
               <td style="border: 1px solid #000; padding: 0.5px 1.5px; font-family: Arial, Helvetica, sans-serif;">${i + 1}</td>
               <td style="border: 1px solid #000;"></td>
               <td style="border: 1px solid #000;"></td>
@@ -60434,8 +60432,9 @@ const resetFitF101_ = () => {
 const sheetEl = document.getElementById('f101_sheet_inner') || document.querySelector('#printAreaF101 > div');
 if (sheetEl) sheetEl.style.zoom = '';
 };
+// Set class cetak F-1.01
 if (typeof rsmJalankanPrintAman_ === 'function') {
-rsmJalankanPrintAman_('print-f101-mode', 'F101', 'landscape', { paperCode: 'A4', marginCss: '3mm 5mm', delayMs: 350 }, fitF101ToSingleA4_, resetFitF101_);
+rsmJalankanPrintAman_('print-f101-mode', 'F101', 'landscape', { paperCode: 'A4', marginCss: '4mm 6mm', delayMs: 350 }, fitF101ToSingleA4_, resetFitF101_);
 return;
 }
 Array.from(document.body.classList).forEach(c => {
@@ -87435,8 +87434,30 @@ st.anggotaPkkList = Array.isArray(res.anggotaPkkList) ? res.anggotaPkkList : [];
 st.kaderPosyanduList = Array.isArray(res.kaderPosyanduList) ? res.kaderPosyanduList : [];
 st.posyanduKegiatanList = Array.isArray(res.posyanduKegiatanList) ? res.posyanduKegiatanList : [];
 st.pokjaDataList = Array.isArray(res.pokjaDataList) ? res.pokjaDataList : [];
-st.dasawismaGroups = Array.isArray(res.dasawismaGroups) ? res.dasawismaGroups : [];
-st.dasawismaForms = Array.isArray(res.dasawismaForms) ? res.dasawismaForms : [];
+var grpMapM = {};
+var frmMapM = {};
+(Array.isArray(res.dasawismaGroups) ? res.dasawismaGroups : []).forEach(function (g) {
+if (g && g.kodeKelompok) grpMapM[String(g.kodeKelompok).toUpperCase()] = g;
+});
+(Array.isArray(res.dasawismaForms) ? res.dasawismaForms : []).forEach(function (f) {
+if (f && f.id) frmMapM[f.id] = f;
+});
+st.pokjaDataList.forEach(function (rowP) {
+if (!rowP || !rowP.data) return;
+if (rowP.pokja === 'DW_KELOMPOK') {
+var gObj = Object.assign({ id: rowP.id, kodeKelompok: rowP.namaWilayah }, rowP.data);
+if (gObj.kodeKelompok && !grpMapM[String(gObj.kodeKelompok).toUpperCase()]) {
+grpMapM[String(gObj.kodeKelompok).toUpperCase()] = gObj;
+}
+} else if (rowP.pokja === 'DW_FORM') {
+var fObj = Object.assign({ id: rowP.id, kodeKelompok: rowP.tahun, formType: rowP.tipeBaris }, rowP.data);
+if (fObj.id && !frmMapM[fObj.id]) {
+frmMapM[fObj.id] = fObj;
+}
+}
+});
+st.dasawismaGroups = Object.keys(grpMapM).map(function (k) { return grpMapM[k]; });
+st.dasawismaForms = Object.keys(frmMapM).map(function (k) { return frmMapM[k]; });
 st.dasawismaRtRwMaster = Array.isArray(res.dasawismaRtRwMaster) ? res.dasawismaRtRwMaster : [];
 renderSemuaSidak_();
 if (showToast && typeof Swal !== 'undefined') {
@@ -90167,6 +90188,49 @@ document.getElementById('dw_kel_ket').value = grp ? grp.keterangan : '';
 updatePreviewKodeDasawisma_();
 openModalSafe('modalSidakDwKelompok');
 };
+var dwPokjaFallbackMode_ = false;
+function isDwWhitelistOrMissingErr_(res, err) {
+var txt = '';
+if (res && (res.denied || res.success === false)) txt += ' ' + String(res.message || res.error || '');
+if (err) txt += ' ' + String(err.message || err || '');
+return /whitelist|tidak terdaftar|tidak ditemukan|belum tersedia/i.test(txt);
+}
+function runDwRpcWithPokjaFallback_(primaryFn, primaryArg, pokjaFn, pokjaArg, onSuccess, onError) {
+var runner = getSidakRunner_();
+if (!runner) { if (typeof onSuccess === 'function') onSuccess(null, true); return; }
+var execPokjaFallback = function () {
+if (typeof runner[pokjaFn] !== 'function') {
+if (typeof onError === 'function') onError('Fungsi server tidak tersedia.');
+return;
+}
+runner
+.withSuccessHandler(function (r2) { if (typeof onSuccess === 'function') onSuccess(r2, false); })
+.withFailureHandler(function (e2) { if (typeof onError === 'function') onError(e2); })
+[pokjaFn](pokjaArg);
+};
+if (dwPokjaFallbackMode_ || typeof runner[primaryFn] !== 'function') {
+execPokjaFallback();
+return;
+}
+runner
+.withSuccessHandler(function (res) {
+if (isDwWhitelistOrMissingErr_(res, null)) {
+dwPokjaFallbackMode_ = true;
+execPokjaFallback();
+return;
+}
+if (typeof onSuccess === 'function') onSuccess(res, false);
+})
+.withFailureHandler(function (err) {
+if (isDwWhitelistOrMissingErr_(null, err)) {
+dwPokjaFallbackMode_ = true;
+execPokjaFallback();
+return;
+}
+if (typeof onError === 'function') onError(err);
+})
+[primaryFn](primaryArg);
+}
 window.simpanKelompokDasawismaUI_ = function () {
 var rwN = parseInt(document.getElementById('dw_kel_rw')?.value || '1', 10) || 1;
 var rtN = parseInt(document.getElementById('dw_kel_rt')?.value || '1', 10) || 1;
@@ -90190,17 +90254,40 @@ saveLocalDwArr_(DW_LOCAL_GROUPS_KEY_, localArr);
 var st = stSidak();
 var idxS = (st.dasawismaGroups || []).findIndex(function (x) { return String(x.kodeKelompok || '').toUpperCase() === kode; });
 if (idxS >= 0) st.dasawismaGroups[idxS] = payload; else st.dasawismaGroups.push(payload);
+var pokjaCompatPayload = {
+id: payload.id,
+pokja: 'DW_KELOMPOK',
+tahun: 'DASAWISMA',
+urutan: (rwN * 100) + rtN,
+tipeBaris: 'DATA',
+nomorTampil: kode,
+namaWilayah: kode,
+data: payload,
+tanggalLaporan: '',
+ketuaPokja: payload.ketua || ''
+};
 var runner = getSidakRunner_();
-if (runner && typeof runner.simpanKelompokDasawismaSidak === 'function') {
-runner.withSuccessHandler(function (res) {
+if (runner) {
+runDwRpcWithPokjaFallback_(
+'simpanKelompokDasawismaSidak',
+payload,
+'simpanBarisPokjaSidak',
+pokjaCompatPayload,
+function (res) {
 closeModalSafe('modalSidakDwKelompok');
 if (res && res.success) {
-Swal.fire({ icon: 'success', title: 'Tersimpan', text: res.message, timer: 1200, showConfirmButton: false });
+Swal.fire({ icon: 'success', title: 'Tersimpan', text: 'Kelompok ' + kode + ' berhasil disimpan!', timer: 1200, showConfirmButton: false });
 muatBundleSidakUI_(false);
 } else {
 renderDasawismaSidakUI_();
 }
-}).simpanKelompokDasawismaSidak(payload);
+},
+function (err) {
+closeModalSafe('modalSidakDwKelompok');
+Swal.fire('Gagal', (err && err.message) ? err.message : String(err), 'error');
+renderDasawismaSidakUI_();
+}
+);
 } else {
 closeModalSafe('modalSidakDwKelompok');
 Swal.fire({ icon: 'success', title: 'Kelompok ' + kode + ' Disimpan', timer: 1100, showConfirmButton: false });
@@ -90215,21 +90302,44 @@ saveLocalDwArr_(DW_LOCAL_FORMS_KEY_, localArr);
 var st = stSidak();
 var idxS = (st.dasawismaForms || []).findIndex(function (x) { return x.id === formPayload.id; });
 if (idxS >= 0) st.dasawismaForms[idxS] = formPayload; else st.dasawismaForms.unshift(formPayload);
+var pokjaCompatForm = {
+id: formPayload.id,
+pokja: 'DW_FORM',
+tahun: formPayload.kodeKelompok,
+urutan: 10,
+tipeBaris: formPayload.formType || 'FORM1',
+nomorTampil: formPayload.formType || 'FORM1',
+namaWilayah: String(formPayload.namaLembar || formPayload.kodeKelompok || 'DASAWISMA').trim(),
+data: formPayload,
+tanggalLaporan: formPayload.tanggal || '',
+ketuaPokja: formPayload.ketua || ''
+};
 var runner = getSidakRunner_();
-if (runner && typeof runner.simpanFormDasawismaSidak === 'function') {
+if (runner) {
 var loader = document.getElementById('loader-overlay');
 if (loader) loader.style.display = 'flex';
-runner.withSuccessHandler(function (res) {
+runDwRpcWithPokjaFallback_(
+'simpanFormDasawismaSidak',
+formPayload,
+'simpanBarisPokjaSidak',
+pokjaCompatForm,
+function (res) {
 if (loader) loader.style.display = 'none';
 if (res && res.success) {
-if (typeof Swal !== 'undefined') Swal.fire({ icon: 'success', title: 'Tersimpan', text: res.message, timer: 1200, showConfirmButton: false });
+if (typeof Swal !== 'undefined') Swal.fire({ icon: 'success', title: 'Tersimpan', text: 'Lembar ' + (formPayload.formType || '') + ' (' + formPayload.kodeKelompok + ') berhasil disimpan!', timer: 1200, showConfirmButton: false });
 if (typeof onSaved === 'function') onSaved(res);
 else muatBundleSidakUI_(false);
 } else {
 if (typeof Swal !== 'undefined') Swal.fire('Info', (res && res.message) || 'Tersimpan di penyimpanan lokal.', 'info');
 renderDasawismaSidakUI_();
 }
-}).simpanFormDasawismaSidak(formPayload);
+},
+function (err) {
+if (loader) loader.style.display = 'none';
+if (typeof Swal !== 'undefined') Swal.fire('Gagal', (err && err.message) ? err.message : String(err), 'error');
+renderDasawismaSidakUI_();
+}
+);
 } else {
 if (typeof Swal !== 'undefined') Swal.fire({ icon: 'success', title: 'Tersimpan Lokal', timer: 1000, showConfirmButton: false });
 if (typeof onSaved === 'function') onSaved();
@@ -90242,11 +90352,20 @@ saveLocalDwArr_(DW_LOCAL_FORMS_KEY_, localArr);
 var st = stSidak();
 st.dasawismaForms = (st.dasawismaForms || []).filter(function (x) { return x.id !== id; });
 var runner = getSidakRunner_();
-if (runner && typeof runner.hapusFormDasawismaSidak === 'function') {
-runner.withSuccessHandler(function (res) {
+if (runner) {
+runDwRpcWithPokjaFallback_(
+'hapusFormDasawismaSidak',
+id,
+'hapusBarisPokjaSidak',
+id,
+function (res) {
 if (res && res.success) Swal.fire({ icon: 'success', title: 'Terhapus', timer: 1000, showConfirmButton: false });
 muatBundleSidakUI_(false);
-}).hapusFormDasawismaSidak(id);
+},
+function (err) {
+Swal.fire('Gagal', (err && err.message) ? err.message : String(err), 'error');
+}
+);
 } else {
 Swal.fire({ icon: 'success', title: 'Terhapus', timer: 900, showConfirmButton: false });
 renderDasawismaSidakUI_();
@@ -117279,6 +117398,43 @@ kkTerdampakManual: rawKkMan,
 bangunanTerdampak: rawBgn
 };
 }
+function normFeatureFromServerPeta_(f) {
+if (!f) return f;
+var mg = f.metaGeo || {};
+if (String(mg.realTipe || '').toUpperCase() === 'RAWAN_BENCANA' || (mg.jenisBencana && f.tipe !== 'BATAS_DESA' && f.tipe !== 'BATAS_RW' && f.tipe !== 'BATAS_RT')) {
+f.tipe = 'RAWAN_BENCANA';
+}
+return f;
+}
+function simpanFiturPetaCompatServer_(tok, payload, onOk, onErr) {
+var runner = google.script.run;
+runner
+.withSuccessHandler(function(res) {
+if (res && !res.success && /Tipe fitur peta tidak valid/i.test(String(res.message || '')) && String(payload.tipe || '').toUpperCase() === 'RAWAN_BENCANA') {
+var isPt = String(payload.geometryType || '') === 'Point';
+var compatPayload = Object.assign({}, payload, {
+tipe: isPt ? 'FASILITAS' : 'BATAS_DUSUN',
+metaGeo: Object.assign({}, payload.metaGeo || {}, { realTipe: 'RAWAN_BENCANA' })
+});
+google.script.run
+.withSuccessHandler(function(r2) {
+if (r2 && r2.feature) r2.feature = normFeatureFromServerPeta_(r2.feature);
+if (typeof onOk === 'function') onOk(r2);
+})
+.withFailureHandler(function(e2) {
+if (typeof onErr === 'function') onErr(e2);
+})
+.simpanFiturPetaDesaServer(tok, compatPayload);
+return;
+}
+if (res && res.feature) res.feature = normFeatureFromServerPeta_(res.feature);
+if (typeof onOk === 'function') onOk(res);
+})
+.withFailureHandler(function(err) {
+if (typeof onErr === 'function') onErr(err);
+})
+.simpanFiturPetaDesaServer(tok, payload);
+}
 function pointInRingPeta_(lngLat, ring) {
 if (!Array.isArray(lngLat) || !Array.isArray(ring) || ring.length < 3) return false;
 var x = Number(lngLat[0]), y = Number(lngLat[1]);
@@ -117491,7 +117647,7 @@ Swal.fire('Gagal Memuat Peta', (res && res.message) || 'Data peta desa tidak dap
 return;
 }
 petaDesaState_.loadedOnce = true;
-petaDesaState_.features = Array.isArray(res.features) ? res.features : [];
+petaDesaState_.features = (Array.isArray(res.features) ? res.features : []).map(normFeatureFromServerPeta_);
 petaDesaState_.kadus = Array.isArray(res.kadus) ? res.kadus : [];
 petaDesaState_.rtRwStats = res.rtRwStats || { desaTotal: null, byDusun: {}, byRw: {}, byRt: {}, rwKetuaMap: {}, rtKetuaMap: {}, rwToDusunMap: {} };
 isiDatalistIndukPetaDesa_();
@@ -117675,13 +117831,13 @@ var m = tpl.geometryType === 'Polygon' ? hitungLuasKelilingClientPeta_(tpl.coord
 var obj = Object.assign({ id: 'PETA-BENCANA-TPL-' + (Date.now() + i), luasM2: m.areaM2, kelilingM: m.perimeterM, status: 'Aktif' }, tpl);
 petaDesaState_.features.push(obj);
 if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.simpanFiturPetaDesaServer === 'function') {
-google.script.run.withSuccessHandler(function(r) {
+simpanFiturPetaCompatServer_(getSessionTokenPeta_(), Object.assign({}, tpl, { id: '' }), function(r) {
 if (r && r.success && r.feature) {
 var idx = petaDesaState_.features.findIndex(function(x) { return x.id === obj.id; });
 if (idx >= 0) petaDesaState_.features[idx] = r.feature;
 renderSemuaUIPetaDesa_();
 }
-}).simpanFiturPetaDesaServer(getSessionTokenPeta_(), Object.assign({}, tpl, { id: '' }));
+});
 }
 });
 setDomainPetaDesa_('bencana');
@@ -119811,8 +119967,10 @@ metaGeo: metaGeo
 };
 var tok = getSessionTokenPeta_();
 if (typeof showLoading === 'function') showLoading('Menyimpan batas peta ke Google Sheets...');
-google.script.run
-.withSuccessHandler(function(res) {
+simpanFiturPetaCompatServer_(
+tok,
+payload,
+function(res) {
 if (typeof hideLoading === 'function') hideLoading();
 if (!res || !res.success) {
 Swal.fire('Gagal Menyimpan', (res && res.message) || 'Tidak dapat menyimpan batas peta.', 'error');
@@ -119826,12 +119984,12 @@ petaDesaState_.selectedId = res.feature.id;
 }
 renderSemuaUIPetaDesa_();
 Swal.fire({ icon: 'success', title: 'Tersimpan!', text: res.message || 'Batas wilayah disimpan.', timer: 2000, showConfirmButton: false });
-})
-.withFailureHandler(function(err) {
+},
+function(err) {
 if (typeof hideLoading === 'function') hideLoading();
 Swal.fire('Error Server', err && err.message ? err.message : String(err), 'error');
-})
-.simpanFiturPetaDesaServer(tok, payload);
+}
+);
 }
 function hapusFiturAktifPetaDesa_() {
 var fid = String(document.getElementById('pe_id')?.value || petaDesaState_.selectedId || '').trim();
