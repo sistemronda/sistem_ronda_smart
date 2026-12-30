@@ -5,13 +5,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-  <!-- Konfigurasi & Polyfill Google Apps Script untuk GitHub Pages -->
-  <script src="./config.js?v=20261230172603"></script>
-  <script src="./gas-shim.js?v=20261230172603"></script>
+  <!-- Konfigurasi PWA, Auto-Update GitHub Pages & Polyfill Google Apps Script -->
+  <meta name="theme-color" content="#0f5132">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261230173946">
+  <script>window.__RSM_BUILD_VERSION__ = "4.0.20261230173946";</script>
+  <script src="./config.js?v=20261230173946"></script>
+  <script src="./gas-shim.js?v=20261230173946"></script>
+  <script src="./pwa-updater.js?v=20261230173946"></script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sistem Ronda">
 <title>Sistem Ronda SMART - Desa Situraja Utara</title>
-<link id="dynamic_favicon" rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
-<link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
-<link id="dynamic_apple_icon" rel="apple-touch-icon" href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Lambang_Kabupaten_Sumedang.png/150px-Lambang_Kabupaten_Sumedang.png">
+<link id="dynamic_favicon" rel="icon" type="image/png" href="./icon-192.png">
+<link id="dynamic_shortcut_icon" rel="shortcut icon" type="image/png" href="./icon-192.png">
+<link id="dynamic_apple_icon" rel="apple-touch-icon" href="./icon-192.png">
 <!-- Preconnect CDN agar pemuatan CSS/JS lebih cepat -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -3103,6 +3111,11 @@ onerror="var fb=this.getAttribute('data-default-crest'); if(fb && this.src!==fb)
 </button>
 </div>
 </div>
+<div id="btnWelcomeInstallPwa" class="d-none text-center" style="position: relative; z-index: 2;">
+<button type="button" onclick="installAplikasiHpRsm_()" class="btn btn-sm rounded-pill fw-bold shadow px-3 py-1" style="background: linear-gradient(135deg,#0f5132,#157347); color:#fef08a; border:1px solid rgba(250,204,21,0.68); font-size:0.78rem;">
+<i class="fas fa-mobile-alt me-1"></i>Install Aplikasi di HP (Auto-Update GitHub)
+</button>
+</div>
 </div>
 <!-- HALAMAN LOGIN (SISTEM RONDA - TEMPLATE BACKGROUND DIGITAL IT + ILUSTRASI DI KIRI + FORM DI KANAN) -->
 <div id="login-page" class="login-screen d-none">
@@ -3307,6 +3320,9 @@ Masuk ke Sistem <i class="fas fa-sign-in-alt ms-1"></i>
 <div class="text-center mt-2">
 <button type="button" id="btnKembaliHalamanAwal" class="btn btn-link btn-sm p-0 text-decoration-none text-secondary fw-semibold" style="font-size: 0.68rem;" onclick="kembaliKeHalamanAwal_()">
 <i class="fas fa-arrow-left me-1"></i>Kembali ke Halaman Awal
+</button>
+<button type="button" id="btnLoginInstallPwa" class="btn btn-outline-success btn-sm rounded-pill px-2 py-0 fw-bold d-none ms-2" style="font-size: 0.68rem;" onclick="installAplikasiHpRsm_()">
+<i class="fas fa-mobile-alt me-1"></i>Install HP
 </button>
 </div>
 </div>
@@ -4435,6 +4451,14 @@ Sinergi Pemerintah Desa dan Masyarakat Menuju Desa Maju, Mandiri, dan Sejahtera
 <button type="button" id="btnNotifAspirasiSayaDash" data-non-staf-desa-only="true" onclick="bukaHalamanLain('aspirasi-module'); setTimeout(function(){ if(typeof showTabSafe==='function') showTabSafe('tab-kotak-aspirasi'); if(typeof muatDataAspirasi==='function') muatDataAspirasi(); }, 60);" class="btn btn-outline-danger btn-sm rounded-pill fw-bold position-relative shadow-sm flex-shrink-0" style="display: none; font-size: 0.68rem; padding: 3px 8px; white-space: nowrap;" title="Notifikasi Tanggapan Usulan / Aspirasi Akun Anda">
 <i class="fas fa-comment-dots me-1"></i>Usulan Saya
 <span id="badgeNotifAspirasiSayaDash" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size: 0.58rem;">0</span>
+</button>
+<span id="rsmPwaVersionLabel" class="badge bg-light text-secondary border rounded-pill d-none flex-shrink-0" style="font-size: 0.6rem;"></span>
+<button type="button" id="btnPwaInstallHeader" onclick="installAplikasiHpRsm_()" class="btn btn-success btn-sm rounded-pill fw-bold shadow-sm flex-shrink-0 d-none" style="font-size: 0.68rem; padding: 3px 8px; white-space: nowrap;" title="Install Sistem Ronda ke Layar Utama HP (Auto-Update GitHub)">
+<i class="fas fa-mobile-alt me-1"></i>Install HP
+</button>
+<button type="button" id="btnPwaCheckUpdateHeader" onclick="cekUpdateAplikasiGitHub_(true)" class="btn btn-outline-success rounded-circle p-0 position-relative flex-shrink-0 d-none" style="width: 26px; height: 26px;" title="Cek Update Aplikasi GitHub Terbaru">
+<i class="fas fa-sync-alt" style="font-size: 0.68rem;"></i>
+<span id="badgePwaUpdateHeader" class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle d-none"></span>
 </button>
 <button type="button" id="btnNotifUserHeader" data-verifikator-only="true" data-module-access="manajemen-user-module" onclick="bukaHalamanLain('manajemen-user-module')" class="btn btn-warning btn-sm text-dark rounded-pill fw-bold position-relative shadow-sm flex-shrink-0" style="font-size: 0.68rem; padding: 3px 8px; white-space: nowrap;" title="Verifikasi Pendaftar Akun (Khusus Perangkat Desa &amp; Sekdes)">
 <i class="fas fa-user-check me-1"></i>Verifikasi
