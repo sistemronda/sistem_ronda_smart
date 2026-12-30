@@ -6,13 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
   <!-- Konfigurasi PWA, Auto-Update GitHub Pages & Polyfill Google Apps Script -->
-  <meta name="theme-color" content="#0f5132">
+  <meta name="theme-color" content="#0c3b66">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261230173946">
-  <script>window.__RSM_BUILD_VERSION__ = "4.0.20261230173946";</script>
-  <script src="./config.js?v=20261230173946"></script>
-  <script src="./gas-shim.js?v=20261230173946"></script>
-  <script src="./pwa-updater.js?v=20261230173946"></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=20261230194618">
+  <script>window.__RSM_BUILD_VERSION__ = "4.0.20261230194618";</script>
+  <script src="./config.js?v=20261230194618"></script>
+  <script src="./gas-shim.js?v=20261230194618"></script>
+  <script src="./pwa-updater.js?v=20261230194618"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sistem Ronda">
@@ -37943,7 +37943,9 @@ var iconFavSrc = resolveFaviconUrlClient_(cfg.icon_url)
 || resolveFaviconUrlClient_(cfg.logo_url)
 || '';
 if (iconFavSrc) {
+var isPwaAppPage = Boolean(document.querySelector('link[rel="manifest"]'));
 ['dynamic_favicon', 'dynamic_shortcut_icon', 'dynamic_apple_icon'].forEach(function(fid, idxF) {
+if (isPwaAppPage && fid === 'dynamic_apple_icon') return;
 var fav = document.getElementById(fid) || (idxF === 0 ? document.querySelector('link[rel="icon"]') : null);
 if (!fav) {
 fav = document.createElement('link');

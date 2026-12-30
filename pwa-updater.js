@@ -133,8 +133,8 @@
     bar.id = 'rsmPwaUpdateToastBar';
     bar.style.cssText =
       'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10950;' +
-      'width:min(94vw,470px);background:linear-gradient(135deg,#064e3b,#0f5132 55%,#0f172a);' +
-      'color:#fff;border:1px solid rgba(250,204,21,0.7);border-radius:16px;' +
+      'width:min(94vw,470px);background:linear-gradient(135deg,#0c3b66,#1e40af 55%,#0f172a);' +
+      'color:#fff;border:1px solid rgba(56,189,248,0.75);border-radius:16px;' +
       'padding:11px 14px;box-shadow:0 16px 38px rgba(2,8,23,0.62);' +
       'display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:inherit;';
 
@@ -340,7 +340,7 @@
         title: isIos ? 'Install di iPhone / iPad (Safari)' : 'Install Sistem Ronda di HP',
         html: htmlBody,
         confirmButtonText: 'Mengerti',
-        confirmButtonColor: '#0f5132'
+        confirmButtonColor: '#0c3b66'
       });
     } else {
       win.alert(
@@ -364,7 +364,7 @@
           showCancelButton: true,
           confirmButtonText: 'Cek Update GitHub',
           cancelButtonText: 'Tutup',
-          confirmButtonColor: '#0f5132'
+          confirmButtonColor: '#0c3b66'
         });
         if (ask.isConfirmed) cekUpdateAplikasiGitHub_(true);
       }
