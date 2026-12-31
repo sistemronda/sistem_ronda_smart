@@ -1,5 +1,5 @@
 /* Service Worker PWA & Auto-Update GitHub Pages — Sistem Ronda SMART */
-const CACHE_VERSION = '4.0.20261231234111';
+const CACHE_VERSION = '4.0.20270101000703';
 const CACHE_NAME = 'rsm-pwa-' + CACHE_VERSION;
 
 const CORE_ASSETS = [
