@@ -8,11 +8,11 @@
   <!-- Konfigurasi PWA, Auto-Update GitHub Pages & Polyfill Google Apps Script -->
   <meta name="theme-color" content="#0c3b66">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261231095236">
-  <script>window.__RSM_BUILD_VERSION__ = "4.0.20261231095236";</script>
-  <script src="./config.js?v=20261231095236"></script>
-  <script src="./gas-shim.js?v=20261231095236"></script>
-  <script src="./pwa-updater.js?v=20261231095236"></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=20261231234111">
+  <script>window.__RSM_BUILD_VERSION__ = "4.0.20261231234111";</script>
+  <script src="./config.js?v=20261231234111"></script>
+  <script src="./gas-shim.js?v=20261231234111"></script>
+  <script src="./pwa-updater.js?v=20261231234111"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sistem Ronda">
@@ -1533,6 +1533,287 @@ height: 41mm;
 overflow: hidden;
 }
 .kop-surat-table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
+/* Denah Kios Pasar Desa Interaktif (Sinkron SIMKL & Kios Pasar) */
+.psr-denah-viewport {
+max-height: 760px;
+overflow: auto;
+background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 100%);
+border: 1.5px solid #cbd5e1;
+border-radius: 16px;
+padding: 14px;
+position: relative;
+}
+.psr-denah-scale-sizer {
+position: relative;
+margin: 0 auto;
+}
+.psr-denah-stage {
+position: absolute;
+top: 0;
+left: 0;
+transform-origin: top left;
+}
+.psr-denah-canvas {
+position: relative;
+width: 1060px;
+height: 1270px;
+background-color: #fafcff;
+background-image:
+linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+background-size: 20px 20px;
+border: 2px solid #94a3b8;
+border-radius: 14px;
+box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+overflow: hidden;
+}
+.psr-denah-header-bar {
+position: absolute;
+top: 14px;
+left: 24px;
+right: 24px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+pointer-events: none;
+}
+.psr-denah-compass {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 4px 10px;
+border-radius: 999px;
+background: #0f172a;
+color: #ffffff;
+font-size: 10px;
+font-weight: 800;
+letter-spacing: 0.8px;
+box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+}
+.psr-denah-title-chip {
+padding: 5px 16px;
+border-radius: 999px;
+background: linear-gradient(135deg, #0f766e 0%, #065f46 100%);
+color: #ffffff;
+font-size: 12px;
+font-weight: 800;
+letter-spacing: 1px;
+box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+}
+.psr-denah-blok-tag {
+position: absolute;
+font-size: 10px;
+font-weight: 800;
+letter-spacing: 0.7px;
+color: #0f766e;
+background: rgba(204, 251, 241, 0.85);
+border: 1px solid #5eead4;
+border-radius: 999px;
+padding: 1px 8px;
+pointer-events: none;
+z-index: 4;
+}
+.psr-denah-aisle {
+position: absolute;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 9px;
+font-weight: 700;
+letter-spacing: 2px;
+color: #94a3b8;
+text-transform: uppercase;
+pointer-events: none;
+border: 1px dashed rgba(148, 163, 184, 0.35);
+border-radius: 6px;
+background: rgba(241, 245, 249, 0.45);
+}
+.psr-denah-aisle.vertical {
+writing-mode: vertical-rl;
+text-orientation: mixed;
+letter-spacing: 2.5px;
+}
+.psr-denah-kios {
+position: absolute;
+border-radius: 6px;
+border: 1.6px solid #64748b;
+background: #ffffff;
+color: #1e293b;
+padding: 2px 4px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+cursor: pointer;
+text-align: left;
+transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.18s ease, border-color 0.14s ease;
+user-select: none;
+overflow: hidden;
+z-index: 5;
+}
+.psr-denah-kios:hover {
+transform: translateY(-2px) scale(1.05);
+z-index: 16;
+box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
+}
+.psr-denah-kios.is-selected {
+outline: 3px solid #0f766e;
+outline-offset: 1px;
+z-index: 22;
+box-shadow: 0 0 0 6px rgba(15, 118, 110, 0.24), 0 8px 20px rgba(15, 23, 42, 0.22);
+}
+@keyframes psrDenahPulse {
+0% { box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.85); }
+50% { box-shadow: 0 0 0 7px rgba(37, 99, 235, 0.15); }
+100% { box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.85); }
+}
+.psr-denah-kios.is-match {
+border-color: #2563eb !important;
+z-index: 19;
+animation: psrDenahPulse 1.4s infinite;
+}
+.psr-denah-kios.is-dimmed {
+opacity: 0.22;
+filter: grayscale(0.55);
+}
+.psr-denah-kios.st-lunas {
+background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+border-color: #16a34a;
+color: #14532d;
+}
+.psr-denah-kios.st-simkl {
+background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+border-color: #0284c7;
+color: #0c4a6e;
+}
+.psr-denah-kios.st-cicilan {
+background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+border-color: #d97706;
+color: #78350f;
+}
+.psr-denah-kios.st-belum {
+background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+border-color: #dc2626;
+color: #7f1d1d;
+}
+.psr-denah-kios.st-kios-nosimkl {
+background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+border-color: #7c3aed;
+color: #4c1d95;
+}
+.psr-denah-kios.st-kosong {
+background: #ffffff;
+border-style: dashed;
+border-color: #94a3b8;
+color: #64748b;
+}
+.psr-denah-kios.is-expired {
+box-shadow: inset 0 -3px 0 #dc2626;
+}
+.psr-dk-top {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 2px;
+line-height: 1;
+}
+.psr-dk-code {
+font-size: 10px;
+font-weight: 800;
+letter-spacing: -0.2px;
+}
+.psr-dk-dot {
+width: 7px;
+height: 7px;
+border-radius: 50%;
+flex-shrink: 0;
+}
+.psr-dk-owner {
+font-size: 7.4px;
+font-weight: 700;
+line-height: 1.05;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+opacity: 0.92;
+}
+.psr-denah-stub {
+position: absolute;
+border: 1.2px dashed #cbd5e1;
+border-radius: 5px;
+background: rgba(248, 250, 252, 0.75);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 8px;
+color: #94a3b8;
+pointer-events: none;
+}
+.psr-denah-fasilitas {
+position: absolute;
+border-radius: 8px;
+border: 1.8px solid #475569;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+font-weight: 800;
+font-size: 11px;
+letter-spacing: 0.5px;
+box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+z-index: 6;
+}
+.psr-denah-fasilitas.fas-pos {
+background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%);
+border-color: #ca8a04;
+color: #713f12;
+font-size: 9.5px;
+}
+.psr-denah-fasilitas.fas-mushola {
+background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+border-color: #059669;
+color: #064e3b;
+}
+.psr-denah-fasilitas.fas-gudang {
+background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+border-color: #475569;
+color: #1e293b;
+}
+.psr-denah-fasilitas.fas-wc {
+background: linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%);
+border-color: #0891b2;
+color: #164e63;
+}
+.psr-denah-fasilitas.fas-tugu {
+background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+border-color: #475569;
+color: #334155;
+font-size: 8.5px;
+}
+.psr-denah-legend-chip {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 4px 10px;
+border-radius: 999px;
+font-size: 0.76rem;
+font-weight: 700;
+border: 1.5px solid #cbd5e1;
+background: #ffffff;
+cursor: pointer;
+transition: all 0.14s ease;
+}
+.psr-denah-legend-chip.active {
+box-shadow: 0 0 0 2px #0f766e;
+border-color: #0f766e;
+}
+.psr-denah-legend-swatch {
+width: 12px;
+height: 12px;
+border-radius: 3px;
+border: 1.2px solid currentColor;
+display: inline-block;
+}
 @media print {
 * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 html, body, body.modal-open, body.swal2-shown, body.swal2-height-auto { display: block !important; width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; position: static !important; transform: none !important; background: #ffffff !important; margin: 0 !important; padding: 0 !important; color: #000000 !important; }
@@ -2069,6 +2350,8 @@ page-break-before: auto !important;
 break-before: auto !important;
 }
 body.print-pasar-mode #printAreaPasar .simkl-page-label { display: none !important; }
+body.print-pasar-mode #printAreaPasar .psr-denah-print-sheet { width: 100% !important; page-break-inside: avoid; }
+body.print-pasar-mode #printAreaPasar .psr-denah-canvas { box-shadow: none !important; border: 1.5px solid #000 !important; }
 /* Multi-page SPPD, Notulen & 4 Foto Kegiatan (Print) */
 #printArea .sppd-page-break {
 display: block !important;
@@ -17642,7 +17925,7 @@ max-height: calc(100vh - 190px);
 <i class="fas fa-user-shield me-1"></i>AKSES KHUSUS: SEKDES, KAUR KEUANGAN, KAUR PERENCANAAN &amp; STAF PERENCANAAN
 </span>
 <h3 class="fw-bold mb-1"><i class="fas fa-cash-register me-2"></i>Pengelolaan Pasar Desa &amp; SIPADE</h3>
-<p class="mb-0 opacity-75 small">Sistem Pendapatan Asli Desa (BKU PAD SIPADE): Target PAD, Kios Blok D–H, Retribusi, WC &amp; Parkir Pasar, PAD Lainnya &amp; Hutang Piutang.</p>
+<p class="mb-0 opacity-75 small">Sistem Pendapatan Asli Desa (BKU PAD SIPADE): Target PAD, Kios Blok D–J, Denah Pasar, Retribusi, WC &amp; Parkir Pasar, PAD Lainnya &amp; Hutang Piutang.</p>
 <div class="mt-2" id="psr_kaur_keuangan_badge">
 <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1">
 <i class="fas fa-user-tie me-1"></i>Penerima PAD (Organigram): Memuat...
@@ -17684,7 +17967,7 @@ max-height: calc(100vh - 190px);
 </div>
 <div class="col-md-3 col-sm-6">
 <div class="card border-0 shadow-sm rounded-4 p-3 h-100 border-start border-4 border-info">
-<div class="small text-muted fw-bold">KIOS PASAR (BLOK D–H)</div>
+<div class="small text-muted fw-bold">KIOS PASAR (BLOK D–J)</div>
 <h5 class="fw-bold text-info-emphasis my-1" id="psr_kpi_kios">0 / 0 Lunas</h5>
 <small class="text-muted" id="psr_kpi_kios_sub">Terutang: Rp 0</small>
 </div>
@@ -17708,7 +17991,7 @@ max-height: calc(100vh - 190px);
 </li>
 <li class="nav-item" role="presentation">
 <button class="nav-link fw-bold rounded-pill btn-sm px-3" id="tab-btn-psr-kios" type="button" onclick="pindahTabPasar('kios', this)">
-<i class="fas fa-store-alt me-1"></i>2. Kios Pasar (D–H)
+<i class="fas fa-store-alt me-1"></i>2. Kios Pasar (D–J)
 </button>
 </li>
 <li class="nav-item" role="presentation">
@@ -17744,6 +18027,11 @@ max-height: calc(100vh - 190px);
 <li class="nav-item" role="presentation">
 <button class="nav-link fw-bold rounded-pill btn-sm px-3" id="tab-btn-psr-simkl" type="button" onclick="pindahTabPasar('simkl', this)">
 <i class="fas fa-id-card me-1"></i>9. Database SIMKL Kios
+</button>
+</li>
+<li class="nav-item" role="presentation">
+<button class="nav-link fw-bold rounded-pill btn-sm px-3" id="tab-btn-psr-denah" type="button" onclick="pindahTabPasar('denah', this)">
+<i class="fas fa-map-marked-alt me-1"></i>10. Denah Pasar
 </button>
 </li>
 </ul>
@@ -17795,14 +18083,17 @@ max-height: calc(100vh - 190px);
 </div>
 </div>
 </div>
-<!-- PANEL 2: KIOS PASAR BLOK D, E, F, G, H -->
+<!-- PANEL 2: KIOS PASAR BLOK D - J -->
 <div id="psr-pane-kios" class="psr-tab-pane d-none">
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
 <div>
-<h5 class="fw-bold text-dark mb-1"><i class="fas fa-store-alt text-teal me-2"></i>Data Kios Pasar (Blok D, E, F, G, H) &amp; Pembayaran Sewa</h5>
-<p class="small text-muted mb-0">Database Kios Pasar (Blok D–H, Pemegang SIMKL, Nomor SIMKL &amp; Nilai Kontrak) berlaku sama di setiap tahun dan dapat diedit kapan saja; pembayaran sewa &amp; terutang dihitung per Tahun Anggaran terpilih.</p>
+<h5 class="fw-bold text-dark mb-1"><i class="fas fa-store-alt text-teal me-2"></i>Data Kios Pasar (Blok D, E, F, G, H, I, J) &amp; Pembayaran Sewa</h5>
+<p class="small text-muted mb-0">Database Kios Pasar (Blok D–J, Pemegang SIMKL, Nomor SIMKL &amp; Nilai Kontrak) berlaku sama di setiap tahun dan dapat diedit kapan saja; pembayaran sewa &amp; terutang dihitung per Tahun Anggaran terpilih.</p>
 </div>
 <div class="d-flex flex-wrap gap-2">
+<button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="pindahTabPasar('denah', document.getElementById('tab-btn-psr-denah'))">
+<i class="fas fa-map-marked-alt me-1"></i> Denah Kios
+</button>
 <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="pindahTabPasar('simkl', document.getElementById('tab-btn-psr-simkl'))">
 <i class="fas fa-id-card me-1"></i> Database SIMKL (A4)
 </button>
@@ -17819,13 +18110,15 @@ max-height: calc(100vh - 190px);
 </div>
 <div id="psr_kios_target_banner" class="alert alert-info py-2 px-3 small mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2"></div>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-<div class="btn-group btn-group-sm" role="group" id="psr_blok_filter_group">
+<div class="btn-group btn-group-sm flex-wrap" role="group" id="psr_blok_filter_group">
 <button type="button" class="btn btn-success active fw-bold" onclick="setFilterBlokKios('SEMUA', this)">Semua Blok</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokKios('D', this)">Blok D</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokKios('E', this)">Blok E</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokKios('F', this)">Blok F</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokKios('G', this)">Blok G</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokKios('H', this)">Blok H</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokKios('I', this)">Blok I</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokKios('J', this)">Blok J</button>
 </div>
 <div class="input-group input-group-sm" style="max-width: 300px;">
 <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
@@ -18096,6 +18389,9 @@ max-height: calc(100vh - 190px);
 <p class="small text-muted mb-0">Kartu Surat Izin Mempergunakan Kios/Los (format resmi A4 depan-belakang dengan Lembar Pengesahan Pertahun) yang tersinkron otomatis ke Data Kios &amp; Pembayaran Sewa Kios.</p>
 </div>
 <div class="d-flex flex-wrap gap-2">
+<button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="pindahTabPasar('denah', document.getElementById('tab-btn-psr-denah'))">
+<i class="fas fa-map-marked-alt me-1"></i> Denah Kios Interaktif
+</button>
 <button type="button" id="btnCetakKartuSetoranSimklToolbar" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="bukaModalCetakKartuSetoranPasar('', 'simkl')">
 <i class="fas fa-file-pdf me-1"></i> Kartu Setoran &amp; Terima Kios (PDF)
 </button>
@@ -18108,13 +18404,15 @@ max-height: calc(100vh - 190px);
 </div>
 </div>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-<div class="btn-group btn-group-sm" role="group" id="psr_simkl_blok_filter">
+<div class="btn-group btn-group-sm flex-wrap" role="group" id="psr_simkl_blok_filter">
 <button type="button" class="btn btn-success active fw-bold" onclick="setFilterBlokSimkl('SEMUA', this)">Semua Blok</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokSimkl('D', this)">Blok D</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokSimkl('E', this)">Blok E</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokSimkl('F', this)">Blok F</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokSimkl('G', this)">Blok G</button>
 <button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokSimkl('H', this)">Blok H</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokSimkl('I', this)">Blok I</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokSimkl('J', this)">Blok J</button>
 </div>
 <div class="input-group input-group-sm" style="max-width: 340px;">
 <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
@@ -18139,6 +18437,144 @@ max-height: calc(100vh - 190px);
 <tr><td colspan="7" class="text-center py-4 text-muted">Belum ada database SIMKL. Klik <b>+ Tambah Pemilik Izin (SIMKL)</b> atau <b>Sinkron dari Data Kios</b>.</td></tr>
 </tbody>
 </table>
+</div>
+</div>
+</div>
+<!-- PANEL 10: DENAH KIOS PASAR DESA INTERAKTIF (SINKRON SIMKL PASAR) -->
+<div id="psr-pane-denah" class="psr-tab-pane d-none">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div>
+<h5 class="fw-bold text-dark mb-1"><i class="fas fa-map-marked-alt text-teal me-2"></i>Denah Kios Pasar Desa (Sinkron Langsung SIMKL &amp; Sewa Kios)</h5>
+<p class="small text-muted mb-0">Klik unit kios pada denah untuk melihat data pemegang SIMKL, masa berlaku, riwayat pembayaran, cetak kartu A4, balik nama, atau mendaftarkan SIMKL baru pada kios kosong.</p>
+</div>
+<div class="d-flex flex-wrap gap-2">
+<button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="sinkronSemuaSimklDariKiosUI()">
+<i class="fas fa-sync me-1"></i> Sinkron SIMKL &harr; Kios
+</button>
+<button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold" onclick="cetakDenahPasarUI()">
+<i class="fas fa-print me-1"></i> Cetak Denah Pasar
+</button>
+<button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm" onclick="bukaModalSimklPasar('')">
+<i class="fas fa-plus-circle me-1"></i> Tambah SIMKL
+</button>
+</div>
+</div>
+<!-- Statistik Ringkas Denah -->
+<div class="row g-2 mb-3" id="psr_denah_kpi_row">
+<div class="col-6 col-md-4 col-lg-2">
+<div class="bg-white rounded-3 border p-2 px-3 shadow-sm h-100">
+<div class="text-muted fw-bold" style="font-size:0.68rem;">TOTAL UNIT DENAH</div>
+<div class="fw-bold text-dark fs-6" id="psr_denah_stat_total">180 Kios</div>
+</div>
+</div>
+<div class="col-6 col-md-4 col-lg-2">
+<div class="bg-white rounded-3 border p-2 px-3 shadow-sm h-100 border-start border-3 border-info">
+<div class="text-muted fw-bold" style="font-size:0.68rem;">TERDAFTAR SIMKL</div>
+<div class="fw-bold text-info-emphasis fs-6" id="psr_denah_stat_simkl">0 (0%)</div>
+</div>
+</div>
+<div class="col-6 col-md-4 col-lg-2">
+<div class="bg-white rounded-3 border p-2 px-3 shadow-sm h-100 border-start border-3 border-success">
+<div class="text-muted fw-bold" style="font-size:0.68rem;">SEWA LUNAS</div>
+<div class="fw-bold text-success fs-6" id="psr_denah_stat_lunas">0 Kios</div>
+</div>
+</div>
+<div class="col-6 col-md-4 col-lg-2">
+<div class="bg-white rounded-3 border p-2 px-3 shadow-sm h-100 border-start border-3 border-warning">
+<div class="text-muted fw-bold" style="font-size:0.68rem;">CICILAN / BELUM LUNAS</div>
+<div class="fw-bold text-warning-emphasis fs-6" id="psr_denah_stat_tunggak">0 Kios</div>
+</div>
+</div>
+<div class="col-6 col-md-4 col-lg-2">
+<div class="bg-white rounded-3 border p-2 px-3 shadow-sm h-100 border-start border-3 border-secondary">
+<div class="text-muted fw-bold" style="font-size:0.68rem;">BELUM TERDAFTAR</div>
+<div class="fw-bold text-secondary fs-6" id="psr_denah_stat_kosong">0 Kios</div>
+</div>
+</div>
+<div class="col-6 col-md-4 col-lg-2">
+<div class="bg-white rounded-3 border p-2 px-3 shadow-sm h-100 border-start border-3 border-danger">
+<div class="text-muted fw-bold" style="font-size:0.68rem;">SIMKL KEDALUWARSA</div>
+<div class="fw-bold text-danger fs-6" id="psr_denah_stat_expired">0 Unit</div>
+</div>
+</div>
+</div>
+<!-- Toolbar Filter Blok, Pencarian & Zoom -->
+<div class="card border-0 shadow-sm rounded-4 mb-3">
+<div class="card-body p-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+<div class="btn-group btn-group-sm flex-wrap" role="group" id="psr_denah_blok_group">
+<button type="button" class="btn btn-success active fw-bold" onclick="setFilterBlokDenahPasar_('SEMUA', this)">Semua Blok</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokDenahPasar_('D', this)">Blok D</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokDenahPasar_('E', this)">Blok E</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokDenahPasar_('F', this)">Blok F</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokDenahPasar_('G', this)">Blok G</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokDenahPasar_('H', this)">Blok H</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokDenahPasar_('I', this)">Blok I</button>
+<button type="button" class="btn btn-outline-success fw-bold" onclick="setFilterBlokDenahPasar_('J', this)">Blok J</button>
+</div>
+<div class="d-flex flex-wrap align-items-center gap-2">
+<div class="input-group input-group-sm" style="width: 260px;">
+<span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+<input type="text" id="psr_denah_search" class="form-control" placeholder="Cari kios, nama SIMKL, usaha..." oninput="renderDenahPasarUI()">
+</div>
+<div class="btn-group btn-group-sm" role="group" aria-label="Zoom Denah">
+<button type="button" class="btn btn-outline-secondary fw-bold" onclick="aturZoomDenahPasar_(-0.1)" title="Perkecil"><i class="fas fa-search-minus"></i></button>
+<button type="button" class="btn btn-light border fw-bold px-2" id="psr_denah_zoom_lbl" onclick="aturZoomDenahPasar_('fit')" title="Sesuaikan Lebar Layar">Fit</button>
+<button type="button" class="btn btn-outline-secondary fw-bold" onclick="aturZoomDenahPasar_(0.1)" title="Perbesar"><i class="fas fa-search-plus"></i></button>
+<button type="button" class="btn btn-outline-secondary fw-bold" onclick="aturZoomDenahPasar_(1)" title="100%">1:1</button>
+</div>
+</div>
+</div>
+<!-- Legenda Interaktif -->
+<div class="d-flex flex-wrap align-items-center gap-1 pt-2 border-top" id="psr_denah_legend_bar">
+<span class="small fw-bold text-secondary me-1">Legenda Status:</span>
+<button type="button" class="psr-denah-legend-chip active" data-st="SEMUA" onclick="setFilterStatusDenahPasar_('SEMUA', this)">Semua</button>
+<button type="button" class="psr-denah-legend-chip" data-st="LUNAS" onclick="setFilterStatusDenahPasar_('LUNAS', this)" style="color:#15803d;">
+<span class="psr-denah-legend-swatch" style="background:#bbf7d0;"></span> SIMKL + Lunas
+</button>
+<button type="button" class="psr-denah-legend-chip" data-st="SIMKL" onclick="setFilterStatusDenahPasar_('SIMKL', this)" style="color:#0369a1;">
+<span class="psr-denah-legend-swatch" style="background:#bae6fd;"></span> SIMKL Aktif
+</button>
+<button type="button" class="psr-denah-legend-chip" data-st="CICILAN" onclick="setFilterStatusDenahPasar_('CICILAN', this)" style="color:#b45309;">
+<span class="psr-denah-legend-swatch" style="background:#fde68a;"></span> Cicilan
+</button>
+<button type="button" class="psr-denah-legend-chip" data-st="BELUM" onclick="setFilterStatusDenahPasar_('BELUM', this)" style="color:#b91c1c;">
+<span class="psr-denah-legend-swatch" style="background:#fecaca;"></span> Belum Lunas
+</button>
+<button type="button" class="psr-denah-legend-chip" data-st="TANPA_SIMKL" onclick="setFilterStatusDenahPasar_('TANPA_SIMKL', this)" style="color:#6d28d9;">
+<span class="psr-denah-legend-swatch" style="background:#ddd6fe;"></span> Kios Tanpa SIMKL
+</button>
+<button type="button" class="psr-denah-legend-chip" data-st="KOSONG" onclick="setFilterStatusDenahPasar_('KOSONG', this)" style="color:#475569;">
+<span class="psr-denah-legend-swatch" style="background:#ffffff;"></span> Kosong
+</button>
+<button type="button" class="psr-denah-legend-chip" data-st="EXPIRED" onclick="setFilterStatusDenahPasar_('EXPIRED', this)" style="color:#dc2626;">
+<span class="psr-denah-legend-swatch" style="background:#fee2e2;border-bottom:3px solid #dc2626;"></span> SIMKL Kedaluwarsa
+</button>
+</div>
+</div>
+</div>
+<!-- Kanvas Denah + Panel Inspektor SIMKL -->
+<div class="row g-3 align-items-start">
+<div class="col-xl-8">
+<div class="psr-denah-viewport" id="psr_denah_viewport">
+<div class="psr-denah-scale-sizer" id="psr_denah_scale_sizer">
+<div class="psr-denah-stage" id="psr_denah_stage">
+<div class="psr-denah-canvas" id="psr_denah_canvas"></div>
+</div>
+</div>
+</div>
+<div id="psr_denah_extra_wrap" class="mt-3 d-none"></div>
+</div>
+<div class="col-xl-4">
+<div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 14px; z-index: 5;" id="psr_denah_inspector_card">
+<div class="card-header bg-white border-bottom py-3 px-3 rounded-top-4 d-flex justify-content-between align-items-center">
+<div class="fw-bold text-dark"><i class="fas fa-store-alt text-teal me-2"></i>Detail Kios &amp; SIMKL</div>
+<span class="badge bg-light text-secondary border" id="psr_denah_insp_badge">Pilih Unit</span>
+</div>
+<div class="card-body p-3" id="psr_denah_inspector_body">
+<div class="text-center text-muted small py-4">Klik unit kios mana saja pada denah di sebelah kiri untuk melihat detail SIMKL &amp; status pembayarannya.</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -18181,6 +18617,8 @@ max-height: calc(100vh - 190px);
 <option value="F">Blok F</option>
 <option value="G">Blok G</option>
 <option value="H">Blok H</option>
+<option value="I">Blok I</option>
+<option value="J">Blok J</option>
 </select>
 </div>
 <div class="col-md-4" id="psr_kios_single_no_wrap">
@@ -18721,6 +19159,8 @@ Foto 3x4
 <option value="F">Blok F</option>
 <option value="G">Blok G</option>
 <option value="H">Blok H</option>
+<option value="I">Blok I</option>
+<option value="J">Blok J</option>
 </select>
 </div>
 <div class="col-md-3">
@@ -18918,6 +19358,8 @@ Slot bertipe <b>Auto Bayar Lunas</b> terisi otomatis sesuai tanggal pelunasan se
 <option value="BLOK_F">Semua Kios Blok F</option>
 <option value="BLOK_G">Semua Kios Blok G</option>
 <option value="BLOK_H">Semua Kios Blok H</option>
+<option value="BLOK_I">Semua Kios Blok I</option>
+<option value="BLOK_J">Semua Kios Blok J</option>
 <option value="SEMUA">Semua Kios / Los Terdaftar</option>
 </select>
 </div>
@@ -109745,6 +110187,10 @@ var modeViewSipadeAktif = 'global';
 var filterJenisHpAktif = 'SEMUA';
 var modeBatchKiosAktif = false;
 var filterBlokSimklAktif = 'SEMUA';
+var filterBlokDenahAktif = 'SEMUA';
+var filterStatusDenahAktif = 'SEMUA';
+var selectedDenahUnitKey = '';
+var zoomDenahAktif = 'fit';
 var currentPreviewSimklId = '';
 var lastSimklNikSearchItems_ = [];
 var PASAR_SETORAN_META = {
@@ -109958,6 +110404,7 @@ syncPanelTanahKasVsSetoranPasar_();
 renderBkuSipades();
 renderTabelHutangPiutang();
 renderTabelSimklPasar();
+if (typeof renderDenahPasarUI === 'function') renderDenahPasarUI(false);
 if (showToast && typeof Swal !== 'undefined') {
 Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Data Pasar & SIPADE diperbarui', timer: 1400, showConfirmButton: false });
 }
@@ -110001,6 +110448,9 @@ renderTabelHutangPiutang();
 } else if (tabKey === 'simkl') {
 document.getElementById('psr-pane-simkl').classList.remove('d-none');
 renderTabelSimklPasar();
+} else if (tabKey === 'denah') {
+document.getElementById('psr-pane-denah').classList.remove('d-none');
+if (typeof renderDenahPasarUI === 'function') renderDenahPasarUI(true);
 } else {
 document.getElementById('psr-pane-setoran').classList.remove('d-none');
 var subNav = document.getElementById('psr_setoran_lainnya_subnav');
@@ -110124,7 +110574,7 @@ function bukaInputLangsungPosPad_(katKey) {
 if (katKey === 'kios_pasar') {
 bukaTabInputPosPad('kios_pasar');
 if (typeof Swal !== 'undefined') {
-Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Pilih unit Kios Blok D–H lalu klik tombol Bayar', timer: 2200, showConfirmButton: false });
+Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Pilih unit Kios Blok D–J lalu klik tombol Bayar', timer: 2200, showConfirmButton: false });
 }
 return;
 }
@@ -110454,7 +110904,7 @@ if (hay.indexOf(q) === -1) return false;
 return true;
 });
 if (!list.length) {
-tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">Belum ada data Kios Pasar pada filter ini. Klik <b>+ Tambahkan Kios</b> untuk menambah Blok D–H.</td></tr>';
+tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">Belum ada data Kios Pasar pada filter ini. Klik <b>+ Tambahkan Kios</b> untuk menambah Blok D–J.</td></tr>';
 return;
 }
 tbody.innerHTML = list.map(function (k, idx) {
@@ -110487,6 +110937,7 @@ return '<tr>'
 + btnLunas
 + btnSimkl
 + btnKartuKios
++ '<button type="button" class="btn btn-outline-success btn-sm" title="Lihat Posisi di Denah Pasar" onclick="lihatKiosDiDenahPasar_(\'' + escPasar_(k.blok) + '\',\'' + escPasar_(k.noKios) + '\')"><i class="fas fa-map-marker-alt"></i></button> '
 + '<button type="button" class="btn btn-outline-success btn-sm" title="Input Pembayaran Sewa" onclick="bukaModalBayarKios(\'' + escPasar_(k.id) + '\')"><i class="fas fa-money-bill-wave"></i></button> '
 + '<button type="button" class="btn btn-outline-info btn-sm" title="Riwayat Pembayaran" onclick="bukaModalRiwayatBayarKios(\'' + escPasar_(k.id) + '\')"><i class="fas fa-history"></i></button> '
 + '<button type="button" class="btn btn-outline-primary btn-sm" title="Edit Kios" onclick="bukaModalKiosPasar(\'' + escPasar_(k.id) + '\')"><i class="fas fa-edit"></i></button> '
@@ -110539,7 +110990,7 @@ document.getElementById('psr_kios_kontrak').value = k.nilaiKontrak || 0;
 document.getElementById('psr_kios_ket').value = k.keterangan || '';
 } else {
 if (idEl) idEl.value = '';
-if (titleEl) titleEl.innerHTML = '<i class="fas fa-plus-circle me-2"></i>Tambahkan Kios Pasar (Blok D–H)';
+if (titleEl) titleEl.innerHTML = '<i class="fas fa-plus-circle me-2"></i>Tambahkan Kios Pasar (Blok D–J)';
 if (modeWrap) modeWrap.classList.remove('d-none');
 toggleModeBatchKios(false);
 document.getElementById('psr_kios_blok').value = (filterBlokKiosAktif !== 'SEMUA') ? filterBlokKiosAktif : 'D';
@@ -111810,7 +112261,7 @@ function cetakRekapKiosPasar() {
 if (!dataPasarBundle) return;
 var list = dataPasarBundle.kiosList || [];
 var html = buildKopPemerintahDesaPasarHtml_()
-+ '<div style="text-align:center;font-weight:bold;font-size:12pt;margin-bottom:8px;">REKAPITULASI DATA KIOS PASAR (BLOK D–H) &amp; STATUS PEMBAYARAN SEWA</div>'
++ '<div style="text-align:center;font-weight:bold;font-size:12pt;margin-bottom:8px;">REKAPITULASI DATA KIOS PASAR (BLOK D–J) &amp; STATUS PEMBAYARAN SEWA</div>'
 + '<table class="psr-table" style="width:100%;font-size:8.5pt;"><thead><tr style="background:#e2e8f0;">'
 + '<th>No</th><th>Blok &amp; No Kios</th><th>Pemegang SIMKL</th><th>Nomor SIMKL</th><th style="text-align:right;">Nilai Kontrak</th><th style="text-align:right;">Total Dibayar</th><th style="text-align:right;">Terutang</th><th>Status</th>'
 + '</tr></thead><tbody>'
@@ -111978,6 +112429,7 @@ return '<tr>'
 + '<button type="button" class="btn btn-dark btn-sm fw-bold" title="Preview A4 Depan-Belakang &amp; Kartu Setoran" onclick="bukaModalPreviewSimkl(\'' + escPasar_(s.id) + '\')"><i class="fas fa-eye me-1"></i>A4</button> '
 + '<button type="button" class="btn btn-success btn-sm fw-bold" title="Cetak Langsung A4 Depan-Belakang" onclick="cetakSimklA4_(\'' + escPasar_(s.id) + '\',\'duplex\')"><i class="fas fa-print"></i></button> '
 + '<button type="button" class="btn btn-outline-danger btn-sm fw-bold" title="Cetak / PDF Kartu Setoran &amp; Penerimaan Kios/Los" onclick="bukaModalCetakKartuSetoranPasar(\'' + escPasar_(s.id) + '\',\'simkl\')"><i class="fas fa-file-invoice"></i></button> '
++ '<button type="button" class="btn btn-outline-success btn-sm" title="Lihat Posisi di Denah Pasar" onclick="lihatKiosDiDenahPasar_(\'' + escPasar_(s.blok) + '\',\'' + escPasar_(s.noKios) + '\')"><i class="fas fa-map-marker-alt"></i></button> '
 + btnBayar
 + '<button type="button" class="btn btn-outline-warning text-dark btn-sm" title="Perubahan Pengguna / Balik Nama SIMKL" onclick="bukaModalPerubahanPenggunaSimkl_(\'' + escPasar_(s.id) + '\')"><i class="fas fa-exchange-alt"></i></button> '
 + '<button type="button" class="btn btn-outline-primary btn-sm" title="Edit SIMKL" onclick="bukaModalSimklPasar(\'' + escPasar_(s.id) + '\')"><i class="fas fa-edit"></i></button> '
@@ -114007,6 +114459,685 @@ return res;
 }
 setTimeout(refreshHint, 0);
 })();
+// ============================================================================
+// TAB 10: DENAH KIOS PASAR DESA INTERAKTIF (BLOK D - J) SINKRON SIMKL PASAR
+// ============================================================================
+var PASAR_DENAH_W_ = 1060;
+var PASAR_DENAH_H_ = 1270;
+var PASAR_DENAH_LAYOUT_CACHE_ = null;
+function buildDenahPasarBlueprint_() {
+if (PASAR_DENAH_LAYOUT_CACHE_) return PASAR_DENAH_LAYOUT_CACHE_;
+var units = [];
+var stubs = [];
+var addPairCluster = function (blok, x, yStart, startNo, rowCount, rowH, cellW) {
+var cw = cellW || 58;
+var rh = rowH || 34;
+for (var r = 0; r < rowCount; r++) {
+var nOdd = startNo + (r * 2);
+var nEven = nOdd + 1;
+var isEdge = (r === 0 || r === rowCount - 1);
+units.push({ blok: blok, no: String(nOdd), x: x, y: yStart + (r * rh), w: cw, h: rh, isSudut: isEdge });
+units.push({ blok: blok, no: String(nEven), x: x + cw, y: yStart + (r * rh), w: cw, h: rh, isSudut: isEdge });
+}
+};
+// BLOK D (D1 - D50)
+addPairCluster('D', 28, 92, 1, 5, 34, 58);
+addPairCluster('D', 28, 300, 11, 5, 34, 58);
+addPairCluster('D', 28, 508, 21, 5, 34, 58);
+addPairCluster('D', 28, 716, 31, 5, 34, 58);
+addPairCluster('D', 28, 938, 41, 5, 34, 58);
+// BLOK E (E1 - E46)
+addPairCluster('E', 188, 160, 1, 3, 34, 58);
+addPairCluster('E', 188, 300, 7, 5, 34, 58);
+addPairCluster('E', 188, 508, 17, 5, 34, 58);
+addPairCluster('E', 188, 716, 27, 5, 34, 58);
+addPairCluster('E', 188, 938, 37, 5, 34, 58);
+// BLOK F (F1 - F42)
+addPairCluster('F', 348, 334, 1, 4, 34, 58);
+addPairCluster('F', 348, 508, 9, 5, 34, 58);
+addPairCluster('F', 348, 716, 19, 6, 31, 58);
+addPairCluster('F', 348, 938, 31, 6, 31, 58);
+// BLOK J (J1 - J7, dengan 1 slot kosong kiri di baris 3 & J7-J6 di baris 4)
+units.push({ blok: 'J', no: '1', x: 508, y: 542, w: 58, h: 34, isSudut: true });
+units.push({ blok: 'J', no: '2', x: 566, y: 542, w: 58, h: 34, isSudut: true });
+units.push({ blok: 'J', no: '3', x: 508, y: 576, w: 58, h: 34, isSudut: false });
+units.push({ blok: 'J', no: '4', x: 566, y: 576, w: 58, h: 34, isSudut: false });
+stubs.push({ x: 508, y: 610, w: 58, h: 34, label: '' });
+units.push({ blok: 'J', no: '5', x: 566, y: 610, w: 58, h: 34, isSudut: false });
+units.push({ blok: 'J', no: '7', x: 508, y: 644, w: 58, h: 34, isSudut: true });
+units.push({ blok: 'J', no: '6', x: 566, y: 644, w: 58, h: 34, isSudut: true });
+// BLOK I (I4 terpisah di atas, lalu I3, I2, I1, POS, dan 2 petak cadangan di bawahnya)
+units.push({ blok: 'I', no: '4', x: 668, y: 542, w: 58, h: 34, isSudut: true });
+units.push({ blok: 'I', no: '3', x: 668, y: 590, w: 58, h: 34, isSudut: true });
+units.push({ blok: 'I', no: '2', x: 668, y: 624, w: 58, h: 34, isSudut: false });
+units.push({ blok: 'I', no: '1', x: 668, y: 658, w: 58, h: 34, isSudut: true });
+stubs.push({ x: 668, y: 726, w: 58, h: 34, label: '' });
+stubs.push({ x: 668, y: 760, w: 58, h: 34, label: '' });
+// BLOK G (G1 - G18 vertikal + G26 di atas G19 + G19 - G24 horizontal)
+addPairCluster('G', 508, 716, 1, 5, 34, 58);
+addPairCluster('G', 508, 938, 11, 4, 34, 58);
+units.push({ blok: 'G', no: '26', x: 668, y: 938, w: 58, h: 34, isSudut: true });
+for (var gi = 0; gi < 6; gi++) {
+units.push({
+blok: 'G',
+no: String(19 + gi),
+x: 668 + (gi * 58),
+y: 972,
+w: 58,
+h: 34,
+isSudut: (gi === 0 || gi === 5)
+});
+}
+// BLOK H (H6, H5, H4 di kiri; H3, H2, H1 di kanan + 1 petak bawah H3)
+units.push({ blok: 'H', no: '6', x: 290, y: 1158, w: 58, h: 36, isSudut: true });
+units.push({ blok: 'H', no: '5', x: 348, y: 1158, w: 58, h: 36, isSudut: false });
+units.push({ blok: 'H', no: '4', x: 406, y: 1158, w: 58, h: 36, isSudut: true });
+units.push({ blok: 'H', no: '3', x: 566, y: 1158, w: 58, h: 36, isSudut: true });
+units.push({ blok: 'H', no: '2', x: 624, y: 1158, w: 58, h: 36, isSudut: false });
+units.push({ blok: 'H', no: '1', x: 682, y: 1158, w: 58, h: 36, isSudut: true });
+stubs.push({ x: 566, y: 1194, w: 58, h: 32, label: '' });
+var facilities = [
+{ id: 'tugu', cls: 'fas-tugu', x: 478, y: 54, w: 60, h: 30, html: '<i class="fas fa-landmark me-1"></i>DEPAN' },
+{ id: 'pos', cls: 'fas-pos', x: 668, y: 692, w: 58, h: 34, html: '<i class="fas fa-shield-alt me-1"></i>POS' },
+{ id: 'gudang', cls: 'fas-gudang', x: 740, y: 1166, w: 216, h: 60, html: '<div style="margin-top:16px;margin-right:48px;"><i class="fas fa-boxes me-1"></i>GUDANG</div>' },
+{ id: 'mushola', cls: 'fas-mushola', x: 804, y: 1114, w: 152, h: 76, html: '<i class="fas fa-mosque fs-5 mb-1"></i><div>MUSHOLA</div>' },
+{ id: 'wc', cls: 'fas-wc', x: 956, y: 1044, w: 68, h: 182, html: '<i class="fas fa-restroom fs-5 mb-1"></i><div>WC</div>' }
+];
+var blokTags = [
+{ blok: 'D', x: 28, y: 66, text: 'BLOK D (D1–D50)' },
+{ blok: 'E', x: 188, y: 134, text: 'BLOK E (E1–E46)' },
+{ blok: 'F', x: 348, y: 308, text: 'BLOK F (F1–F42)' },
+{ blok: 'J', x: 508, y: 516, text: 'BLOK J (J1–J7)' },
+{ blok: 'I', x: 668, y: 516, text: 'BLOK I' },
+{ blok: 'G', x: 508, y: 690, text: 'BLOK G (G1–G26)' },
+{ blok: 'H', x: 290, y: 1134, text: 'BLOK H (H1–H6)' }
+];
+var aisles = [
+{ x: 152, y: 120, w: 30, h: 980, text: 'LORONG D–E', vert: true },
+{ x: 312, y: 320, w: 30, h: 780, text: 'LORONG E–F', vert: true },
+{ x: 472, y: 520, w: 30, h: 580, text: 'LORONG UTAMA', vert: true },
+{ x: 632, y: 520, w: 30, h: 360, text: 'LORONG I–J', vert: true },
+{ x: 28, y: 268, w: 436, h: 26, text: 'JALUR LINTAS UTARA', vert: false },
+{ x: 28, y: 476, w: 436, h: 26, text: 'JALUR LINTAS TENGAH', vert: false },
+{ x: 28, y: 684, w: 436, h: 26, text: 'JALUR LINTAS', vert: false },
+{ x: 28, y: 906, w: 596, h: 26, text: 'JALUR LINTAS SELATAN', vert: false },
+{ x: 470, y: 1158, w: 90, h: 36, text: 'AKSES', vert: false }
+];
+PASAR_DENAH_LAYOUT_CACHE_ = { units: units, stubs: stubs, facilities: facilities, blokTags: blokTags, aisles: aisles };
+return PASAR_DENAH_LAYOUT_CACHE_;
+}
+function parseNomorKiosUnitList_(noRaw) {
+var s = String(noRaw === undefined || noRaw === null ? '' : noRaw).toUpperCase().trim();
+if (!s) return [];
+var rangeMatch = s.match(/^0*(\d+)\s*(?:-|S\/?D|SAMPAI)\s*0*(\d+)$/i);
+if (rangeMatch) {
+var a = parseInt(rangeMatch[1], 10);
+var b = parseInt(rangeMatch[2], 10);
+if (isFinite(a) && isFinite(b) && b >= a && (b - a) <= 20) {
+var arrR = [];
+for (var x = a; x <= b; x++) arrR.push(String(x));
+return arrR;
+}
+}
+var parts = s.split(/[,;&+\/]+/).map(function (p) { return normalizeNoKiosClient_(p); }).filter(Boolean);
+return parts.length ? parts : [normalizeNoKiosClient_(s)];
+}
+function buildDenahPasarSyncedData_() {
+var layout = buildDenahPasarBlueprint_();
+var simklList = (dataPasarBundle && Array.isArray(dataPasarBundle.simklList)) ? dataPasarBundle.simklList : [];
+var kiosList = (dataPasarBundle && Array.isArray(dataPasarBundle.kiosList)) ? dataPasarBundle.kiosList : [];
+var todayIso = todayIsoClientPasar_();
+var kiosById = {};
+var kiosByUnit = {};
+kiosList.forEach(function (k) {
+if (k.id) kiosById[k.id] = k;
+var bl = String(k.blok || '').toUpperCase().trim();
+parseNomorKiosUnitList_(k.noKios).forEach(function (noN) {
+var uk = bl + '::' + noN;
+if (!kiosByUnit[uk]) kiosByUnit[uk] = k;
+});
+});
+var simklByUnit = {};
+simklList.forEach(function (s) {
+var bl = String(s.blok || '').toUpperCase().trim();
+parseNomorKiosUnitList_(s.noKios).forEach(function (noN) {
+var uk = bl + '::' + noN;
+if (!simklByUnit[uk]) simklByUnit[uk] = s;
+});
+});
+var blueprintKeySet = {};
+var enrichedUnits = layout.units.map(function (u) {
+var uk = u.blok + '::' + u.no;
+blueprintKeySet[uk] = true;
+var simkl = simklByUnit[uk] || null;
+var kios = (simkl && simkl.idKios && kiosById[simkl.idKios]) ? kiosById[simkl.idKios] : (kiosByUnit[uk] || null);
+return enrichSingleDenahUnit_(u, simkl, kios, todayIso);
+});
+var extraUnits = [];
+var seenExtra = {};
+simklList.forEach(function (s) {
+var bl = String(s.blok || '').toUpperCase().trim();
+parseNomorKiosUnitList_(s.noKios).forEach(function (noN) {
+var uk = bl + '::' + noN;
+if (blueprintKeySet[uk] || seenExtra[uk]) return;
+seenExtra[uk] = true;
+var kios = (s.idKios && kiosById[s.idKios]) ? kiosById[s.idKios] : (kiosByUnit[uk] || null);
+extraUnits.push(enrichSingleDenahUnit_({ blok: bl, no: noN, isExtra: true }, s, kios, todayIso));
+});
+});
+kiosList.forEach(function (k) {
+var bl = String(k.blok || '').toUpperCase().trim();
+parseNomorKiosUnitList_(k.noKios).forEach(function (noN) {
+var uk = bl + '::' + noN;
+if (blueprintKeySet[uk] || seenExtra[uk]) return;
+seenExtra[uk] = true;
+extraUnits.push(enrichSingleDenahUnit_({ blok: bl, no: noN, isExtra: true }, null, k, todayIso));
+});
+});
+return { layout: layout, units: enrichedUnits, extraUnits: extraUnits };
+}
+function enrichSingleDenahUnit_(u, simkl, kios, todayIso) {
+var uk = u.blok + '::' + u.no;
+var nama = (simkl && simkl.namaPemegang) || (kios && kios.namaPemegang) || '';
+var noSimkl = (simkl && simkl.noSimkl) || (kios && kios.noSimkl) || '';
+var usaha = (simkl && simkl.jenisUsaha) || (kios && kios.keterangan) || '';
+var payStatus = kios ? String(kios.statusLunas || '') : (simkl && simkl.kiosTersambung ? String(simkl.statusLunasAktif || '') : '');
+var isExpired = !!(simkl && simkl.berlakuSampai && /^\d{4}-\d{2}-\d{2}$/.test(simkl.berlakuSampai) && simkl.berlakuSampai < todayIso);
+var statusCode = 'KOSONG';
+var cssCls = 'st-kosong';
+var dotColor = '#94a3b8';
+var statusText = 'Kosong / Belum Terdaftar';
+if (simkl) {
+if (payStatus === 'LUNAS') {
+statusCode = 'LUNAS';
+cssCls = 'st-lunas';
+dotColor = '#16a34a';
+statusText = 'SIMKL • Lunas';
+} else if (payStatus === 'CICILAN') {
+statusCode = 'CICILAN';
+cssCls = 'st-cicilan';
+dotColor = '#d97706';
+statusText = 'SIMKL • Cicilan';
+} else if (payStatus === 'BELUM LUNAS') {
+statusCode = 'BELUM';
+cssCls = 'st-belum';
+dotColor = '#dc2626';
+statusText = 'SIMKL • Belum Lunas';
+} else {
+statusCode = 'SIMKL';
+cssCls = 'st-simkl';
+dotColor = '#0284c7';
+statusText = 'SIMKL Aktif';
+}
+} else if (kios) {
+statusCode = 'TANPA_SIMKL';
+cssCls = 'st-kios-nosimkl';
+dotColor = '#7c3aed';
+statusText = 'Data Kios (Belum Ada SIMKL)';
+}
+if (isExpired) {
+cssCls += ' is-expired';
+statusText += ' (Kedaluwarsa)';
+}
+return Object.assign({}, u, {
+unitKey: uk,
+codeDisplay: u.blok + u.no,
+simkl: simkl,
+kios: kios,
+nama: nama,
+noSimkl: noSimkl,
+usaha: usaha,
+payStatus: payStatus,
+isExpired: isExpired,
+statusCode: statusCode,
+cssCls: cssCls,
+dotColor: dotColor,
+statusText: statusText
+});
+}
+function ringkasNamaPemilikDenah_(nama) {
+var s = String(nama || '').trim();
+if (!s) return 'Kosong';
+var words = s.replace(/^(H\.|Hj\.|Bpk\.|Ibu|Sdr\.|Ny\.|Tn\.)\s+/i, '').split(/\s+/).filter(Boolean);
+if (!words.length) return s.slice(0, 9);
+if (words[0].length >= 8) return words[0].slice(0, 8);
+if (words.length >= 2 && (words[0].length + words[1].length + 1) <= 10) return words[0] + ' ' + words[1];
+return words[0];
+}
+function setFilterBlokDenahPasar_(blok, btnEl) {
+filterBlokDenahAktif = blok || 'SEMUA';
+var grp = document.getElementById('psr_denah_blok_group');
+if (grp) {
+grp.querySelectorAll('button').forEach(function (b) {
+b.classList.remove('btn-success', 'active');
+b.classList.add('btn-outline-success');
+});
+}
+if (btnEl) {
+btnEl.classList.remove('btn-outline-success');
+btnEl.classList.add('btn-success', 'active');
+}
+renderDenahPasarUI(false);
+}
+window.setFilterBlokDenahPasar_ = setFilterBlokDenahPasar_;
+function setFilterStatusDenahPasar_(stCode, btnEl) {
+filterStatusDenahAktif = stCode || 'SEMUA';
+var bar = document.getElementById('psr_denah_legend_bar');
+if (bar) {
+bar.querySelectorAll('.psr-denah-legend-chip').forEach(function (b) {
+b.classList.toggle('active', b.getAttribute('data-st') === filterStatusDenahAktif);
+});
+}
+renderDenahPasarUI(false);
+}
+window.setFilterStatusDenahPasar_ = setFilterStatusDenahPasar_;
+function applyZoomDenahPasar_() {
+var vp = document.getElementById('psr_denah_viewport');
+var sizer = document.getElementById('psr_denah_scale_sizer');
+var stage = document.getElementById('psr_denah_stage');
+var lbl = document.getElementById('psr_denah_zoom_lbl');
+if (!sizer || !stage) return;
+var scale = 1;
+if (zoomDenahAktif === 'fit') {
+var availW = vp ? Math.max(320, vp.clientWidth - 32) : 760;
+scale = Math.min(1.08, Math.max(0.42, availW / PASAR_DENAH_W_));
+} else {
+scale = Math.min(1.6, Math.max(0.45, parseFloat(zoomDenahAktif) || 1));
+}
+stage.style.transform = 'scale(' + scale.toFixed(4) + ')';
+sizer.style.width = Math.round(PASAR_DENAH_W_ * scale) + 'px';
+sizer.style.height = Math.round(PASAR_DENAH_H_ * scale) + 'px';
+if (lbl) lbl.textContent = (zoomDenahAktif === 'fit') ? ('Fit (' + Math.round(scale * 100) + '%)') : (Math.round(scale * 100) + '%');
+}
+function aturZoomDenahPasar_(deltaOrMode) {
+if (deltaOrMode === 'fit' || deltaOrMode === 1) {
+zoomDenahAktif = deltaOrMode;
+} else {
+var cur = (zoomDenahAktif === 'fit')
+? ((function () {
+var vp = document.getElementById('psr_denah_viewport');
+var availW = vp ? Math.max(320, vp.clientWidth - 32) : 760;
+return Math.min(1.08, Math.max(0.42, availW / PASAR_DENAH_W_));
+})())
+: (parseFloat(zoomDenahAktif) || 1);
+zoomDenahAktif = Math.min(1.6, Math.max(0.45, Math.round((cur + Number(deltaOrMode)) * 20) / 20));
+}
+applyZoomDenahPasar_();
+}
+window.aturZoomDenahPasar_ = aturZoomDenahPasar_;
+function renderDenahPasarUI(recalcZoom) {
+var canvas = document.getElementById('psr_denah_canvas');
+if (!canvas) return;
+var synced = buildDenahPasarSyncedData_();
+var allUnits = synced.units;
+var extraUnits = synced.extraUnits;
+var totalUnits = allUnits.length;
+var simklCount = 0;
+var lunasCount = 0;
+var tunggakCount = 0;
+var kosongCount = 0;
+var expiredCount = 0;
+allUnits.concat(extraUnits).forEach(function (u) {
+if (u.simkl) simklCount++;
+if (u.statusCode === 'LUNAS') lunasCount++;
+else if (u.statusCode === 'CICILAN' || u.statusCode === 'BELUM') tunggakCount++;
+else if (u.statusCode === 'KOSONG') kosongCount++;
+if (u.isExpired) expiredCount++;
+});
+var pctSimkl = totalUnits > 0 ? Math.round((simklCount / totalUnits) * 1000) / 10 : 0;
+var setTxt = function (id, txt) { var el = document.getElementById(id); if (el) el.innerText = txt; };
+setTxt('psr_denah_stat_total', totalUnits + ' Kios');
+setTxt('psr_denah_stat_simkl', simklCount + ' (' + pctSimkl + '%)');
+setTxt('psr_denah_stat_lunas', lunasCount + ' Kios');
+setTxt('psr_denah_stat_tunggak', tunggakCount + ' Kios');
+setTxt('psr_denah_stat_kosong', kosongCount + ' Kios');
+setTxt('psr_denah_stat_expired', expiredCount + ' Unit');
+var q = String((document.getElementById('psr_denah_search') || {}).value || '').toLowerCase().trim();
+var thAktif = (dataPasarBundle && dataPasarBundle.tahunAktif) ? dataPasarBundle.tahunAktif : String(new Date().getFullYear());
+var cfg = (typeof WEBSITE_SETTING !== 'undefined' && WEBSITE_SETTING) ? WEBSITE_SETTING : {};
+var idn = (typeof getIdentitasDesaAktifClient_ === 'function') ? getIdentitasDesaAktifClient_(cfg) : { desaPlain: '' };
+var desaLabelDenah = String(idn.desaPlain || '').replace(/^\s*DESA\s+/i, '').trim().toUpperCase();
+if (desaLabelDenah === 'DESA') desaLabelDenah = '';
+var titleDenahText = 'DENAH KIOS PASAR DESA' + (desaLabelDenah ? (' ' + desaLabelDenah) : '');
+var headerHtml = '<div class="psr-denah-header-bar">'
++ '<span class="psr-denah-compass"><i class="fas fa-compass text-warning"></i> UTARA &uarr;</span>'
++ '<span class="psr-denah-title-chip"><i class="fas fa-store me-1"></i> ' + escPasar_(titleDenahText) + '</span>'
++ '<span class="badge bg-dark rounded-pill px-3 py-1" style="font-size:10px;">Thn: ' + escPasar_(thAktif) + ' &bull; ' + simklCount + '/' + totalUnits + ' SIMKL</span>'
++ '</div>';
+var aislesHtml = synced.layout.aisles.map(function (a) {
+return '<div class="psr-denah-aisle' + (a.vert ? ' vertical' : '') + '" style="left:' + a.x + 'px;top:' + a.y + 'px;width:' + a.w + 'px;height:' + a.h + 'px;">' + escPasar_(a.text) + '</div>';
+}).join('');
+var tagsHtml = synced.layout.blokTags.map(function (t) {
+var dimTag = (filterBlokDenahAktif !== 'SEMUA' && filterBlokDenahAktif !== t.blok) ? ' style="left:' + t.x + 'px;top:' + t.y + 'px;opacity:0.25;"' : ' style="left:' + t.x + 'px;top:' + t.y + 'px;"';
+return '<div class="psr-denah-blok-tag"' + dimTag + '>' + escPasar_(t.text) + '</div>';
+}).join('');
+var stubsHtml = synced.layout.stubs.map(function (s) {
+return '<div class="psr-denah-stub" style="left:' + s.x + 'px;top:' + s.y + 'px;width:' + s.w + 'px;height:' + s.h + 'px;">' + escPasar_(s.label || '') + '</div>';
+}).join('');
+var facHtml = synced.layout.facilities.map(function (f) {
+return '<div class="psr-denah-fasilitas ' + f.cls + '" style="left:' + f.x + 'px;top:' + f.y + 'px;width:' + f.w + 'px;height:' + f.h + 'px;">' + f.html + '</div>';
+}).join('');
+var unitMatchesFilters = function (u) {
+if (filterBlokDenahAktif !== 'SEMUA' && u.blok !== filterBlokDenahAktif) return false;
+if (filterStatusDenahAktif === 'LUNAS' && u.statusCode !== 'LUNAS') return false;
+if (filterStatusDenahAktif === 'SIMKL' && u.statusCode !== 'SIMKL') return false;
+if (filterStatusDenahAktif === 'CICILAN' && u.statusCode !== 'CICILAN') return false;
+if (filterStatusDenahAktif === 'BELUM' && u.statusCode !== 'BELUM') return false;
+if (filterStatusDenahAktif === 'TANPA_SIMKL' && u.statusCode !== 'TANPA_SIMKL') return false;
+if (filterStatusDenahAktif === 'KOSONG' && u.statusCode !== 'KOSONG') return false;
+if (filterStatusDenahAktif === 'EXPIRED' && !u.isExpired) return false;
+return true;
+};
+var unitMatchesSearch = function (u) {
+if (!q) return false;
+var hay = [u.codeDisplay, 'blok ' + u.blok, 'no ' + u.no, u.nama, u.noSimkl, u.usaha, u.statusText, (u.simkl && u.simkl.nik) || ''].join(' ').toLowerCase();
+return hay.indexOf(q) !== -1;
+};
+var unitsHtml = allUnits.map(function (u) {
+var okFilter = unitMatchesFilters(u);
+var isMatch = q ? unitMatchesSearch(u) : false;
+var isDim = (!okFilter) || (q && !isMatch);
+var isSel = (selectedDenahUnitKey === u.unitKey);
+var cls = 'psr-denah-kios ' + u.cssCls + (isSel ? ' is-selected' : '') + (isMatch ? ' is-match' : '') + (isDim ? ' is-dimmed' : '');
+var ownerTxt = ringkasNamaPemilikDenah_(u.nama);
+var tip = 'Blok ' + u.blok + ' No. ' + u.no + ' — ' + (u.nama || 'Kosong') + (u.noSimkl ? (' | SIMKL: ' + u.noSimkl) : '') + ' | ' + u.statusText;
+return '<button type="button" class="' + cls + '" data-unit-key="' + escPasar_(u.unitKey) + '" '
++ 'style="left:' + u.x + 'px;top:' + u.y + 'px;width:' + u.w + 'px;height:' + u.h + 'px;" '
++ 'title="' + escPasar_(tip) + '" onclick="pilihUnitDenahPasar_(\'' + escPasar_(u.blok) + '\',\'' + escPasar_(u.no) + '\')">'
++ '<div class="psr-dk-top">'
++ '<span class="psr-dk-code">' + escPasar_(u.blok) + '<sub>' + escPasar_(u.no) + '</sub></span>'
++ '<span class="psr-dk-dot" style="background:' + u.dotColor + ';"></span>'
++ '</div>'
++ '<div class="psr-dk-owner">' + escPasar_(ownerTxt) + '</div>'
++ '</button>';
+}).join('');
+canvas.innerHTML = headerHtml + aislesHtml + tagsHtml + stubsHtml + facHtml + unitsHtml;
+var extraWrap = document.getElementById('psr_denah_extra_wrap');
+if (extraWrap) {
+if (!extraUnits.length) {
+extraWrap.classList.add('d-none');
+extraWrap.innerHTML = '';
+} else {
+extraWrap.classList.remove('d-none');
+extraWrap.innerHTML = '<div class="card border-0 shadow-sm rounded-4"><div class="card-body p-3">'
++ '<div class="small fw-bold text-secondary mb-2"><i class="fas fa-plus-square me-1 text-teal"></i>Unit Kios / SIMKL Tambahan di Luar Grid Denah Standar (' + extraUnits.length + ')</div>'
++ '<div class="d-flex flex-wrap gap-2">'
++ extraUnits.map(function (eu) {
+var selCls = (selectedDenahUnitKey === eu.unitKey) ? ' ring-2 border-dark fw-bold' : '';
+return '<button type="button" class="btn btn-sm btn-outline-secondary rounded-3' + selCls + '" onclick="pilihUnitDenahPasar_(\'' + escPasar_(eu.blok) + '\',\'' + escPasar_(eu.no) + '\')">'
++ '<span class="badge bg-dark me-1">' + escPasar_(eu.codeDisplay) + '</span>' + escPasar_(eu.nama || 'Unit Terdaftar')
++ '</button>';
+}).join('')
++ '</div></div></div>';
+}
+}
+renderInspectorDenahPasar_(allUnits.concat(extraUnits));
+if (recalcZoom || zoomDenahAktif === 'fit') {
+setTimeout(applyZoomDenahPasar_, 20);
+} else {
+applyZoomDenahPasar_();
+}
+}
+window.renderDenahPasarUI = renderDenahPasarUI;
+function pilihUnitDenahPasar_(blok, noKios) {
+selectedDenahUnitKey = String(blok || '').toUpperCase().trim() + '::' + normalizeNoKiosClient_(noKios);
+renderDenahPasarUI(false);
+}
+window.pilihUnitDenahPasar_ = pilihUnitDenahPasar_;
+function renderInspectorDenahPasar_(allCombinedUnits) {
+var body = document.getElementById('psr_denah_inspector_body');
+var badge = document.getElementById('psr_denah_insp_badge');
+if (!body) return;
+var u = selectedDenahUnitKey
+? (allCombinedUnits || []).filter(function (x) { return x.unitKey === selectedDenahUnitKey; })[0]
+: null;
+if (!u) {
+if (badge) {
+badge.className = 'badge bg-light text-secondary border';
+badge.textContent = 'Ringkasan Blok';
+}
+var blokOrder = ['D', 'E', 'F', 'G', 'H', 'I', 'J'];
+var rowsBlok = blokOrder.map(function (bl) {
+var listB = (allCombinedUnits || []).filter(function (x) { return x.blok === bl && !x.isExtra; });
+var simB = listB.filter(function (x) { return !!x.simkl; }).length;
+var lunB = listB.filter(function (x) { return x.statusCode === 'LUNAS'; }).length;
+var kosB = listB.filter(function (x) { return x.statusCode === 'KOSONG'; }).length;
+return '<tr style="cursor:pointer;" onclick="setFilterBlokDenahPasar_(\'' + bl + '\', document.querySelector(\'#psr_denah_blok_group button[onclick*=\\\'\' + \'' + bl + '\' + \'\\\']\'))">'
++ '<td><span class="badge bg-dark">Blok ' + bl + '</span></td>'
++ '<td class="text-center fw-bold">' + listB.length + '</td>'
++ '<td class="text-center text-info-emphasis fw-bold">' + simB + '</td>'
++ '<td class="text-center text-success fw-bold">' + lunB + '</td>'
++ '<td class="text-center text-muted">' + kosB + '</td>'
++ '</tr>';
+}).join('');
+body.innerHTML = '<div class="alert alert-info py-2 px-3 small mb-3">'
++ '<i class="fas fa-hand-pointer me-1"></i> Klik unit kios pada denah (cth: <b>D1</b>, <b>G15</b>, <b>I4</b>, <b>J1</b>) untuk mengelola SIMKL, mencetak A4, atau input pembayaran sewa.'
++ '</div>'
++ '<div class="fw-bold small text-secondary mb-2"><i class="fas fa-layer-group me-1 text-teal"></i>Rekapitulasi Hunian &amp; SIMKL Per Blok</div>'
++ '<div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0" style="font-size:0.8rem;">'
++ '<thead class="table-light"><tr><th>Blok</th><th class="text-center">Unit</th><th class="text-center">SIMKL</th><th class="text-center">Lunas</th><th class="text-center">Kosong</th></tr></thead>'
++ '<tbody>' + rowsBlok + '</tbody></table></div>';
+return;
+}
+if (badge) {
+badge.className = 'badge bg-dark';
+badge.textContent = 'Blok ' + u.blok + ' No. ' + u.no;
+}
+var s = u.simkl;
+var k = u.kios;
+var thAktif = (dataPasarBundle && dataPasarBundle.tahunAktif && dataPasarBundle.tahunAktif !== 'SEMUA')
+? ('Thn ' + dataPasarBundle.tahunAktif)
+: 'Semua Thn';
+var posLetakTag = u.isSudut ? '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Posisi Sudut</span>' : '<span class="badge bg-light text-secondary border">Posisi Tengah</span>';
+var headHtml = '<div class="d-flex justify-content-between align-items-start gap-2 pb-2 mb-2 border-bottom">'
++ '<div>'
++ '<div class="fs-5 fw-bold text-dark">Blok ' + escPasar_(u.blok) + ' No. ' + escPasar_(u.no) + '</div>'
++ '<div class="d-flex flex-wrap gap-1 mt-1">' + posLetakTag + ' <span class="badge" style="background:' + u.dotColor + ';">' + escPasar_(u.statusText) + '</span></div>'
++ '</div>'
++ '<button type="button" class="btn btn-outline-secondary btn-xs py-0 px-2" onclick="selectedDenahUnitKey=\'\';renderDenahPasarUI(false);" title="Kembali ke Ringkasan Blok">&times;</button>'
++ '</div>';
+if (!s && !k) {
+body.innerHTML = headHtml
++ '<div class="text-center py-3 px-2 bg-light rounded-3 border mb-3">'
++ '<i class="fas fa-store-slash fs-3 text-muted mb-2"></i>'
++ '<div class="fw-bold text-dark small">Kios Ini Belum Terdaftar di SIMKL Maupun Data Kios</div>'
++ '<div class="text-muted" style="font-size:0.78rem;">Klik tombol di bawah untuk langsung menerbitkan SIMKL baru atau mendaftarkan unit kios pada posisi ini.</div>'
++ '</div>'
++ '<div class="d-grid gap-2">'
++ '<button type="button" class="btn btn-success btn-sm rounded-pill fw-bold" onclick="bukaModalSimklUntukSlotDenah_(\'' + escPasar_(u.blok) + '\',\'' + escPasar_(u.no) + '\',' + (u.isSudut ? 'true' : 'false') + ')"><i class="fas fa-id-card me-1"></i> Daftarkan SIMKL Baru (Otomatis Buat Kios)</button>'
++ '<button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold" onclick="bukaModalKiosUntukSlotDenah_(\'' + escPasar_(u.blok) + '\',\'' + escPasar_(u.no) + '\')"><i class="fas fa-plus-circle me-1"></i> Tambah ke Data Kios Saja</button>'
++ '</div>';
+return;
+}
+var simklHtml = '';
+if (s) {
+var fotoBox = s.fotoUrl
+? '<img src="' + escPasar_(s.fotoUrl) + '" alt="Pas Foto" class="rounded border shadow-sm flex-shrink-0" style="width:52px;height:68px;object-fit:cover;">'
+: '<div class="rounded border bg-light text-muted d-flex align-items-center justify-content-center flex-shrink-0 text-center" style="width:52px;height:68px;font-size:0.65rem;">Tanpa<br>Foto</div>';
+var jmlSlotIsi = (s.pengesahanSlots || []).filter(function (sl) { return sl.terisi; }).length;
+var expBadge = u.isExpired
+? '<span class="badge bg-danger">Kedaluwarsa</span>'
+: '<span class="badge bg-success-subtle text-success border border-success-subtle">Aktif</span>';
+var histCount = Array.isArray(s.riwayatPerubahanPengguna) ? s.riwayatPerubahanPengguna.length : 0;
+simklHtml = '<div class="p-2 rounded-3 border bg-light mb-3">'
++ '<div class="d-flex gap-2 align-items-start">'
++ fotoBox
++ '<div class="flex-grow-1 min-w-0">'
++ '<div class="fw-bold text-dark text-truncate">' + escPasar_(s.namaPemegang) + '</div>'
++ '<div class="small text-primary font-monospace text-truncate" title="' + escPasar_(s.noSimkl) + '">' + escPasar_(s.noSimkl) + '</div>'
++ (s.jenisUsaha ? ('<div class="small fw-semibold text-teal">' + escPasar_(s.jenisUsaha) + '</div>') : '')
++ '<div class="mt-1 d-flex flex-wrap gap-1">' + expBadge + ' <span class="badge bg-info text-dark">' + jmlSlotIsi + '/10 Pengesahan</span>'
++ (histCount ? (' <span class="badge bg-warning text-dark">' + histCount + 'x Balik Nama</span>') : '')
++ '</div>'
++ '</div>'
++ '</div>'
++ '<div class="mt-2 pt-2 border-top small text-muted" style="font-size:0.75rem;">'
++ (s.nik ? ('<div><b>NIK:</b> ' + escPasar_(formatNikSimklDisplay_(s.nik)) + '</div>') : '')
++ '<div><b>Masa Berlaku:</b> ' + escPasar_(s.tglTerbit ? fmtTanggalIndoPasar_(s.tglTerbit) : '-') + ' s.d. <b class="' + (u.isExpired ? 'text-danger' : 'text-dark') + '">' + escPasar_(s.berlakuSampai ? fmtTanggalIndoPasar_(s.berlakuSampai) : '-') + '</b></div>'
++ (s.alamat ? ('<div><b>Alamat:</b> ' + escPasar_(s.alamat).replace(/\n/g, ', ') + '</div>') : '')
++ '</div>'
++ '</div>';
+} else {
+simklHtml = '<div class="alert alert-warning py-2 px-3 small mb-3">'
++ '<div class="fw-bold"><i class="fas fa-exclamation-circle me-1"></i>Kios Belum Memiliki SIMKL</div>'
++ '<div>Pemegang tercatat di Data Kios: <b>' + escPasar_(k.namaPemegang || '-') + '</b>.</div>'
++ '<button type="button" class="btn btn-dark btn-sm rounded-pill mt-2 fw-bold" onclick="bukaModalSimklUntukKios(\'' + escPasar_(k.id) + '\')"><i class="fas fa-id-card me-1"></i> Terbitkan SIMKL Sekarang</button>'
++ '</div>';
+}
+var finHtml = '';
+if (k) {
+var lunasTags = (k.riwayatLunasPerTahun || []).map(function (yr) {
+return '<span class="badge bg-success me-1">' + escPasar_(yr.tahun) + ' ✓</span>';
+}).join('');
+finHtml = '<div class="p-2 rounded-3 border mb-3 small">'
++ '<div class="d-flex justify-content-between align-items-center fw-bold mb-1">'
++ '<span><i class="fas fa-coins text-success me-1"></i>Sewa Kios (' + escPasar_(thAktif) + ')</span>'
++ '<span class="badge ' + (k.statusLunas === 'LUNAS' ? 'bg-success' : (k.statusLunas === 'CICILAN' ? 'bg-warning text-dark' : 'bg-danger')) + '">' + escPasar_(k.statusLunas) + '</span>'
++ '</div>'
++ '<div class="d-flex justify-content-between"><span>Nilai Kontrak:</span><b>' + fmtRpPasar_(k.nilaiKontrak) + '</b></div>'
++ '<div class="d-flex justify-content-between"><span>Sudah Dibayar:</span><b class="text-success">' + fmtRpPasar_(k.totalTerbayar) + '</b></div>'
++ '<div class="d-flex justify-content-between"><span>Terutang:</span><b class="' + (k.terutang > 0 ? 'text-danger' : 'text-muted') + '">' + fmtRpPasar_(k.terutang) + '</b></div>'
++ (lunasTags ? ('<div class="mt-1 pt-1 border-top">Lunas: ' + lunasTags + '</div>') : '')
++ '</div>';
+}
+var acts = [];
+if (s) {
+acts.push('<button type="button" class="btn btn-dark btn-sm fw-bold" onclick="bukaModalPreviewSimkl(\'' + escPasar_(s.id) + '\')"><i class="fas fa-eye me-1"></i> Preview &amp; Cetak SIMKL A4</button>');
+acts.push('<div class="row g-1">'
++ '<div class="col-6"><button type="button" class="btn btn-outline-primary btn-sm w-100 fw-bold" onclick="bukaModalSimklPasar(\'' + escPasar_(s.id) + '\')"><i class="fas fa-edit me-1"></i> Edit SIMKL</button></div>'
++ '<div class="col-6"><button type="button" class="btn btn-outline-warning text-dark btn-sm w-100 fw-bold" onclick="bukaModalPerubahanPenggunaSimkl_(\'' + escPasar_(s.id) + '\')"><i class="fas fa-exchange-alt me-1"></i> Balik Nama</button></div>'
++ '</div>');
+acts.push('<button type="button" class="btn btn-outline-danger btn-sm fw-bold" onclick="bukaModalCetakKartuSetoranPasar(\'' + escPasar_(s.id) + '\',\'simkl\')"><i class="fas fa-file-invoice me-1"></i> Kartu Setoran &amp; Terima</button>');
+}
+if (k) {
+acts.push('<div class="row g-1">'
++ '<div class="col-6"><button type="button" class="btn btn-success btn-sm w-100 fw-bold" onclick="bukaModalBayarKios(\'' + escPasar_(k.id) + '\')"><i class="fas fa-money-bill-wave me-1"></i> Bayar Sewa</button></div>'
++ '<div class="col-6"><button type="button" class="btn btn-outline-info btn-sm w-100 fw-bold" onclick="bukaModalRiwayatBayarKios(\'' + escPasar_(k.id) + '\')"><i class="fas fa-history me-1"></i> Riwayat</button></div>'
++ '</div>');
+if (k.statusLunas === 'LUNAS') {
+acts.push('<button type="button" class="btn btn-outline-success btn-sm fw-bold" onclick="cetakKwitansiLunasKios(\'' + escPasar_(k.id) + '\')"><i class="fas fa-print me-1"></i> Cetak Kwitansi Lunas</button>');
+}
+}
+body.innerHTML = headHtml + simklHtml + finHtml + '<div class="d-grid gap-2">' + acts.join('') + '</div>';
+}
+function bukaModalSimklUntukSlotDenah_(blok, noKios, isSudut) {
+bukaModalSimklPasar('');
+var bl = String(blok || 'D').toUpperCase().trim();
+var noClean = normalizeNoKiosClient_(noKios) || String(noKios || '');
+var padNo = /^\d+$/.test(noClean) ? ('000' + noClean).slice(-3) : noClean;
+var blEl = document.getElementById('psr_simkl_blok');
+var noEl = document.getElementById('psr_simkl_nokios');
+var sudEl = document.getElementById('psr_simkl_sudut');
+var tenEl = document.getElementById('psr_simkl_tengah');
+if (blEl) blEl.value = bl;
+if (noEl) noEl.value = padNo;
+if (sudEl) sudEl.value = isSudut ? '1' : '0';
+if (tenEl) tenEl.value = isSudut ? '0' : '1';
+autoFormatNomorSimkl_();
+}
+window.bukaModalSimklUntukSlotDenah_ = bukaModalSimklUntukSlotDenah_;
+function bukaModalKiosUntukSlotDenah_(blok, noKios) {
+bukaModalKiosPasar('');
+var blEl = document.getElementById('psr_kios_blok');
+var noEl = document.getElementById('psr_kios_no');
+if (blEl) blEl.value = String(blok || 'D').toUpperCase().trim();
+if (noEl) noEl.value = normalizeNoKiosClient_(noKios) || String(noKios || '');
+}
+window.bukaModalKiosUntukSlotDenah_ = bukaModalKiosUntukSlotDenah_;
+function lihatKiosDiDenahPasar_(blok, noKios) {
+var bl = String(blok || '').toUpperCase().trim();
+var units = parseNomorKiosUnitList_(noKios);
+var firstNo = units[0] || normalizeNoKiosClient_(noKios);
+if (!bl || !firstNo) return;
+filterBlokDenahAktif = 'SEMUA';
+filterStatusDenahAktif = 'SEMUA';
+var grpB = document.getElementById('psr_denah_blok_group');
+if (grpB) {
+grpB.querySelectorAll('button').forEach(function (b, idx) {
+b.classList.toggle('btn-success', idx === 0);
+b.classList.toggle('active', idx === 0);
+b.classList.toggle('btn-outline-success', idx !== 0);
+});
+}
+var barS = document.getElementById('psr_denah_legend_bar');
+if (barS) {
+barS.querySelectorAll('.psr-denah-legend-chip').forEach(function (b) {
+b.classList.toggle('active', b.getAttribute('data-st') === 'SEMUA');
+});
+}
+var searchEl = document.getElementById('psr_denah_search');
+if (searchEl) searchEl.value = '';
+selectedDenahUnitKey = bl + '::' + firstNo;
+pindahTabPasar('denah', document.getElementById('tab-btn-psr-denah'));
+setTimeout(function () {
+var vp = document.getElementById('psr_denah_viewport');
+var tile = document.querySelector('#psr_denah_canvas button[data-unit-key="' + selectedDenahUnitKey + '"]');
+if (vp && tile && typeof tile.scrollIntoView === 'function') {
+tile.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+}
+}, 140);
+}
+window.lihatKiosDiDenahPasar_ = lihatKiosDiDenahPasar_;
+function cetakDenahPasarUI() {
+if (!dataPasarBundle) return;
+var synced = buildDenahPasarSyncedData_();
+var canvasEl = document.getElementById('psr_denah_canvas');
+if (!canvasEl) renderDenahPasarUI(false);
+canvasEl = document.getElementById('psr_denah_canvas');
+if (!canvasEl) return;
+var cloneHtml = canvasEl.innerHTML;
+var simklList = dataPasarBundle.simklList || [];
+var thAktif = dataPasarBundle.tahunAktif || String(new Date().getFullYear());
+var summaryBlokRows = ['D', 'E', 'F', 'G', 'H', 'I', 'J'].map(function (bl) {
+var uBlok = synced.units.filter(function (x) { return x.blok === bl; });
+var sBlok = uBlok.filter(function (x) { return !!x.simkl; }).length;
+var lBlok = uBlok.filter(function (x) { return x.statusCode === 'LUNAS'; }).length;
+var tBlok = uBlok.filter(function (x) { return x.statusCode === 'CICILAN' || x.statusCode === 'BELUM'; }).length;
+var kBlok = uBlok.filter(function (x) { return x.statusCode === 'KOSONG'; }).length;
+return '<tr><td style="text-align:center;font-weight:bold;">Blok ' + bl + '</td><td style="text-align:center;">' + uBlok.length + '</td><td style="text-align:center;">' + sBlok + '</td><td style="text-align:center;">' + lBlok + '</td><td style="text-align:center;">' + tBlok + '</td><td style="text-align:center;">' + kBlok + '</td></tr>';
+}).join('');
+var listRows = simklList.map(function (s, i) {
+return '<tr><td style="text-align:center;">' + (i + 1) + '</td><td>Blok ' + escPasar_(s.blok) + ' No. ' + escPasar_(s.noKios) + '</td><td>' + escPasar_(s.noSimkl) + '</td><td><b>' + escPasar_(s.namaPemegang) + '</b></td><td>' + escPasar_(s.jenisUsaha || '-') + '</td><td style="text-align:center;">' + escPasar_(s.statusLunasAktif || '-') + '</td></tr>';
+}).join('');
+var html = buildKopPemerintahDesaPasarHtml_()
++ '<div style="text-align:center;margin-bottom:6px;">'
++ '<div style="font-size:12pt;font-weight:bold;">DENAH KIOS PASAR DESA (SINKRON DATABASE SIMKL)</div>'
++ '<div style="font-size:8.5pt;">Tahun Anggaran: <b>' + escPasar_(thAktif) + '</b> | Total Unit: <b>' + synced.units.length + ' Kios (Blok D–J)</b> | Terdaftar SIMKL: <b>' + simklList.length + '</b></div>'
++ '</div>'
++ '<div class="psr-denah-print-sheet" style="display:flex;gap:12px;align-items:flex-start;">'
++ '<div style="width:580px;height:695px;position:relative;flex-shrink:0;overflow:hidden;border:1px solid #94a3b8;border-radius:8px;">'
++ '<div class="psr-denah-canvas" style="transform:scale(0.547);transform-origin:top left;">' + cloneHtml + '</div>'
++ '</div>'
++ '<div style="flex:1 1 auto;font-size:8pt;">'
++ '<div style="font-weight:bold;margin-bottom:4px;">LEGENDA STATUS KIOS &amp; SIMKL</div>'
++ '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;">'
++ '<div style="padding:3px 6px;border:1px solid #16a34a;background:#dcfce7;">SIMKL + Lunas</div>'
++ '<div style="padding:3px 6px;border:1px solid #0284c7;background:#e0f2fe;">SIMKL Aktif</div>'
++ '<div style="padding:3px 6px;border:1px solid #d97706;background:#fef3c7;">Cicilan</div>'
++ '<div style="padding:3px 6px;border:1px solid #dc2626;background:#fee2e2;">Belum Lunas</div>'
++ '<div style="padding:3px 6px;border:1px solid #7c3aed;background:#ede9fe;">Kios Tanpa SIMKL</div>'
++ '<div style="padding:3px 6px;border:1px dashed #64748b;background:#ffffff;">Kosong</div>'
++ '</div>'
++ '<div style="font-weight:bold;margin-bottom:4px;">REKAPITULASI PER BLOK (D–J)</div>'
++ '<table class="psr-table" style="width:100%;font-size:7.6pt;margin-bottom:8px;">'
++ '<thead><tr style="background:#e2e8f0;"><th>Blok</th><th>Unit</th><th>SIMKL</th><th>Lunas</th><th>Tunggak</th><th>Kosong</th></tr></thead>'
++ '<tbody>' + summaryBlokRows + '</tbody></table>'
++ '</div>'
++ '</div>'
++ '<div style="page-break-before:always;break-before:page;padding-top:6px;">'
++ '<div style="font-weight:bold;font-size:10pt;margin-bottom:6px;">DAFTAR PEMEGANG IZIN KIOS/LOS PASAR (SIMKL)</div>'
++ '<table class="psr-table" style="width:100%;font-size:8pt;"><thead><tr style="background:#e2e8f0;">'
++ '<th>No</th><th>Unit Kios</th><th>Nomor SIMKL</th><th>Nama Pemegang</th><th>Jenis Usaha</th><th>Status Sewa</th>'
++ '</tr></thead><tbody>' + (listRows || '<tr><td colspan="6" style="text-align:center;">Belum ada data SIMKL terdaftar.</td></tr>') + '</tbody></table>'
++ '</div>';
+cetakDokumenPasarHtml_(html, true, '');
+}
+window.cetakDenahPasarUI = cetakDenahPasarUI;
+window.addEventListener('resize', function () {
+if (activeTabPasar === 'denah' && zoomDenahAktif === 'fit') {
+applyZoomDenahPasar_();
+}
+});
 </script>
 
 <script>window.__RSM_CURRENT_INC__='JsBanner';</script>
