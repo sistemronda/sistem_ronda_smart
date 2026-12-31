@@ -8,11 +8,11 @@
   <!-- Konfigurasi PWA, Auto-Update GitHub Pages & Polyfill Google Apps Script -->
   <meta name="theme-color" content="#0c3b66">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261230194618">
-  <script>window.__RSM_BUILD_VERSION__ = "4.0.20261230194618";</script>
-  <script src="./config.js?v=20261230194618"></script>
-  <script src="./gas-shim.js?v=20261230194618"></script>
-  <script src="./pwa-updater.js?v=20261230194618"></script>
+  <link rel="manifest" href="./manifest.webmanifest?v=20261231095236">
+  <script>window.__RSM_BUILD_VERSION__ = "4.0.20261231095236";</script>
+  <script src="./config.js?v=20261231095236"></script>
+  <script src="./gas-shim.js?v=20261231095236"></script>
+  <script src="./pwa-updater.js?v=20261231095236"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sistem Ronda">
@@ -2299,6 +2299,7 @@ transition: all 0.15s ease;
 cursor: pointer;
 }
 .abs-status-pill-btn.active-hadir { background: #dcfce7; border-color: #16a34a; color: #15803d; box-shadow: 0 3px 10px rgba(22,163,74,0.16); }
+.abs-status-pill-btn.active-terlambat { background: #ffedd5; border-color: #ea580c; color: #9a3412; box-shadow: 0 3px 10px rgba(234,88,12,0.18); }
 .abs-status-pill-btn.active-lapangan { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; box-shadow: 0 3px 10px rgba(37,99,235,0.16); }
 .abs-status-pill-btn.active-izin { background: #fef9c3; border-color: #ca8a04; color: #a16207; box-shadow: 0 3px 10px rgba(202,138,4,0.16); }
 .abs-status-pill-btn.active-sakit { background: #fee2e2; border-color: #dc2626; color: #b91c1c; box-shadow: 0 3px 10px rgba(220,38,38,0.16); }
@@ -16575,29 +16576,30 @@ Aktifkan Pengecualian Hak Akses Khusus untuk Akun Ini (Override Role)
 </label>
 <div class="row g-2">
 <div class="col-6 col-sm-3">
-<button type="button" id="abs_status_btn_hadir" class="abs-status-pill-btn w-100 text-center active-hadir" onclick="pilihStatusAbsensi('Hadir')">
-<i class="fas fa-circle-check d-block fs-5 mb-1"></i>Hadir
+<button type="button" id="abs_status_btn_hadir" class="abs-status-pill-btn w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center active-hadir" onclick="pilihStatusAbsensi('Hadir')">
+<i class="fas fa-circle-check d-block fs-5 mb-1"></i><span>Hadir</span>
 </button>
 </div>
 <div class="col-6 col-sm-3">
-<button type="button" id="abs_status_btn_lapangan" class="abs-status-pill-btn w-100 text-center" onclick="pilihStatusAbsensi('Kerja Lapangan')">
-<i class="fas fa-route d-block fs-5 mb-1"></i>Kerja Lapangan
+<button type="button" id="abs_status_btn_lapangan" class="abs-status-pill-btn w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center" onclick="pilihStatusAbsensi('Kerja Lapangan')">
+<i class="fas fa-route d-block fs-5 mb-1"></i><span>Kerja Lapangan</span>
 </button>
 </div>
 <div class="col-6 col-sm-3">
-<button type="button" id="abs_status_btn_izin" class="abs-status-pill-btn w-100 text-center" onclick="pilihStatusAbsensi('Izin')">
-<i class="fas fa-envelope-open-text d-block fs-5 mb-1"></i>Izin
+<button type="button" id="abs_status_btn_izin" class="abs-status-pill-btn w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center" onclick="pilihStatusAbsensi('Izin')">
+<i class="fas fa-envelope-open-text d-block fs-5 mb-1"></i><span>Izin</span>
 </button>
 </div>
 <div class="col-6 col-sm-3">
-<button type="button" id="abs_status_btn_sakit" class="abs-status-pill-btn w-100 text-center" onclick="pilihStatusAbsensi('Sakit')">
-<i class="fas fa-notes-medical d-block fs-5 mb-1"></i>Sakit
+<button type="button" id="abs_status_btn_sakit" class="abs-status-pill-btn w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center" onclick="pilihStatusAbsensi('Sakit')">
+<i class="fas fa-notes-medical d-block fs-5 mb-1"></i><span>Sakit</span>
 </button>
 </div>
 </div>
 <input type="hidden" id="abs_status_val" value="Hadir">
+<div id="abs_ketepatan_live_banner" class="alert alert-success py-2 px-3 mt-2 mb-1 small fw-semibold rounded-3 d-none"></div>
 <div id="abs_status_hint" class="form-text small text-success fw-semibold mt-1">
-Status <b>Hadir</b> wajib berada dalam radius maksimal <span id="abs_radius_hint_num">100</span> meter dari <span data-desa-sync="kantor-desa">Kantor Desa Situraja Utara</span> dan menyertakan foto + keterangan agar tampil Online Hijau di Dashboard.
+Status <b>Hadir</b> (tepat waktu / dalam toleransi) wajib berada dalam radius maksimal <span id="abs_radius_hint_num">100</span> meter dari <span data-desa-sync="kantor-desa">Kantor Desa Situraja Utara</span> dan melampirkan foto (tidak perlu mengisi keterangan).
 </div>
 </div>
 <!-- 3. Lokasi GPS & Radius 100 m Kantor Desa -->
@@ -16674,7 +16676,7 @@ Stamp Waktu WIB, Nama &amp; Koordinat GPS di foto
 </div>
 </div>
 <!-- 5. Keterangan -->
-<div id="abs_wrap_keterangan" class="mb-3">
+<div id="abs_wrap_keterangan" class="mb-3 d-none">
 <label id="abs_keterangan_label" class="form-label fw-bold small text-secondary mb-1">
 <i class="fas fa-align-left me-1 text-info"></i> Keterangan
 </label>
@@ -103449,6 +103451,8 @@ circleSettingRadius: null,
 cameraStream: null,
 cameraFacingMode: 'user',
 clockTimer: null,
+serverOffsetMs: 0,
+lastKetepatanStateKey: '',
 isSubmitting: false
 };
 function getAbsState_() {
@@ -103471,6 +103475,18 @@ var diff = m2 - m1;
 var j = Math.floor(diff / 60);
 var m = diff % 60;
 return j + ' j ' + m + ' m';
+}
+function formatMenitJamAbs_(totalMin) {
+var m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+var h = Math.floor(m / 60);
+var mn = m % 60;
+return String(h).padStart(2, '0') + ':' + String(mn).padStart(2, '0');
+}
+function formatCountdownSisaAbs_(totalSec) {
+var s = Math.max(0, Math.floor(totalSec || 0));
+var m = Math.floor(s / 60);
+var r = s % 60;
+return m + ' mnt ' + String(r).padStart(2, '0') + ' dtk';
 }
 function formatJamPendekAbs_(jamStr) {
 var s = String(jamStr || '').trim();
@@ -103524,34 +103540,50 @@ return null;
 function isAbsDemoMode_() {
 return String(getAbsToken_() || '').trim() === 'DEMO_OFFLINE_DESA';
 }
+function syncServerClockOffsetAbs_(todayIso, serverTimeStr) {
+var st = getAbsState_();
+var t = String(todayIso || '').trim();
+var tm = String(serverTimeStr || '').trim().match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+if (!/^\d{4}-\d{2}-\d{2}$/.test(t) || !tm) {
+st.serverOffsetMs = 0;
+return;
+}
+var hh = String(parseInt(tm[1], 10) || 0).padStart(2, '0');
+var mm = String(parseInt(tm[2], 10) || 0).padStart(2, '0');
+var ss = String(parseInt(tm[3] || '0', 10) || 0).padStart(2, '0');
+var parsedMs = Date.parse(t + 'T' + hh + ':' + mm + ':' + ss + '+07:00');
+if (!isFinite(parsedMs)) {
+st.serverOffsetMs = 0;
+return;
+}
+var diff = parsedMs - Date.now();
+st.serverOffsetMs = (Math.abs(diff) >= 15000 && Math.abs(diff) < 86400000) ? diff : 0;
+}
+function getNowWibParts_() {
+var st = getAbsState_();
+var offset = (typeof st.serverOffsetMs === 'number' && isFinite(st.serverOffsetMs)) ? st.serverOffsetMs : 0;
+var wib = new Date(Date.now() + offset + 7 * 3600000);
+var yyyy = wib.getUTCFullYear();
+var mo = String(wib.getUTCMonth() + 1).padStart(2, '0');
+var dd = String(wib.getUTCDate()).padStart(2, '0');
+var hh = wib.getUTCHours();
+var mi = wib.getUTCMinutes();
+var ss = wib.getUTCSeconds();
+return {
+isoDate: yyyy + '-' + mo + '-' + dd,
+clockStr: String(hh).padStart(2, '0') + ':' + String(mi).padStart(2, '0') + ':' + String(ss).padStart(2, '0'),
+hour: hh,
+minute: mi,
+second: ss,
+totalMinutes: hh * 60 + mi,
+totalSeconds: hh * 3600 + mi * 60 + ss
+};
+}
 function getTodayWibIso_() {
-try {
-var parts = new Intl.DateTimeFormat('en-CA', {
-timeZone: 'Asia/Jakarta',
-year: 'numeric',
-month: '2-digit',
-day: '2-digit'
-}).formatToParts(new Date());
-var map = {};
-parts.forEach(function(p) { map[p.type] = p.value; });
-if (map.year && map.month && map.day) return map.year + '-' + map.month + '-' + map.day;
-} catch (e) {}
-var d = new Date();
-return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+return getNowWibParts_().isoDate;
 }
 function getNowWibClock_() {
-try {
-return new Intl.DateTimeFormat('id-ID', {
-timeZone: 'Asia/Jakarta',
-hour: '2-digit',
-minute: '2-digit',
-second: '2-digit',
-hour12: false
-}).format(new Date()).replace(/\./g, ':');
-} catch (e) {
-var d = new Date();
-return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-}
+return getNowWibParts_().clockStr;
 }
 function formatTanggalIdAbs_(isoDate) {
 if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '-';
@@ -103591,6 +103623,7 @@ var defShift = cfg.shiftDefault || '08:00 - 16:00';
 var sp = String(defShift).split('-');
 var jDatang = String(cfg.jamDatang || (sp[0] || '08:00')).trim();
 var jPulang = String(cfg.jamPulang || (sp[1] || '16:00')).trim();
+var tolParsed = parseInt(cfg.toleransiMenit, 10);
 return {
 kantorLat: lat,
 kantorLng: lng,
@@ -103601,7 +103634,7 @@ shiftMode: cfg.shiftMode || 'bebas',
 shiftDefault: defShift,
 jamDatang: jDatang,
 jamPulang: jPulang,
-toleransiMenit: parseInt(cfg.toleransiMenit, 10) || 15
+toleransiMenit: (isFinite(tolParsed) && tolParsed >= 0) ? tolParsed : 15
 };
 }
 function getDemoBundleAbsensi_() {
@@ -103652,6 +103685,8 @@ namaLokasi: (typeof getIdentitasDesaAktifClient_ === 'function' ? getIdentitasDe
 radiusMeter: 100,
 shiftMode: 'bebas',
 shiftDefault: '08:00 - 16:00',
+jamDatang: '08:00',
+jamPulang: '16:00',
 toleransiMenit: 15
 },
 currentStaff: {
@@ -103940,6 +103975,7 @@ if (st.clockTimer) clearInterval(st.clockTimer);
 var updateClock = function() {
 var el = document.getElementById('abs_clock_badge');
 if (el) el.textContent = formatTanggalIdAbs_(getTodayWibIso_()) + ' • ' + getNowWibClock_() + ' WIB';
+updateFormToleransiDanKeteranganAbsensi_(false);
 };
 updateClock();
 st.clockTimer = setInterval(updateClock, 1000);
@@ -104034,6 +104070,7 @@ function applyBundleAbsensiToUI_() {
 var st = getAbsState_();
 var b = st.bundle;
 if (!b) return;
+syncServerClockOffsetAbs_(b.today, b.serverTime);
 var cfg = getAbsConfigEffective_();
 // Header identitas
 var cs = b.currentStaff || {};
@@ -104172,6 +104209,7 @@ var wrapKet = document.getElementById('abs_wrap_keterangan');
 var camLabel = document.getElementById('abs_kamera_title_label');
 var ketLabel = document.getElementById('abs_keterangan_label');
 var ketInp = document.getElementById('abs_keterangan');
+var ketepLiveBanner = document.getElementById('abs_ketepatan_live_banner');
 var activeShiftLabel = (todayRec && todayRec.shift && todayRec.shift !== '-')
 ? todayRec.shift
 : (st.selectedShift || (cfg.jamDatang + ' - ' + cfg.jamPulang));
@@ -104211,9 +104249,11 @@ banner.innerHTML = '<div class="d-flex justify-content-between align-items-cente
 '</div>';
 if (wrapShift) wrapShift.classList.add('d-none');
 if (wrapStatus) wrapStatus.classList.add('d-none');
+if (ketepLiveBanner) ketepLiveBanner.classList.add('d-none');
 if (wrapGps) wrapGps.classList.add('d-none');
 if (wrapCam) wrapCam.classList.add('d-none');
 if (wrapKet) wrapKet.classList.add('d-none');
+st.lastKetepatanStateKey = '';
 if (btnMasuk) btnMasuk.classList.add('d-none');
 if (btnPulang) {
 btnPulang.classList.remove('d-none');
@@ -104231,16 +104271,14 @@ if (wrapShift) wrapShift.classList.remove('d-none');
 if (wrapStatus) wrapStatus.classList.remove('d-none');
 if (wrapGps) wrapGps.classList.remove('d-none');
 if (wrapCam) wrapCam.classList.remove('d-none');
-if (wrapKet) wrapKet.classList.remove('d-none');
 if (camLabel) camLabel.innerHTML = '<i class="fas fa-camera-retro me-1 text-success"></i> Foto Kehadiran Datang';
-if (ketLabel) ketLabel.innerHTML = '<i class="fas fa-align-left me-1 text-info"></i> Keterangan Absen Datang';
-if (ketInp) ketInp.placeholder = 'Contoh: Piket pelayanan kantor desa / Monitoring Dusun / Keperluan keluarga / Demam...';
 if (btnMasuk) btnMasuk.classList.remove('d-none');
 if (btnPulang) {
 btnPulang.classList.add('d-none');
 btnPulang.disabled = false;
 btnPulang.title = '';
 }
+updateFormToleransiDanKeteranganAbsensi_(true);
 return;
 }
 var badgeClr = todayRec.status === 'Hadir' ? 'bg-success' :
@@ -104259,9 +104297,11 @@ banner.innerHTML = '<div class="d-flex justify-content-between align-items-cente
 '</div>';
 if (wrapShift) wrapShift.classList.add('d-none');
 if (wrapStatus) wrapStatus.classList.add('d-none');
+if (ketepLiveBanner) ketepLiveBanner.classList.add('d-none');
 if (wrapGps) wrapGps.classList.toggle('d-none', todayRec.status !== 'Hadir');
 if (wrapCam) wrapCam.classList.remove('d-none');
 if (wrapKet) wrapKet.classList.remove('d-none');
+st.lastKetepatanStateKey = '';
 if (camLabel) camLabel.innerHTML = '<i class="fas fa-camera-retro me-1 text-danger"></i> Foto Absen Pulang (Opsional)';
 if (ketLabel) ketLabel.innerHTML = '<i class="fas fa-align-left me-1 text-info"></i> Catatan Absen Pulang (Opsional)';
 if (ketInp) ketInp.placeholder = 'Catatan pekerjaan / keterangan saat pulang (opsional)...';
@@ -104292,15 +104332,17 @@ banner.innerHTML = '<div class="d-flex justify-content-between align-items-start
 (hasPulang ? (' &bull; Jam Pulang: <b>' + absEscHtml_(todayRec.jamPulang) + ' WIB</b>') : '') +
 (durDone !== '-' ? (' &bull; Durasi: <b>' + absEscHtml_(durDone) + '</b>') : '') +
 '</div>' +
-'<div class="small text-muted mt-1">Keterangan: ' + absEscHtml_(todayRec.keterangan || '-') + '</div>' +
+'<div class="small text-muted mt-1">Keterangan: ' + absEscHtml_(todayRec.keterangan || (todayRec.status === 'Hadir' ? 'Hadir di Kantor Desa' : '-')) + '</div>' +
 '</div>' +
 '<span class="badge bg-white text-success border border-success">' + absEscHtml_(todayRec.ketepatan || '-') + '</span>' +
 '</div>';
 if (wrapShift) wrapShift.classList.add('d-none');
 if (wrapStatus) wrapStatus.classList.add('d-none');
+if (ketepLiveBanner) ketepLiveBanner.classList.add('d-none');
 if (wrapGps) wrapGps.classList.add('d-none');
 if (wrapCam) wrapCam.classList.add('d-none');
 if (wrapKet) wrapKet.classList.add('d-none');
+st.lastKetepatanStateKey = '';
 if (btnMasuk) btnMasuk.classList.add('d-none');
 if (btnPulang) {
 btnPulang.classList.add('d-none');
@@ -104310,6 +104352,170 @@ btnPulang.disabled = false;
 // =========================================================================
 // 3. SHIFT & STATUS PRESENSI + GPS RADIUS 100 METER + PETA CHECK-IN
 // =========================================================================
+function hitungStatusKetepatanClient_(shiftStr, cfg) {
+var effCfg = cfg || getAbsConfigEffective_();
+var activeShift = String(shiftStr || effCfg.shiftDefault || (effCfg.jamDatang + ' - ' + effCfg.jamPulang) || '08:00 - 16:00');
+var startStrRaw = String(activeShift.split('-')[0] || effCfg.jamDatang || '08:00').trim();
+var startMin = parseMenitJamAbs_(startStrRaw);
+if (startMin === null) startMin = 8 * 60;
+var tolMin = (typeof effCfg.toleransiMenit === 'number' && isFinite(effCfg.toleransiMenit) && effCfg.toleransiMenit >= 0)
+? effCfg.toleransiMenit
+: 15;
+var nowP = getNowWibParts_();
+var nowMin = nowP.totalMinutes;
+var deadlineMin = startMin + tolMin;
+var expireSec = (deadlineMin + 1) * 60;
+var remSec = Math.max(0, expireSec - nowP.totalSeconds);
+var startLabel = formatMenitJamAbs_(startMin);
+var batasLabel = formatMenitJamAbs_(deadlineMin);
+if (nowMin <= startMin) {
+return {
+phase: 'tepat',
+isLate: false,
+diffMin: 0,
+tolMin: tolMin,
+remainingSec: remSec,
+startLabel: startLabel,
+batasLabel: batasLabel,
+label: 'Tepat Waktu'
+};
+}
+if (nowMin <= deadlineMin) {
+return {
+phase: 'toleransi',
+isLate: false,
+diffMin: nowMin - startMin,
+tolMin: tolMin,
+remainingSec: remSec,
+startLabel: startLabel,
+batasLabel: batasLabel,
+label: 'Tepat Waktu (Toleransi)'
+};
+}
+var diff = nowMin - startMin;
+return {
+phase: 'terlambat',
+isLate: true,
+diffMin: diff,
+tolMin: tolMin,
+remainingSec: 0,
+startLabel: startLabel,
+batasLabel: batasLabel,
+label: 'Terlambat ' + diff + ' mnt'
+};
+}
+function isKeteranganDibutuhkanAbsensi_(statusStr, ketepInfo) {
+var stVal = String(statusStr || 'Hadir');
+if (stVal === 'Kerja Lapangan' || stVal === 'Izin' || stVal === 'Sakit') return true;
+return !!(ketepInfo && ketepInfo.isLate);
+}
+function updateFormToleransiDanKeteranganAbsensi_(forceRebuild) {
+var st = getAbsState_();
+var todayRec = findTodayRecordForStaff_(getSelectedTargetPegawai_());
+if (todayRec || st.activeMode === 'pulang') return;
+var cfg = getAbsConfigEffective_();
+var status = st.selectedStatus || 'Hadir';
+var ketep = hitungStatusKetepatanClient_(st.selectedShift, cfg);
+var needKet = isKeteranganDibutuhkanAbsensi_(status, ketep);
+var stateKey = [status, st.selectedShift, ketep.phase, ketep.diffMin, cfg.radiusMeter, ketep.tolMin, cfg.namaLokasi].join('|');
+if (!forceRebuild && stateKey === st.lastKetepatanStateKey) {
+var cdEl = document.getElementById('abs_ketepatan_countdown_txt');
+if (cdEl && ketep.phase === 'toleransi') {
+cdEl.textContent = formatCountdownSisaAbs_(ketep.remainingSec);
+}
+return;
+}
+st.lastKetepatanStateKey = stateKey;
+var btnHadir = document.getElementById('abs_status_btn_hadir');
+if (btnHadir) {
+btnHadir.classList.remove('active-hadir', 'active-terlambat');
+if (ketep.isLate) {
+btnHadir.innerHTML = '<i class="fas fa-clock d-block fs-5 mb-1"></i><span>Hadir</span><span class="badge bg-danger mt-1" style="font-size:0.63rem;">Otomatis Terlambat</span>';
+if (status === 'Hadir') btnHadir.classList.add('active-terlambat');
+} else {
+btnHadir.innerHTML = '<i class="fas fa-circle-check d-block fs-5 mb-1"></i><span>Hadir</span>';
+if (status === 'Hadir') btnHadir.classList.add('active-hadir');
+}
+}
+var ketepBanner = document.getElementById('abs_ketepatan_live_banner');
+if (ketepBanner) {
+if (status === 'Hadir' || status === 'Kerja Lapangan') {
+ketepBanner.classList.remove('d-none');
+if (ketep.phase === 'tepat') {
+ketepBanner.className = 'alert alert-success py-2 px-3 mt-2 mb-1 small fw-semibold rounded-3';
+ketepBanner.innerHTML = '<i class="fas fa-clock me-1"></i> Status Waktu: <b>Tepat Waktu</b> (Jadwal masuk ' + absEscHtml_(ketep.startLabel) + ' WIB' +
+(ketep.tolMin > 0 ? (', batas toleransi s.d. ' + absEscHtml_(ketep.batasLabel) + ' WIB') : '') + ').' +
+(status === 'Hadir' ? ' Tidak perlu mengisi keterangan.' : '');
+} else if (ketep.phase === 'toleransi') {
+ketepBanner.className = 'alert alert-warning py-2 px-3 mt-2 mb-1 small fw-semibold rounded-3';
+ketepBanner.innerHTML = '<i class="fas fa-hourglass-half me-1"></i> Masa Toleransi: <b>Tepat Waktu (Toleransi)</b> — Batas s.d. <b>' + absEscHtml_(ketep.batasLabel) + ' WIB</b> (sisa <b id="abs_ketepatan_countdown_txt">' + absEscHtml_(formatCountdownSisaAbs_(ketep.remainingSec)) + '</b>). Setelah habis otomatis berstatus <b>Terlambat</b>.' +
+(status === 'Hadir' ? ' Saat ini belum perlu mengisi keterangan.' : '');
+} else {
+ketepBanner.className = 'alert alert-danger py-2 px-3 mt-2 mb-1 small fw-semibold rounded-3';
+ketepBanner.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> <b>Otomatis Terlambat (' + ketep.diffMin + ' menit)</b> — Toleransi waktu kehadiran (' + ketep.tolMin + ' mnt, batas ' + absEscHtml_(ketep.batasLabel) + ' WIB) telah habis. Wajib memberikan <b>alasan / keterangan</b>.';
+}
+} else {
+ketepBanner.classList.add('d-none');
+}
+}
+var hint = document.getElementById('abs_status_hint');
+if (hint) {
+if (status === 'Hadir') {
+if (ketep.isLate) {
+hint.className = 'form-text small text-danger fw-semibold mt-1';
+hint.innerHTML = 'Toleransi kehadiran telah habis. Status otomatis tercatat <b>Terlambat ' + ketep.diffMin + ' mnt</b>; wajib berada dalam radius maksimal <b>' + cfg.radiusMeter + ' meter</b> dari ' + absEscHtml_(cfg.namaLokasi) + ', melampirkan foto &amp; mengisi alasan/keterangan.';
+} else {
+hint.className = 'form-text small text-success fw-semibold mt-1';
+hint.innerHTML = 'Status <b>Hadir</b> (' + absEscHtml_(ketep.label) + ') wajib berada dalam radius maksimal <b>' + cfg.radiusMeter + ' meter</b> dari ' + absEscHtml_(cfg.namaLokasi) + ' &amp; melampirkan foto (tidak perlu mengisi keterangan).';
+}
+} else if (status === 'Kerja Lapangan') {
+hint.className = 'form-text small text-primary fw-semibold mt-1';
+hint.innerHTML = 'Status <b>Kerja Lapangan</b> diperbolehkan di luar radius ' + cfg.radiusMeter + ' m kantor desa. Wajib foto dokumentasi &amp; keterangan tugas lapangan.';
+} else if (status === 'Izin') {
+hint.className = 'form-text small text-warning fw-semibold mt-1';
+hint.innerHTML = 'Status <b>Izin</b> tidak dibatasi radius kantor desa. Wajib mengisi keterangan alasan izin (foto surat izin opsional).';
+} else {
+hint.className = 'form-text small text-danger fw-semibold mt-1';
+hint.innerHTML = 'Status <b>Sakit</b> tidak dibatasi radius kantor desa. Wajib mengisi keterangan kondisi sakit (foto surat dokter opsional).';
+}
+}
+var wrapKet = document.getElementById('abs_wrap_keterangan');
+var ketLabel = document.getElementById('abs_keterangan_label');
+var ketInp = document.getElementById('abs_keterangan');
+if (wrapKet) {
+wrapKet.classList.toggle('d-none', !needKet);
+}
+if (needKet) {
+if (ketLabel) {
+if (status === 'Hadir' && ketep.isLate) {
+ketLabel.innerHTML = '<i class="fas fa-exclamation-circle me-1 text-danger"></i> Alasan / Keterangan Terlambat <span class="text-danger">*</span>';
+} else if (status === 'Kerja Lapangan') {
+ketLabel.innerHTML = '<i class="fas fa-route me-1 text-primary"></i> Keterangan Tugas Lapangan <span class="text-danger">*</span>';
+} else if (status === 'Izin') {
+ketLabel.innerHTML = '<i class="fas fa-envelope-open-text me-1 text-warning"></i> Alasan / Keterangan Izin <span class="text-danger">*</span>';
+} else {
+ketLabel.innerHTML = '<i class="fas fa-notes-medical me-1 text-danger"></i> Keterangan Kondisi Sakit <span class="text-danger">*</span>';
+}
+}
+if (ketInp) {
+if (status === 'Hadir' && ketep.isLate) {
+ketInp.placeholder = 'Tuliskan alasan/keterangan keterlambatan Anda (wajib)...';
+} else if (status === 'Kerja Lapangan') {
+ketInp.placeholder = 'Contoh: Monitoring Dusun / Pendampingan kegiatan lapangan...';
+} else if (status === 'Izin') {
+ketInp.placeholder = 'Contoh: Keperluan keluarga mendesak / Mengurus administrasi...';
+} else {
+ketInp.placeholder = 'Contoh: Demam / Sakit kepala / Istirahat sesuai anjuran dokter...';
+}
+}
+}
+var btnMasuk = document.getElementById('btnSubmitAbsenMasuk');
+if (btnMasuk) {
+btnMasuk.innerHTML = (status === 'Hadir' && ketep.isLate)
+? '<i class="fas fa-check-circle me-1"></i> Simpan Absen Datang (Terlambat)'
+: '<i class="fas fa-check-circle me-1"></i> Simpan Absen Datang / Kehadiran';
+}
+}
 window.pilihShiftAbsensi = function(shiftStr) {
 var st = getAbsState_();
 var cfg = getAbsConfigEffective_();
@@ -104345,6 +104551,7 @@ var todayRec = findTodayRecordForStaff_(getSelectedTargetPegawai_());
 if (stripJadwal && !todayRec) {
 stripJadwal.textContent = st.selectedShift;
 }
+updateFormToleransiDanKeteranganAbsensi_(true);
 };
 window.pilihStatusAbsensi = function(statusStr) {
 var st = getAbsState_();
@@ -104360,26 +104567,10 @@ var mapBtn = {
 Object.keys(mapBtn).forEach(function(k) {
 var el = document.getElementById(mapBtn[k].id);
 if (!el) return;
-el.classList.remove('active-hadir', 'active-lapangan', 'active-izin', 'active-sakit');
+el.classList.remove('active-hadir', 'active-terlambat', 'active-lapangan', 'active-izin', 'active-sakit');
 if (k === st.selectedStatus) el.classList.add(mapBtn[k].cls);
 });
-var cfg = getAbsConfigEffective_();
-var hint = document.getElementById('abs_status_hint');
-if (hint) {
-if (st.selectedStatus === 'Hadir') {
-hint.className = 'form-text small text-success fw-semibold mt-1';
-hint.innerHTML = 'Status <b>Hadir</b> wajib berada dalam radius maksimal <b>' + cfg.radiusMeter + ' meter</b> dari ' + absEscHtml_(cfg.namaLokasi) + ' serta melampirkan foto &amp; keterangan untuk tampil Online Hijau di Dashboard.';
-} else if (st.selectedStatus === 'Kerja Lapangan') {
-hint.className = 'form-text small text-primary fw-semibold mt-1';
-hint.innerHTML = 'Status <b>Kerja Lapangan</b> diperbolehkan di luar radius 100 m kantor desa. Wajib foto dokumentasi &amp; keterangan tugas lapangan.';
-} else if (st.selectedStatus === 'Izin') {
-hint.className = 'form-text small text-warning fw-semibold mt-1';
-hint.innerHTML = 'Status <b>Izin</b> tidak dibatasi radius kantor desa. Wajib mengisi keterangan alasan izin (foto surat izin opsional).';
-} else {
-hint.className = 'form-text small text-danger fw-semibold mt-1';
-hint.innerHTML = 'Status <b>Sakit</b> tidak dibatasi radius kantor desa. Wajib mengisi keterangan kondisi sakit (foto surat dokter opsional).';
-}
-}
+updateFormToleransiDanKeteranganAbsensi_(true);
 updateDistanceIndicatorAbsensi_();
 if (st.selectedStatus === 'Kerja Lapangan') {
 st.cameraFacingMode = 'environment';
@@ -104701,9 +104892,30 @@ var aksi = aksiMode === 'pulang' ? 'pulang' : 'masuk';
 var statusDipilih = st.selectedStatus || 'Hadir';
 var keterangan = String((document.getElementById('abs_keterangan') || {}).value || '').trim();
 if (aksi === 'masuk') {
-if (!keterangan) {
-if (typeof Swal !== 'undefined') Swal.fire('Keterangan Wajib', 'Mohon isi keterangan kehadiran/kegiatan terlebih dahulu.', 'warning');
+var ketepNow = hitungStatusKetepatanClient_(st.selectedShift, cfg);
+var perluKet = isKeteranganDibutuhkanAbsensi_(statusDipilih, ketepNow);
+if (perluKet && !keterangan) {
+updateFormToleransiDanKeteranganAbsensi_(true);
+var ketWarnTitle = (statusDipilih === 'Hadir' && ketepNow.isLate)
+? 'Alasan Terlambat Wajib Diisi'
+: 'Keterangan Wajib Diisi';
+var ketWarnMsg = (statusDipilih === 'Hadir' && ketepNow.isLate)
+? 'Toleransi waktu kehadiran (' + cfg.toleransiMenit + ' menit) telah habis (' + ketepNow.label + '). Mohon isi alasan/keterangan keterlambatan terlebih dahulu.'
+: (statusDipilih === 'Kerja Lapangan'
+? 'Mohon isi keterangan tugas/kegiatan lapangan terlebih dahulu.'
+: (statusDipilih === 'Sakit'
+? 'Mohon isi keterangan kondisi sakit terlebih dahulu.'
+: 'Mohon isi keterangan alasan izin terlebih dahulu.'));
+if (typeof Swal !== 'undefined') {
+Swal.fire(ketWarnTitle, ketWarnMsg, 'warning').then(function() {
+var elK = document.getElementById('abs_keterangan');
+if (elK) elK.focus();
+});
+}
 return;
+}
+if (!perluKet) {
+keterangan = '';
 }
 if (statusDipilih === 'Hadir') {
 if (st.userLat === null || st.userLng === null || st.jarakMeter === null) {
@@ -104786,7 +104998,17 @@ st.isSubmitting = false;
 if (submitBtn) absSetBtnLoading_(submitBtn, false);
 if (typeof showLoader === 'function') showLoader(false);
 if (!res || !res.success) {
-if (typeof Swal !== 'undefined') Swal.fire('Gagal Menyimpan Absensi', (res && res.message) || 'Terjadi kesalahan.', 'warning');
+if (res && res.requireKeterangan) {
+updateFormToleransiDanKeteranganAbsensi_(true);
+}
+if (typeof Swal !== 'undefined') {
+Swal.fire('Gagal Menyimpan Absensi', (res && res.message) || 'Terjadi kesalahan.', 'warning').then(function() {
+if (res && res.requireKeterangan) {
+var elK = document.getElementById('abs_keterangan');
+if (elK) elK.focus();
+}
+});
+}
 return;
 }
 if (document.getElementById('abs_keterangan')) document.getElementById('abs_keterangan').value = '';
@@ -104841,15 +105063,7 @@ var jarak = (payload.lat !== null && payload.lng !== null)
 : '';
 var ketepDemo = payload.status;
 if (payload.status === 'Hadir' || payload.status === 'Kerja Lapangan') {
-var mStart = parseMenitJamAbs_(String(payload.shift || '08:00 - 16:00').split('-')[0] || '08:00');
-var mNow = parseMenitJamAbs_(jam);
-if (mStart !== null && mNow !== null) {
-if (mNow <= mStart) ketepDemo = 'Tepat Waktu';
-else if (mNow <= mStart + (cfg.toleransiMenit || 15)) ketepDemo = 'Tepat Waktu (Toleransi)';
-else ketepDemo = 'Terlambat ' + (mNow - mStart) + ' mnt';
-} else {
-ketepDemo = 'Tepat Waktu';
-}
+ketepDemo = hitungStatusKetepatanClient_(payload.shift, cfg).label;
 }
 var newRec = {
 id: 'ABS-DEMO-' + Date.now(),
@@ -104893,13 +105107,16 @@ foto: r.fotoMasuk || r.fotoPulang, fotoMasuk: r.fotoMasuk, fotoPulang: r.fotoPul
 }),
 allStaffToday: todayRecs.map(function(r) {
 var isH = r.status === 'Hadir';
+var isLateH = isH && String(r.ketepatan || '').toLowerCase().indexOf('terlambat') !== -1;
 return {
 id: r.id, tanggal: r.tanggal, idAkun: r.idAkun, nik: r.nik, nama: r.nama, jabatan: r.jabatan,
 shift: r.shift, status: r.status, isOnline: isH, jamMasuk: r.jamMasuk, jamPulang: r.jamPulang,
 ketepatan: r.ketepatan, jarakMeter: r.jarakMasuk, koordinat: r.koordinatMasuk,
 koordinatPulang: r.koordinatPulang, jarakPulang: r.jarakPulang,
 foto: r.fotoMasuk || r.fotoPulang, fotoMasuk: r.fotoMasuk, fotoPulang: r.fotoPulang,
-keterangan: isH ? (r.keterangan || 'Hadir di Kantor Desa') : (r.status + (r.keterangan ? (': ' + r.keterangan) : ''))
+keterangan: isH
+? (isLateH ? (r.ketepatan + (r.keterangan ? (' • ' + r.keterangan) : '')) : (r.keterangan || 'Hadir di Kantor Desa'))
+: (r.status + (r.keterangan ? (': ' + r.keterangan) : ''))
 };
 })
 };
@@ -104950,8 +105167,13 @@ var isSelfItem = !!(selfRec && ((selfRec.id && item.id && selfRec.id === item.id
 var statusTopHtml = hasPulangItem
 ? '<span class="badge bg-secondary text-white rounded-pill" style="font-size:0.65rem;"><i class="fas fa-check-double me-1"></i>Sudah Pulang</span>'
 : '<span class="badge bg-success text-white rounded-pill" style="font-size:0.65rem;"><span class="rsm-online-dot-pulse me-1" style="width:6px;height:6px;background:#fff;"></span>Online</span>';
+var isLateSide = String(item.ketepatan || '').toLowerCase().indexOf('terlambat') !== -1;
+var ketepChipHtml = (item.ketepatan && item.ketepatan !== '-')
+? '<span class="badge ' + (isLateSide ? 'bg-danger bg-opacity-10 text-danger border border-danger-subtle' : 'bg-info bg-opacity-10 text-dark border border-info-subtle') + '" style="font-size:0.68rem;">' + absEscHtml_(item.ketepatan) + '</span>'
+: '';
 var jamChipHtml = '<div class="d-flex flex-wrap gap-1 mt-1">' +
 '<span class="badge bg-success bg-opacity-10 text-success border border-success-subtle" style="font-size:0.68rem;">Datang: ' + absEscHtml_(formatJamPendekAbs_(item.jamMasuk)) + '</span>' +
+ketepChipHtml +
 (hasPulangItem
 ? '<span class="badge bg-dark bg-opacity-10 text-dark border" style="font-size:0.68rem;">Pulang: ' + absEscHtml_(formatJamPendekAbs_(item.jamPulang)) + '</span>'
 : '<span class="badge bg-warning bg-opacity-10 text-dark border border-warning-subtle" style="font-size:0.68rem;">Belum Pulang</span>') +
@@ -104959,6 +105181,7 @@ var jamChipHtml = '<div class="d-flex flex-wrap gap-1 mt-1">' +
 var quickPulangBtn = (!hasPulangItem && isSelfItem)
 ? '<button type="button" class="btn btn-danger btn-xs rounded-pill px-2 py-0 fw-bold mt-1" onclick="mulaiAbsenPulangCepat_()"><i class="fas fa-sign-out-alt me-1"></i>Absen Pulang</button>'
 : '';
+var ketSideText = (item.keterangan && item.keterangan !== '-') ? item.keterangan : (item.ketepatan || 'Hadir di Kantor Desa');
 return '<div class="abs-hadir-card-item p-2 d-flex align-items-start gap-2">' +
 imgHtml +
 '<div class="flex-grow-1 min-w-0">' +
@@ -104969,7 +105192,7 @@ statusTopHtml +
 '<div class="fw-bold text-dark small text-truncate mt-1">' + absEscHtml_(item.nama) + '</div>' +
 '<div class="text-muted" style="font-size:0.72rem;">' + absEscHtml_(item.jabatan) + ' • ' + absEscHtml_(item.shift) + '</div>' +
 jamChipHtml +
-'<div class="small text-dark bg-white border rounded-2 px-2 py-1 mt-1" style="font-size:0.74rem;">' + absEscHtml_(item.keterangan || '-') + '</div>' +
+'<div class="small text-dark bg-white border rounded-2 px-2 py-1 mt-1" style="font-size:0.74rem;">' + absEscHtml_(ketSideText) + '</div>' +
 quickPulangBtn +
 '</div>' +
 '</div>';
@@ -105018,10 +105241,10 @@ if (cap) {
 cap.innerHTML =
 '<div><b>Nama:</b> ' + absEscHtml_(item.nama || '-') + ' (' + absEscHtml_(item.jabatan || '-') + ')</div>' +
 '<div><b>Tanggal / Shift:</b> ' + absEscHtml_(formatTanggalIdAbs_(item.tanggal)) + ' • ' + absEscHtml_(item.shift || '-') + '</div>' +
-'<div><b>Jam Datang &amp; Pulang:</b> ' + absEscHtml_(item.status || '-') + ' — Datang: <b>' + absEscHtml_(item.jamMasuk || '-') + '</b> • Pulang: <b>' + absEscHtml_(item.jamPulang || '-') + '</b>' + (durTxt !== '-' ? (' (' + absEscHtml_(durTxt) + ')') : '') + '</div>' +
+'<div><b>Jam Datang &amp; Pulang:</b> ' + absEscHtml_(item.status || '-') + (item.ketepatan && item.ketepatan !== '-' ? (' (' + absEscHtml_(item.ketepatan) + ')') : '') + ' — Datang: <b>' + absEscHtml_(item.jamMasuk || '-') + '</b> • Pulang: <b>' + absEscHtml_(item.jamPulang || '-') + '</b>' + (durTxt !== '-' ? (' (' + absEscHtml_(durTxt) + ')') : '') + '</div>' +
 ((!isPubDash && koorM) ? ('<div><b>Koordinat / Jarak Datang:</b> ' + absEscHtml_(koorM) + ((item.jarakMeter || item.jarakMasuk) ? (' (' + absEscHtml_(item.jarakMeter || item.jarakMasuk) + ' m)') : '') + '</div>') : '') +
 ((!isPubDash && item.koordinatPulang && item.koordinatPulang !== '-') ? ('<div><b>Koordinat / Jarak Pulang:</b> ' + absEscHtml_(item.koordinatPulang) + (item.jarakPulang ? (' (' + absEscHtml_(item.jarakPulang) + ' m)') : '') + '</div>') : '') +
-'<div><b>Keterangan:</b> ' + absEscHtml_(item.keterangan || '-') + '</div>';
+'<div><b>Keterangan:</b> ' + absEscHtml_((item.keterangan && item.keterangan !== '-') ? item.keterangan : (item.status === 'Hadir' ? 'Hadir di Kantor Desa' : '-')) + '</div>';
 }
 if (typeof openModalSafe === 'function') openModalSafe('modalPreviewFotoAbsensi');
 };
@@ -105272,7 +105495,7 @@ tbLog.innerHTML = res.detailRows.map(function(r, idx) {
 var key = 'log_' + idx + '_' + (r.id || idx);
 st.lastPhotoItemsMap[key] = {
 id: r.id, tanggal: r.tanggal, nama: r.nama, jabatan: r.jabatan,
-shift: r.shift, status: r.status, jamMasuk: r.jamMasuk, jamPulang: r.jamPulang,
+shift: r.shift, status: r.status, ketepatan: r.ketepatan, jamMasuk: r.jamMasuk, jamPulang: r.jamPulang,
 koordinat: r.koordinatMasuk, jarakMeter: r.jarakMasuk,
 koordinatPulang: r.koordinatPulang, jarakPulang: r.jarakPulang,
 foto: r.fotoMasuk || r.fotoPulang, fotoMasuk: r.fotoMasuk, fotoPulang: r.fotoPulang,
