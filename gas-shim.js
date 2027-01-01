@@ -277,35 +277,51 @@
       promptForApiUrl();
       return;
     }
-    var sep = apiUrl.indexOf('?') === -1 ? '?' : '&';
-    fetch(apiUrl + sep + 'action=init', { method: 'GET', redirect: 'follow' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data || !data.ok) return;
-        if (data.initialWebsiteSetting) {
-          window.__INITIAL_WEBSITE_SETTING__ = data.initialWebsiteSetting;
-          try {
-            localStorage.setItem('websiteSettingCache', JSON.stringify(data.initialWebsiteSetting));
-          } catch (e) {}
-          try {
-            if (typeof window.terapkanSettingWebsite === 'function') {
-              window.terapkanSettingWebsite(data.initialWebsiteSetting);
-            } else if (typeof window.terapkanGambarHalamanAwalSetting_ === 'function') {
-              window.terapkanGambarHalamanAwalSetting_(data.initialWebsiteSetting);
-            }
-          } catch (eInitSet) {}
-        }
-        if (data.initialLoginVideo) {
-          window.__INITIAL_LOGIN_VIDEO__ = data.initialLoginVideo;
-        }
-        if (data.initialFaviconUrl) {
-          ['dynamic_favicon', 'dynamic_shortcut_icon', 'dynamic_apple_icon'].forEach(function (id) {
-            var el = document.getElementById(id);
-            if (el) el.href = data.initialFaviconUrl;
-          });
-        }
-      })
-      .catch(function () {});
+    var runInitFetch = function () {
+      var sep = apiUrl.indexOf('?') === -1 ? '?' : '&';
+      fetch(apiUrl + sep + 'action=init', { method: 'GET', redirect: 'follow' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.ok) return;
+          if (data.initialWebsiteSetting) {
+            window.__INITIAL_WEBSITE_SETTING__ = data.initialWebsiteSetting;
+            try {
+              localStorage.setItem('websiteSettingCache', JSON.stringify(data.initialWebsiteSetting));
+              localStorage.setItem('websiteSettingCacheTs', String(Date.now()));
+            } catch (e) {}
+            try {
+              if (typeof window.terapkanSettingWebsite === 'function') {
+                window.terapkanSettingWebsite(data.initialWebsiteSetting);
+              } else if (typeof window.terapkanGambarHalamanAwalSetting_ === 'function') {
+                window.terapkanGambarHalamanAwalSetting_(data.initialWebsiteSetting);
+              }
+            } catch (eInitSet) {}
+          }
+          if (data.initialLoginVideo) {
+            window.__INITIAL_LOGIN_VIDEO__ = data.initialLoginVideo;
+          }
+          if (data.initialFaviconUrl) {
+            ['dynamic_favicon', 'dynamic_shortcut_icon', 'dynamic_apple_icon'].forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el) el.href = data.initialFaviconUrl;
+            });
+          }
+        })
+        .catch(function () {});
+    };
+    var hasFreshSettingCache = false;
+    try {
+      var cachedRaw = localStorage.getItem('websiteSettingCache');
+      var cachedTs = Number(localStorage.getItem('websiteSettingCacheTs') || '0');
+      if (cachedRaw && cachedTs > 0 && (Date.now() - cachedTs) < 180000) {
+        hasFreshSettingCache = true;
+      }
+    } catch (eCacheCheck) {}
+    if (hasFreshSettingCache) {
+      setTimeout(runInitFetch, 1400);
+    } else {
+      runInitFetch();
+    }
   })();
 
   window.google = window.google || {};

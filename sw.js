@@ -1,5 +1,5 @@
 /* Service Worker PWA & Auto-Update GitHub Pages — Sistem Ronda SMART */
-const CACHE_VERSION = '4.0.20270101002624';
+const CACHE_VERSION = '4.0.20270101144131';
 const CACHE_NAME = 'rsm-pwa-' + CACHE_VERSION;
 
 const CORE_ASSETS = [
@@ -101,6 +101,38 @@ self.addEventListener('fetch', (event) => {
   }
 
   const isHtmlNav = req.mode === 'navigate' || relPath === '/' || relPath === '/index.html';
+  const isForcedReload = urlObj.searchParams.has('_ghu') || urlObj.searchParams.has('rsm_upd');
+
+  // HTML utama (~6.8 MB): Stale-While-Revalidate agar buka ulang / refresh instan,
+  // tetap menyegarkan cache di latar belakang (kecuali saat forced update PWA).
+  if (isHtmlNav && !isForcedReload) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached =
+        (await cache.match('./index.html', { ignoreSearch: true })) ||
+        (await caches.match('./index.html'));
+      const revalidate = fetch(req, { cache: 'no-cache' })
+        .then((fresh) => {
+          if (fresh && fresh.ok && fresh.type === 'basic') {
+            cache.put('./index.html', fresh.clone()).catch(() => {});
+          }
+          return fresh;
+        })
+        .catch(() => null);
+      if (cached) {
+        event.waitUntil(revalidate);
+        return cached;
+      }
+      const netRes = await revalidate;
+      if (netRes) return netRes;
+      return new Response('Anda sedang offline dan halaman belum tersimpan di cache.', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    })());
+    return;
+  }
+
   const isNetworkFirst = isHtmlNav || NETWORK_FIRST_PATHS.includes(relPath);
 
   if (isNetworkFirst) {
